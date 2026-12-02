@@ -41,7 +41,6 @@
 		8990938D2EFA678F006002D9 /* HotelDetailsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8990938C2EFA678F006002D9 /* HotelDetailsViewController.xib */; };
 		899093912EFA7E0F006002D9 /* HotelLocationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899093902EFA7E0C006002D9 /* HotelLocationViewModel.swift */; };
 		899093962EFA7F6A006002D9 /* HotelLocationViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 899093952EFA7F6A006002D9 /* HotelLocationViewController.xib */; };
-		8993C08B2A7393940046AD84 /* Realm in Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08A2A7393940046AD84 /* Realm */; };
 		8993C08D2A7393940046AD84 /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08C2A7393940046AD84 /* RealmSwift */; };
 		89A0A4DA2ACBA8CC00F5F91E /* CollectionsTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A0A4D92ACBA8CC00F5F91E /* CollectionsTableViewCell.swift */; };
 		89B413082914C1AB00FAEBF3 /* HotelDetailCollectionTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B413062914C1AB00FAEBF3 /* HotelDetailCollectionTableViewCell.swift */; };
@@ -236,7 +235,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8993C08B2A7393940046AD84 /* Realm in Frameworks */,
 				8993C08D2A7393940046AD84 /* RealmSwift in Frameworks */,
 				89EFD1D12AB2A4C900A1D0F7 /* SkeletonView in Frameworks */,
 				892DE04F29024E2F003F3974 /* MapKit.framework in Frameworks */,
@@ -812,7 +810,6 @@
 			);
 			name = "寶島旅社";
 			packageProductDependencies = (
-				8993C08A2A7393940046AD84 /* Realm */,
 				8993C08C2A7393940046AD84 /* RealmSwift */,
 				89EFD1D02AB2A4C900A1D0F7 /* SkeletonView */,
 			);
@@ -1163,6 +1160,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1193,6 +1191,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1308,8 +1307,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/realm/realm-swift.git";
 			requirement = {
-				branch = master;
-				kind = branch;
+				kind = exactVersion;
+				version = 20.0.6;
 			};
 		};
 		89EFD1CF2AB2A4C900A1D0F7 /* XCRemoteSwiftPackageReference "SkeletonView" */ = {
@@ -1323,11 +1322,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		8993C08A2A7393940046AD84 /* Realm */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8993C0892A7393940046AD84 /* XCRemoteSwiftPackageReference "realm-swift" */;
-			productName = Realm;
-		};
 		8993C08C2A7393940046AD84 /* RealmSwift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 8993C0892A7393940046AD84 /* XCRemoteSwiftPackageReference "realm-swift" */;
