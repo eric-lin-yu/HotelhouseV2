@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		891E4F922AB14C2F00C48624 /* HotelList.json in Resources */ = {isa = PBXBuildFile; fileRef = 891E4F912AB14C2F00C48624 /* HotelList.json */; };
 		891E4F942AB1615D00C48624 /* UIImageView+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891E4F932AB1615D00C48624 /* UIImageView+Extension.swift */; };
 		891E4F962AB1921300C48624 /* RealmManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891E4F952AB1921300C48624 /* RealmManager.swift */; };
 		891E4F982AB1933100C48624 /* Data+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891E4F972AB1933100C48624 /* Data+Extension.swift */; };
@@ -75,6 +74,7 @@
 		89EFD1D12AB2A4C900A1D0F7 /* SkeletonView in Frameworks */ = {isa = PBXBuildFile; productRef = 89EFD1D02AB2A4C900A1D0F7 /* SkeletonView */; };
 		89F71EA72D2CBDA500A28E5C /* NSObjectExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F71EA62D2CBD9100A28E5C /* NSObjectExtension.swift */; };
 		8AC7202930BFAE02006B0C9A /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08C2A7393940046AD84 /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */ = {isa = PBXBuildFile; fileRef = 8AC7202B30BFB22A006B0C9A /* HotelList.json */; };
 		9F2DE74E2F0E1E8300F5B184 /* FrontPageViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */; };
 		9F2DE7502F0E1FED00F5B184 /* FrontPageViewStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */; };
 		9F2DE7522F0E3D4C00F5B184 /* DataSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE7512F0E3D4A00F5B184 /* DataSyncState.swift */; };
@@ -136,7 +136,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		891E4F912AB14C2F00C48624 /* HotelList.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = HotelList.json; sourceTree = "<group>"; };
 		891E4F932AB1615D00C48624 /* UIImageView+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "UIImageView+Extension.swift"; sourceTree = "<group>"; };
 		891E4F952AB1921300C48624 /* RealmManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RealmManager.swift; sourceTree = "<group>"; };
 		891E4F972AB1933100C48624 /* Data+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Data+Extension.swift"; sourceTree = "<group>"; };
@@ -203,6 +202,7 @@
 		89DF98B929248F5F00B049BA /* HotelDetailsTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelDetailsTableViewCell.swift; sourceTree = "<group>"; };
 		89DF98BA29248F5F00B049BA /* HotelDetailsTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HotelDetailsTableViewCell.xib; sourceTree = "<group>"; };
 		89F71EA62D2CBD9100A28E5C /* NSObjectExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSObjectExtension.swift; sourceTree = "<group>"; };
+		8AC7202B30BFB22A006B0C9A /* HotelList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HotelList.json; sourceTree = "<group>"; };
 		9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FrontPageViewController.xib; sourceTree = "<group>"; };
 		9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontPageViewStatus.swift; sourceTree = "<group>"; };
 		9F2DE7512F0E3D4A00F5B184 /* DataSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncState.swift; sourceTree = "<group>"; };
@@ -673,7 +673,7 @@
 		9F87E3F42A754B42007E77EA /* Hotel-json */ = {
 			isa = PBXGroup;
 			children = (
-				891E4F912AB14C2F00C48624 /* HotelList.json */,
+				8AC7202B30BFB22A006B0C9A /* HotelList.json */,
 			);
 			path = "Hotel-json";
 			sourceTree = "<group>";
@@ -899,6 +899,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */,
 				892DE04C29024987003F3974 /* HotelMapTableViewCell.xib in Resources */,
 				89DF98BC29248F5F00B049BA /* HotelDetailsTableViewCell.xib in Resources */,
 				89CCE52D28FFCEF3009681A7 /* 棒棒兔兔.gif in Resources */,
@@ -915,7 +916,6 @@
 				9FB829CA2F04F0EF000094D2 /* CollectionsMapViewController.xib in Resources */,
 				8990938D2EFA678F006002D9 /* HotelDetailsViewController.xib in Resources */,
 				892AACAC28F92F2F00614DA1 /* LoadingPageView.xib in Resources */,
-				891E4F922AB14C2F00C48624 /* HotelList.json in Resources */,
 				89BF620628F65DDC00418305 /* Assets.xcassets in Resources */,
 				89BE855B2EF8F09300E4A8E7 /* MapSearchViewController.xib in Resources */,
 				892BCC212907BC4F0095D3D5 /* HotelDescriptionTableViewCell.xib in Resources */,
