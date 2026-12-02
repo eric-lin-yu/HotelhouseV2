@@ -63,7 +63,7 @@ class MainTabBarController: UITabBarController {
                                     tag: .frontPage)
         
         // 地圖搜尋
-        let mapViewModel = MapSearchViewModel()
+        let mapViewModel = MapSearchViewModel(entry: .explore)
         let mapViewController = MapSearchViewController(viewModel: mapViewModel)
         self.addChildViewController(childController: mapViewController,
                                     image: "map.fill",

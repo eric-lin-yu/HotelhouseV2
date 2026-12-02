@@ -1,16 +1,32 @@
 import UIKit
 import MapKit
 
+/// 地圖入口決定探索周邊或只顯示指定旅店。
+enum HMMapEntry {
+    case explore
+    case hotel(Hotel)
+}
+
 @MainActor
 final class MapSearchViewModel {
     private(set) var selectedHotel: Hotel?
     private(set) var filteredHotels: [Hotel] = []
     private var directions: MKDirections?
-    let initialHotel: Hotel?
+    let entry: HMMapEntry
 
-    init(hotel: Hotel? = nil) {
-        initialHotel = hotel
-        selectedHotel = hotel
+    var initialHotel: Hotel? {
+        if case .hotel(let hotel) = self.entry { return hotel }
+        return nil
+    }
+
+    var isExploring: Bool {
+        if case .explore = self.entry { return true }
+        return false
+    }
+
+    init(entry: HMMapEntry) {
+        self.entry = entry
+        self.selectedHotel = self.initialHotel
     }
 
     func getAnnotations(for center: CLLocationCoordinate2D) -> [HotelAnnotation] {

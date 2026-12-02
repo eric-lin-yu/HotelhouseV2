@@ -8,13 +8,23 @@
 
 import UIKit
 
+@MainActor
+protocol HMHotelDetailsMapDelegate: AnyObject {
+    /// 將原本地圖置中至指定旅店，並返回該地圖。
+    /// - Parameter hotel: 明細頁要求顯示的旅店。
+    func onShowHotelLocationAction(hotel: Hotel)
+}
+
 class HotelDetailsViewController: UIViewController {
+    private weak var mapDelegate: (any HMHotelDetailsMapDelegate)?
+
     
     @IBOutlet weak var tableView: UITableView!
     
     private var viewModel: HotelDetailsViewModel
     
-    init(viewModel: HotelDetailsViewModel) {
+    init(viewModel: HotelDetailsViewModel, mapDelegate: (any HMHotelDetailsMapDelegate)? = nil) {
+        self.mapDelegate = mapDelegate
         self.viewModel = viewModel
         super.init(nibName: HotelDetailsViewController.className, bundle: nil)
     }
@@ -73,9 +83,13 @@ extension HotelDetailsViewController {
         }
     }
     
-    /// 執行跳轉至旅關地圖詳細頁
+    /// 地圖來源交由入口返回既有地圖，其餘入口推入單一旅店地圖。
     private func navigateToMapDetail() {
-        let viewModel = MapSearchViewModel(hotel: self.viewModel.hotelModel)
+        if let mapDelegate = self.mapDelegate {
+            mapDelegate.onShowHotelLocationAction(hotel: self.viewModel.hotelModel)
+            return
+        }
+        let viewModel = MapSearchViewModel(entry: .hotel(self.viewModel.hotelModel))
         let mapVC = MapSearchViewController(viewModel: viewModel)
         mapVC.hidesBottomBarWhenPushed = true
         
@@ -133,6 +147,16 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
         }
     }
     
+    /// 顯示地圖入口的操作說明。
+    /// - Parameters:
+    ///   - tableView: 明細列表。
+    ///   - section: 目前區段。
+    /// - Returns: 地圖操作說明，其他區段不顯示。
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        guard self.viewModel.rowModel(at: section)?.sectionType == .hotelMap else { return nil }
+        return self.mapDelegate == nil ? "查看旅店位置" : "返回地圖查看"
+    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let rowModel = viewModel.rowModel(at: indexPath.section) else { return }
         

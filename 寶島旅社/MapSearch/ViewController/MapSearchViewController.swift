@@ -72,7 +72,7 @@ final class MapSearchViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if viewModel.initialHotel == nil && !didRequestInitialLocation {
+        if self.viewModel.isExploring && !didRequestInitialLocation {
             didRequestInitialLocation = true
             requestLocation(for: .center)
         }
@@ -82,7 +82,7 @@ final class MapSearchViewController: UIViewController {
         super.viewWillAppear(animated)
         // 明細推入時保留返回按鈕；地圖分頁維持原本全螢幕地圖。
         navigationController?.setNavigationBarHidden(navigationController?.viewControllers.first === self, animated: animated)
-        guard viewModel.initialHotel == nil else {
+        guard self.viewModel.isExploring else {
             refreshAnnotations()
             return
         }
@@ -184,7 +184,7 @@ final class MapSearchViewController: UIViewController {
         guard routeOverlay == nil else { return }
         if let circleOverlay { mapView.removeOverlay(circleOverlay) }
         circleOverlay = nil
-        if viewModel.initialHotel == nil {
+        if self.viewModel.isExploring {
             let circle = MKCircle(center: mapView.centerCoordinate, radius: 1000)
             circleOverlay = circle
             mapView.addOverlay(circle)
@@ -367,6 +367,31 @@ extension MapSearchViewController: CLLocationManagerDelegate {
     }
 }
 
+// MARK: - HMHotelDetailsMapDelegate
+extension MapSearchViewController: HMHotelDetailsMapDelegate {
+    /// 返回既有探索地圖並選取旅店，保留探索模式且避免重複推入地圖。
+    /// - Parameter hotel: 明細頁要求顯示的旅店。
+    func onShowHotelLocationAction(hotel: Hotel) {
+        guard self.viewModel.isExploring else { return }
+        self.cancelPlanning()
+        self.finishLocationRequest()
+        self.clearRoute()
+        self.viewModel.selectHotel(id: hotel.id)
+        let coordinate = CLLocationCoordinate2D(latitude: hotel.py, longitude: hotel.px)
+        self.mapView.setRegion(
+            MKCoordinateRegion(center: coordinate, latitudinalMeters: 1000, longitudinalMeters: 1000),
+            animated: false
+        )
+        self.refreshAnnotations()
+        if let pin = self.mapView.annotations.compactMap({ $0 as? HotelAnnotation }).first(where: { $0.hotelID == hotel.id }) {
+            self.mapView.selectAnnotation(pin, animated: false)
+        }
+        self.updateActions()
+        self.navigationController?.popToViewController(self, animated: true)
+    }
+}
+
+// MARK: - MKMapViewDelegate
 extension MapSearchViewController: MKMapViewDelegate {
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         refreshTask?.cancel()
@@ -395,7 +420,7 @@ extension MapSearchViewController: MKMapViewDelegate {
         image.clipsToBounds = true
         image.backgroundColor = .secondarySystemBackground
         marker.leftCalloutAccessoryView = image
-        marker.rightCalloutAccessoryView = viewModel.initialHotel == nil ? UIButton(type: .detailDisclosure) : nil
+        marker.rightCalloutAccessoryView = self.viewModel.isExploring ? UIButton(type: .detailDisclosure) : nil
         style(marker, for: pin)
         return marker
     }
@@ -407,7 +432,7 @@ extension MapSearchViewController: MKMapViewDelegate {
             finishLocationRequest()
             clearRoute()
             viewModel.selectHotel(id: pin.hotelID)
-            if viewModel.initialHotel != nil { title = viewModel.selectedHotel?.name }
+            if !self.viewModel.isExploring { title = viewModel.selectedHotel?.name }
         }
         updateActions()
         if let marker = view as? MKMarkerAnnotationView { style(marker, for: pin) }
@@ -419,10 +444,10 @@ extension MapSearchViewController: MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
-        guard viewModel.initialHotel == nil,
+        guard self.viewModel.isExploring,
               let pin = view.annotation as? HotelAnnotation,
               let hotel = viewModel.hotel(id: pin.hotelID) else { return }
-        let controller = HotelDetailsViewController(viewModel: HotelDetailsViewModel(hotel: hotel))
+        let controller = HotelDetailsViewController(viewModel: HotelDetailsViewModel(hotel: hotel), mapDelegate: self)
         controller.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(controller, animated: true)
     }
