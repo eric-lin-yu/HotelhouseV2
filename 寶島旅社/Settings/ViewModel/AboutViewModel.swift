@@ -16,12 +16,14 @@ struct AboutViewRowModel {
     var iconName: String? = nil
 }
 
+@MainActor
 protocol AboutViewModelDelegate: AnyObject {
     func reloadData()
     func viewModelDidFail(_ error: Error)
     func onDownloadSuccess(isAlreadyLatest: Bool)
 }
 
+@MainActor
 class AboutViewModel {
     
     private(set) var contents: [(section: AboutViewSectionType, rows: [AboutViewRowModel])] = []
@@ -38,17 +40,14 @@ class AboutViewModel {
         // 初始化 UI
         self.buildViewModel()
         
-        // 判斷是否需要檢查
-        if HotelDataManager.shared.totalCount == 0 {
-            self.syncState = .needUpdate
-        } else {
-            self.syncState = .upToDate
+        Task {
+            await HotelDataManager.shared.refreshOfflineMetadata()
+            self.buildViewModel()
+            self.delegate?.reloadData()
+            self.checkServerVersion()
         }
-        
-        // 背景執行版本檢查
-        self.checkServerVersion()
     }
-    
+
     func buildViewModel() {
         self.contents.removeAll()
         
@@ -77,7 +76,7 @@ class AboutViewModel {
             downloadSubtitle = "已是最新版本"
             iconName = "checkmark.icloud.fill"
         case .needUpdate:
-            let hasData = HotelDataManager.shared.totalCount > 0
+            let hasData = HotelDataManager.shared.offlineHotelCount > 0
             downloadSubtitle = hasData ? "有新的版本可更新" : "立即下載離線資料"
             iconName = hasData ? "arrow.clockwise.icloud.fill" : "icloud.and.arrow.down.fill"
         case .error:
@@ -114,29 +113,28 @@ class AboutViewModel {
         }
     }
     
+    private var isDownloading = false
+
     func fetchLatestData() {
-        // 如果狀態已經是最新，直接回傳成功
-        if syncState == .upToDate {
-            self.delegate?.onDownloadSuccess(isAlreadyLatest: true)
-            return
-        }
-        
+        guard !isDownloading else { return }
+        isDownloading = true
         LoadingPageView.shard.show()
-        APIManager.shared.sendGet(endpoint: APIInfo.hotelList, responseType: HotelListResponse.self) { [weak self] result in
-            guard let self = self else { return }
-            LoadingPageView.shard.dismiss()
-            switch result {
-            case .success(let response):
-                let hotels = response.xmlHead.infos.info
-                HotelDataManager.shared.saveHotelsToDisk(hotels, updateTime: response.xmlHead.updatetime)
-                
-                self.syncState = .upToDate
-                self.buildViewModel()
-                self.delegate?.reloadData()
-                self.delegate?.onDownloadSuccess(isAlreadyLatest: false) // 🆕 通知更新成功
-                
-            case .failure(let error):
-                self.delegate?.viewModelDidFail(error)
+        Task {
+            defer {
+                isDownloading = false
+                LoadingPageView.shard.dismiss()
+            }
+            do {
+                let alreadyLatest = try await HotelDataManager.shared.updateToLatest()
+                syncState = .upToDate
+                buildViewModel()
+                delegate?.reloadData()
+                delegate?.onDownloadSuccess(isAlreadyLatest: alreadyLatest)
+            } catch {
+                syncState = .error
+                buildViewModel()
+                delegate?.reloadData()
+                delegate?.viewModelDidFail(error)
             }
         }
     }
@@ -157,32 +155,3 @@ extension AboutViewModel {
     }
 }
 
-extension AboutViewModel {
-    
-    /// 呼叫 API 檢查伺服器資料是否有更新
-    private func checkForUpdates() {
-        APIManager.shared.sendGet(endpoint: APIInfo.hotelList,
-                                  responseType: HotelListResponse.self) { [weak self] result in
-            guard let self = self else { return }
-            
-            HotelDataManager.shared.markAsUpdatedNow()
-            
-            switch result {
-            case .success(let response):
-                let serverUpdateTime = response.xmlHead.updatetime
-                let localUpdateTime = HotelDataManager.shared.lastUpdateDate
-                
-                // 比對時間戳記
-                if serverUpdateTime != localUpdateTime {
-                    print("💡 偵測到伺服器有新資料：\(serverUpdateTime)")
-                    let hotels = response.xmlHead.infos.info
-                    
-                    HotelDataManager.shared.saveHotelsToDisk(hotels, updateTime: serverUpdateTime)
-                    self.delegate?.reloadData()
-                }
-            case .failure:
-                break
-            }
-        }
-    }
-}

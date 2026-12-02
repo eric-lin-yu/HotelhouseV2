@@ -8,12 +8,14 @@
 
 import Foundation
 
+@MainActor
 protocol FrontPageViewModelDelegate: AnyObject {
     func reloadData()
     func viewModelDidFail(_ error: Error)
     func presentUpdateSuggestion(serverTime: String)
 }
 
+@MainActor
 class FrontPageViewModel {
     
     weak var delegate: FrontPageViewModelDelegate?
@@ -29,22 +31,30 @@ class FrontPageViewModel {
         filteredHotels[index]
     }
     
+    private var isLoading = false
+    private var currentKeyword = ""
+
     func fetchDataIfNeeded() {
-        // 版本檢查
-        if !HotelDataManager.shared.isUpdatedToday {
-            HotelDataManager.shared.checkVersion { [weak self] result in
-                if case .needUpdate(let serverTime) = result {
-                    self?.delegate?.presentUpdateSuggestion(serverTime: serverTime)
+        guard !isLoading else { return }
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            let manager = HotelDataManager.shared
+            do {
+                try await manager.loadData()
+                allHotels = manager.allHotels
+                filteredHotels = currentKeyword.isEmpty ? [] : allHotels.filter { $0.matches(keyword: currentKeyword) }
+                delegate?.reloadData()
+                if manager.usesOfflineData && !manager.isUpdatedToday {
+                    manager.checkVersion { result in
+                        if case .needUpdate(let serverTime) = result {
+                            self.delegate?.presentUpdateSuggestion(serverTime: serverTime)
+                        }
+                    }
                 }
+            } catch {
+                delegate?.viewModelDidFail(error)
             }
-        }
-        
-        // 載入本地資料流程
-        if !HotelDataManager.shared.allHotels.isEmpty {
-            self.allHotels = HotelDataManager.shared.allHotels
-            self.delegate?.reloadData()
-        } else {
-            self.fetchHotels()
         }
     }
 
@@ -53,6 +63,7 @@ class FrontPageViewModel {
         let normalizedKeyword = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "台", with: "臺")
         
+        currentKeyword = normalizedKeyword
         if normalizedKeyword.isEmpty {
             self.filteredHotels = []
             return false
@@ -70,26 +81,4 @@ class FrontPageViewModel {
         }
     }
     
-    // MARK: - API
-    /// 呼叫 API 取得旅店資料
-    private func fetchHotels() {
-        LoadingPageView.shard.show()
-        APIManager.shared.sendGet(endpoint: APIInfo.hotelList,
-                                  responseType: HotelListResponse.self) { [weak self] result in
-            guard let self else { return }
-            LoadingPageView.shard.dismiss()
-            switch result {
-            case .success(let response):
-                
-                let updateTime = response.xmlHead.updatetime
-                self.allHotels = response.xmlHead.infos.info
-                // 同步儲存到本地
-                HotelDataManager.shared.saveHotelsToDisk(self.allHotels,
-                                                         updateTime: updateTime)
-                self.delegate?.reloadData()
-            case .failure(let error):
-                self.delegate?.viewModelDidFail(error)
-            }
-        }
-    }
 }

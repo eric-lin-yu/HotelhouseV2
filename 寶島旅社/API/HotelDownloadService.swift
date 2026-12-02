@@ -31,12 +31,17 @@ actor HotelDownloadService {
             .appendingPathComponent("hotel_data.json")
     }
 
-    func loadLocal() throws -> Snapshot {
+    func loadCache() -> Snapshot? {
         if let data = try? Data(contentsOf: cacheURL),
            let cache = try? JSONDecoder().decode(Snapshot.self, from: data),
            !cache.hotels.isEmpty {
             return cache
         }
+        return nil
+    }
+
+    func loadLocal() throws -> Snapshot {
+        if let cache = loadCache() { return cache }
         guard let url = Bundle.main.url(forResource: "HotelList", withExtension: "json") else {
             throw HotelDownloadError.missingJSON
         }
@@ -46,7 +51,7 @@ actor HotelDownloadService {
     func download() async throws -> Snapshot {
         guard let url = URL(string: APIInfo.hotelList) else { throw APIError.invalidURL }
         var request = URLRequest(url: url)
-        request.setValue("application/zip, application/octet-stream", forHTTPHeaderField: "Accept")
+        request.setValue("*/*", forHTTPHeaderField: "Accept")
         let (temporaryURL, response) = try await URLSession.shared.download(for: request)
         defer { try? FileManager.default.removeItem(at: temporaryURL) }
         guard let http = response as? HTTPURLResponse else {
@@ -54,6 +59,10 @@ actor HotelDownloadService {
         }
         guard (200...299).contains(http.statusCode) else {
             throw HotelDownloadError.httpStatus(http.statusCode)
+        }
+        // 來源可能以 HTTP 200 回傳 HTML 錯誤頁，不能只檢查狀態碼。
+        guard http.mimeType?.lowercased() != "text/html" else {
+            throw HotelDownloadError.invalidResponse
         }
         return try readArchive(at: temporaryURL)
     }

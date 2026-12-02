@@ -1,125 +1,134 @@
-//
-//  HotelDataManager.swift
-//  寶島旅社
-//
-//  Created by wistronits on 2025/12/22.
-//  Copyright © 2025 Eric Lin. All rights reserved.
-//
-import UIKit
+import Foundation
 
-/// 版本比對結果
 enum VersionCheckResult {
-    /// 已是最新
     case upToDate
-    /// 需要更新，並帶回伺服器時間
     case needUpdate(serverTime: String)
-    /// 網路請求失敗
     case failure(Error)
 }
 
-class HotelDataManager {
-    
-    struct HotelCache: Codable {
-        let lastUpdateDate: String
-        let hotels: [Hotel]
-    }
-    
+@MainActor
+final class HotelDataManager {
     static let shared = HotelDataManager()
-    
-    var allHotels: [Hotel] = []
-    /// 最後更新時間
-    var lastUpdateDate: String = ""
-    
-    var totalCount: Int {
-        return allHotels.count
-    }
-    
-    private let fileName = "hotel_data.json"
-    private init() {
-        // 初始化時，手機硬碟讀取舊資料
-        loadDataFromDisk()
-    }
-    
-    /// 儲存傳入旅店列表與來源 API 的 updatetime
-    func saveHotelsToDisk(_ hotels: [Hotel], updateTime: String) {
-        self.allHotels = hotels
-        self.lastUpdateDate = updateTime
-        
-        let cache = HotelCache(lastUpdateDate: updateTime, hotels: hotels)
-        
-        DispatchQueue.global(qos: .background).async {
-            let url = self.getDocumentsDirectory().appendingPathComponent(self.fileName)
-            do {
-                let data = try JSONEncoder().encode(cache)
-                try data.write(to: url)
-                print("旅店資料與更新日期已成功存檔")
-            } catch {
-                print("存檔失敗: \(error)")
+
+    private(set) var allHotels: [Hotel] = []
+    private(set) var lastUpdateDate = "尚未下載"
+    var totalCount: Int { allHotels.count }
+
+    private let offlineModeKey = "hotel_offline_download_enabled"
+    var usesOfflineData: Bool { UserDefaults.standard.bool(forKey: offlineModeKey) }
+    private(set) var offlineUpdateDate: String?
+    private(set) var offlineHotelCount = 0
+
+    private let service = HotelDownloadService()
+    private var localTask: Task<HotelDownloadService.Snapshot, Error>?
+    private var downloadTask: Task<HotelDownloadService.Snapshot, Error>?
+    private var updateTask: Task<Bool, Error>?
+    private var pendingSnapshot: HotelDownloadService.Snapshot?
+    private var checkedSnapshotDate: Date?
+    private let lastCheckKey = "last_data_check_timestamp"
+
+    private init() {}
+
+    /// 預設使用網路；只有使用者成功下載離線資料後才優先使用快取。
+    func loadData() async throws {
+        if usesOfflineData, let cache = await service.loadCache() {
+            offlineUpdateDate = cache.lastUpdateDate
+            offlineHotelCount = cache.hotels.count
+            apply(cache)
+            return
+        }
+        do {
+            apply(try await latestSnapshot())
+        } catch {
+            // 網路失敗時才讀磁碟快取或內建資料，不將備援視為已下載。
+            if !allHotels.isEmpty { return }
+            if localTask == nil {
+                localTask = Task { try await service.loadLocal() }
             }
+            guard let task = localTask else { throw error }
+            defer { localTask = nil }
+            let snapshot = try await task.value
+            if allHotels.isEmpty { apply(snapshot) }
         }
     }
-    
-    /// 離線資料庫版本檢查
+
+    func refreshOfflineMetadata() async {
+        let cache = usesOfflineData ? await service.loadCache() : nil
+        offlineUpdateDate = cache?.lastUpdateDate
+        offlineHotelCount = cache?.hotels.count ?? 0
+    }
+
     func checkVersion(completion: @escaping (VersionCheckResult) -> Void) {
-        APIManager.shared.sendGet(endpoint: APIInfo.hotelList, responseType: HotelListResponse.self) { result in
-            switch result {
-            case .success(let response):
-                let serverTime = response.xmlHead.updatetime
-                let localTime = self.lastUpdateDate
-                
-                // API 成功回傳，標記今日已檢查
-                self.markAsUpdatedNow()
-                
-                if serverTime == localTime {
+        Task {
+            do {
+                await refreshOfflineMetadata()
+                let snapshot = try await latestSnapshot()
+                if snapshot.lastUpdateDate == offlineUpdateDate && offlineHotelCount > 0 {
                     completion(.upToDate)
                 } else {
-                    completion(.needUpdate(serverTime: serverTime))
+                    completion(.needUpdate(serverTime: snapshot.lastUpdateDate))
                 }
-            case .failure(let error):
+            } catch {
                 completion(.failure(error))
             }
         }
     }
-    
-    /// 讀取
-    private func loadDataFromDisk() {
-        let url = self.getDocumentsDirectory().appendingPathComponent(self.fileName)
-        guard let data = try? Data(contentsOf: url),
-              let cache = try? JSONDecoder().decode(HotelCache.self, from: data) else {
-            self.lastUpdateDate = "尚未下載"
-            return
-        }
-        
-        self.allHotels = cache.hotels
-        self.lastUpdateDate = cache.lastUpdateDate
-    }
-    
-    private func getDocumentsDirectory() -> URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    }
-}
 
-extension HotelDataManager {
-    
-    private var lastCheckKey: String { "last_data_check_timestamp" }
-    
-    /// 檢查今天是否已經更新過
+    /// 回傳是否原本就已是最新；只有磁碟寫入成功才切換資料與回報成功。
+    func updateToLatest() async throws -> Bool {
+        if let updateTask { return try await updateTask.value }
+        let task = Task { () throws -> Bool in
+            await refreshOfflineMetadata()
+            let snapshot = try await latestSnapshot()
+            let alreadyLatest = offlineHotelCount > 0 && snapshot.lastUpdateDate == offlineUpdateDate
+            try await service.save(snapshot)
+            // 只有使用者明確下載且寫入成功才啟用離線優先。
+            UserDefaults.standard.set(true, forKey: offlineModeKey)
+            offlineUpdateDate = snapshot.lastUpdateDate
+            offlineHotelCount = snapshot.hotels.count
+            apply(snapshot)
+            return alreadyLatest
+        }
+        updateTask = task
+        defer { updateTask = nil }
+        return try await task.value
+    }
+
+    private func latestSnapshot() async throws -> HotelDownloadService.Snapshot {
+        // 同一天保留版本檢查下載的資料，讓使用者確認更新後直接套用。
+        if let pendingSnapshot, let checkedSnapshotDate,
+           Calendar.current.isDateInToday(checkedSnapshotDate) {
+            return pendingSnapshot
+        }
+        if downloadTask == nil {
+            downloadTask = Task { try await service.download() }
+        }
+        guard let task = downloadTask else { throw HotelDownloadError.invalidResponse }
+        defer { downloadTask = nil }
+        let snapshot = try await task.value
+        pendingSnapshot = snapshot
+        checkedSnapshotDate = Date()
+        markAsUpdatedNow()
+        return snapshot
+    }
+
+    private func apply(_ snapshot: HotelDownloadService.Snapshot) {
+        allHotels = snapshot.hotels
+        lastUpdateDate = snapshot.lastUpdateDate
+    }
+
     var isUpdatedToday: Bool {
-        let lastCheck = UserDefaults.standard.double(forKey: lastCheckKey)
-        let lastCheckDate = Date(timeIntervalSince1970: lastCheck)
-        
-        // 判斷是否為「今天」或是「24小時內」
-        return Calendar.current.isDateInToday(lastCheckDate)
+        let timestamp = UserDefaults.standard.double(forKey: lastCheckKey)
+        return Calendar.current.isDateInToday(Date(timeIntervalSince1970: timestamp))
     }
-    
-    /// 紀錄現在已經執行過更新檢查
+
     func markAsUpdatedNow() {
-        let now = Date().timeIntervalSince1970
-        UserDefaults.standard.set(now, forKey: lastCheckKey)
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: lastCheckKey)
     }
-    
-    /// 重置檢查狀態，用於手動更新時
+
     func resetUpdateCheck() {
         UserDefaults.standard.removeObject(forKey: lastCheckKey)
+        pendingSnapshot = nil
+        checkedSnapshotDate = nil
     }
 }

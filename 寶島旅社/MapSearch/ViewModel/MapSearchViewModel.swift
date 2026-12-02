@@ -9,6 +9,7 @@
 import Foundation
 import MapKit
 
+@MainActor
 class MapSearchViewModel {
     
     private var allHotels: [Hotel] {

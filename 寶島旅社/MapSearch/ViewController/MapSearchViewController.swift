@@ -53,6 +53,10 @@ class MapSearchViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
+        Task {
+            try? await HotelDataManager.shared.loadData()
+            updateMapOverlayAndAnnotations(center: mapView.centerCoordinate)
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
