@@ -74,6 +74,7 @@
 		89DF98BC29248F5F00B049BA /* HotelDetailsTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 89DF98BA29248F5F00B049BA /* HotelDetailsTableViewCell.xib */; };
 		89EFD1D12AB2A4C900A1D0F7 /* SkeletonView in Frameworks */ = {isa = PBXBuildFile; productRef = 89EFD1D02AB2A4C900A1D0F7 /* SkeletonView */; };
 		89F71EA72D2CBDA500A28E5C /* NSObjectExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F71EA62D2CBD9100A28E5C /* NSObjectExtension.swift */; };
+		8AC7202930BFAE02006B0C9A /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08C2A7393940046AD84 /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		9F2DE74E2F0E1E8300F5B184 /* FrontPageViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */; };
 		9F2DE7502F0E1FED00F5B184 /* FrontPageViewStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */; };
 		9F2DE7522F0E3D4C00F5B184 /* DataSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE7512F0E3D4A00F5B184 /* DataSyncState.swift */; };
@@ -110,6 +111,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		8AC7202A30BFAE02006B0C9A /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				8AC7202930BFAE02006B0C9A /* RealmSwift in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9FAE42492CC4C9FA003E7C7B /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -802,6 +814,7 @@
 				89BF61F628F65DDB00418305 /* Frameworks */,
 				89BF61F728F65DDB00418305 /* Resources */,
 				9FAE42492CC4C9FA003E7C7B /* Embed Foundation Extensions */,
+				8AC7202A30BFAE02006B0C9A /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
