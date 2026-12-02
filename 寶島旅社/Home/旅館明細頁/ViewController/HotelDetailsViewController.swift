@@ -75,8 +75,8 @@ extension HotelDetailsViewController {
     
     /// 執行跳轉至旅關地圖詳細頁
     private func navigateToMapDetail() {
-        let viewModel = HotelLocationViewModel(hotel: self.viewModel.hotelModel)
-        let mapVC = HotelLocationViewController(viewModel: viewModel)
+        let viewModel = MapSearchViewModel(hotel: self.viewModel.hotelModel)
+        let mapVC = MapSearchViewController(viewModel: viewModel)
         mapVC.hidesBottomBarWhenPushed = true
         
         self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
