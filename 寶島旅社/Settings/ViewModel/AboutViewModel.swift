@@ -55,8 +55,8 @@ class AboutViewModel {
     let mapPreferences: HMMapPreferences
     let page: HMSettingsPage
 
-    init(page: HMSettingsPage = .home, mapPreferences: HMMapPreferences = .shared) {
-        self.mapPreferences = mapPreferences
+    init(page: HMSettingsPage = .home, mapPreferences: HMMapPreferences? = nil) {
+        self.mapPreferences = mapPreferences ?? HMMapPreferences.shared
         self.page = page
         self.buildViewModel()
         self.dataChangesTask = Task { [weak self] in
@@ -98,21 +98,21 @@ class AboutViewModel {
                 ]),
                 (.assistance, [
                     AboutViewRowModel(type: .downloadSettings, subtitle: "離線旅宿資料", isClickable: true),
-                    AboutViewRowModel(type: .mapSettings, subtitle: "搜尋範圍與旅店標記", isClickable: true)
+                    AboutViewRowModel(type: .mapSettings, subtitle: "範圍與標記", isClickable: true)
                 ])
             ]
         case .download:
             self.contents = [(.download, [
                 AboutViewRowModel(type: .hotelCount, subtitle: "\(manager.offlineHotelCount) 間", isClickable: true),
-                AboutViewRowModel(type: .downloadData, subtitle: self.isDownloading ? "處理中…" : "取得最新旅宿資料並啟用離線優先", isClickable: !self.isDownloading),
-                AboutViewRowModel(type: .removeOfflineData, subtitle: "保留收藏、筆記與每日網路快取",
+                AboutViewRowModel(type: .downloadData, subtitle: self.isDownloading ? "處理中…" : "離線使用", isClickable: !self.isDownloading),
+                AboutViewRowModel(type: .removeOfflineData, subtitle: "保留收藏與筆記",
                     isClickable: !self.isDownloading && manager.usesOfflineData)
             ])]
         case .map:
             self.contents = [(.map, [
                 AboutViewRowModel(type: .searchRadius, subtitle: self.mapPreferences.radius.title, isClickable: true),
-                AboutViewRowModel(type: .pinStyle, subtitle: "一般旅店：\(self.mapPreferences.pinStyle.title)・收藏旅店：愛心", isClickable: true),
-                AboutViewRowModel(type: .resetMap, subtitle: "中・1 公里／床鋪", isClickable: true)
+                AboutViewRowModel(type: .pinStyle, subtitle: self.mapPreferences.pinStyle.title, isClickable: true),
+                AboutViewRowModel(type: .resetMap, subtitle: "1 公里／床鋪", isClickable: true)
             ])]
         }
     }

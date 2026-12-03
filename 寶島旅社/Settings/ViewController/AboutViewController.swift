@@ -133,7 +133,8 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
         switch rowModel.type {
         case .hotelCount:
             HMCommonAlertViewController.showAlert(title: "旅宿資料資訊",
-                message: self.viewModel.hotelDataDescription, primaryButtonTitle: "知道了")
+                                                  message: self.viewModel.hotelDataDescription,
+                                                  primaryButtonTitle: "知道了")
         case .apiSource:
             self.settingsFlowController.start(.source, from: self)
         case .locationPermission:
@@ -149,31 +150,36 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
                 }
             }
             HMCommonAlertViewController.showAlert(title: "搜尋範圍",
-                message: "只顯示地圖中心指定半徑內的旅店，已選目的地會保留。",
-                actions: actions + [HMCommonAlertAction(title: "取消", style: .cancel)],
-                preferredStyle: .actionSheet, sourceView: tableView.cellForRow(at: indexPath))
+                                                  message: "只顯示地圖中心指定半徑內的旅店，已選目的地會保留。",
+                                                  actions: actions + [HMCommonAlertAction(title: "取消", style: .cancel)],
+                                                  preferredStyle: .actionSheet,
+                                                  sourceView: tableView.cellForRow(at: indexPath))
         case .pinStyle:
             let actions = HMMapPinStyle.allCases.map { style in
                 HMCommonAlertAction(title: (self.viewModel.mapPreferences.pinStyle == style ? "✓ " : "") + style.title) { [weak self] in
                     self?.viewModel.setMapPinStyle(style)
                 }
             }
-            HMCommonAlertViewController.showAlert(title: "一般旅店標記", message: "收藏旅店保留愛心。",
-                actions: actions + [HMCommonAlertAction(title: "取消", style: .cancel)],
-                preferredStyle: .actionSheet, sourceView: tableView.cellForRow(at: indexPath))
+            HMCommonAlertViewController.showAlert(title: "一般旅店標記",
+                                                  message: "收藏旅店保留愛心。",
+                                                  actions: actions + [HMCommonAlertAction(title: "取消", style: .cancel)],
+                                                  preferredStyle: .actionSheet,
+                                                  sourceView: tableView.cellForRow(at: indexPath))
         case .resetMap:
-            HMCommonAlertViewController.showAlert(title: "還原地圖預設值", message: "搜尋範圍改為 1 公里，旅店標記改為床鋪。",
-                primaryButtonTitle: "還原", secondaryButtonTitle: "取消",
-                primaryButtonAction: { [weak self] in self?.viewModel.resetMapPreferences() })
+            HMCommonAlertViewController.showAlert(title: "還原地圖預設值",
+                                                  message: "搜尋範圍改為 1 公里，旅店標記改為床鋪。",
+                                                  primaryButtonTitle: "還原",
+                                                  secondaryButtonTitle: "取消",
+                                                  primaryButtonAction: { [weak self] in self?.viewModel.resetMapPreferences() })
         case .removeOfflineData:
             HMCommonAlertViewController.showAlert(title: "移除離線資料",
-                message: "將切回每日網路資料，無法連線時使用備援。收藏、筆記與每日網路快取都會保留。",
-                primaryButtonTitle: "移除", primaryButtonStyle: .destructive,
-                secondaryButtonTitle: "取消", primaryButtonAction: { [weak self] in
+                                                  message: "將切回每日網路資料，無法連線時使用備援。收藏、筆記與每日網路快取都會保留。",
+                                                  primaryButtonTitle: "移除", primaryButtonStyle: .destructive,
+                                                  secondaryButtonTitle: "取消", primaryButtonAction: { [weak self] in
                     self?.viewModel.removeOfflineData()
                 })
         case .downloadData:
-            let message = "即將連線下載全台旅宿資料\n預計大小：約 4.5 MB\n建議使用 Wi-Fi 環境下載。"
+            let message = "即將連線下載全台旅宿資料，完成後優先使用離線資料。\n預計大小：約 4.5 MB\n建議使用 Wi-Fi 環境下載。"
           
             self.showAlertClosure(title: "下載離線資料",
                                   message: message,
