@@ -3,7 +3,7 @@ import UIKit
 class ToastLabel: UILabel {
     
     // 新增可變屬性，用於設定圓角半徑
-    var cornerRadius: CGFloat = 5.0 {
+    var toastCornerRadius: CGFloat = 5.0 {
         didSet {
             layer.cornerRadius = cornerRadius
         }

@@ -67,7 +67,7 @@ extension UIView {
                                                   width: labelWidth,
                                                   height: labelHeight))
         toastLabel.text = text
-        toastLabel.cornerRadius = CGFloat(cornerRadius)
+        toastLabel.toastCornerRadius = CGFloat(cornerRadius)
         toastLabel.labelTextSize = labelTextSize
 
         addSubview(toastLabel)
@@ -128,5 +128,56 @@ extension UIView {
         
         // 確保插入在最底層
         insertSubview(blurView, at: 0)
+    }
+}
+
+
+@IBDesignable
+extension UIView {
+    
+    // MARK: - Border 邊框與圓角
+    @IBInspectable var cornerRadius: CGFloat {
+        get { return layer.cornerRadius }
+        set {
+            layer.cornerRadius = newValue
+            layer.masksToBounds = newValue > 0 && shadowOpacity == 0
+        }
+    }
+    
+    @IBInspectable var borderWidth: CGFloat {
+        get { return layer.borderWidth }
+        set { layer.borderWidth = newValue }
+    }
+    
+    @IBInspectable var borderColor: UIColor? {
+        get {
+            guard let cgColor = layer.borderColor else { return nil }
+            return UIColor(cgColor: cgColor)
+        }
+        set { layer.borderColor = newValue?.cgColor }
+    }
+    
+    // MARK: - Shadow 陰影
+    @IBInspectable var shadowColor: UIColor? {
+        get {
+            guard let cgColor = layer.shadowColor else { return nil }
+            return UIColor(cgColor: cgColor)
+        }
+        set { layer.shadowColor = newValue?.cgColor }
+    }
+    
+    @IBInspectable var shadowOpacity: Float {
+        get { return layer.shadowOpacity }
+        set { layer.shadowOpacity = newValue }
+    }
+    
+    @IBInspectable var shadowOffset: CGSize {
+        get { return layer.shadowOffset }
+        set { layer.shadowOffset = newValue }
+    }
+    
+    @IBInspectable var shadowRadius: CGFloat {
+        get { return layer.shadowRadius }
+        set { layer.shadowRadius = newValue }
     }
 }
