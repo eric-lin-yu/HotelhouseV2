@@ -11,14 +11,18 @@ class PersonalSettingsLanguageTableViewCell: UITableViewCell {
     //MARK: - UIs
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 18)
+        label.font = UIFont.preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
     
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 18)
+        label.font = UIFont.preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -27,7 +31,7 @@ class PersonalSettingsLanguageTableViewCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         
         selectionStyle = .none
-        backgroundColor = .whitesmokeGray
+        backgroundColor = .secondarySystemGroupedBackground
         
         // addsubView
         contentView.addSubview(titleLabel)
@@ -41,20 +45,21 @@ class PersonalSettingsLanguageTableViewCell: UITableViewCell {
     }
     
     //MARK: - setup Constraint
+    /// 以直向多行內容決定 Cell 高度，完整呈現權限用途及資料日期；水平方向統一使用 leading／trailing。
     private func setupConstraint() {
-        let topContentViewAnchor = contentView.topAnchor
-        let leftContentViewAnchor = contentView.leftAnchor
-        let rightContentViewAnchor = contentView.rightAnchor
-        let bottomContentViewAnchor = contentView.bottomAnchor
+        let topContentViewAnchor = self.contentView.topAnchor
+        let leadingContentViewAnchor = self.contentView.leadingAnchor
+        let trailingContentViewAnchor = self.contentView.trailingAnchor
+        let bottomContentViewAnchor = self.contentView.bottomAnchor
         
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: topContentViewAnchor, constant: 20),
-            titleLabel.leftAnchor.constraint(equalTo: leftContentViewAnchor, constant: 20),
-            titleLabel.bottomAnchor.constraint(equalTo: bottomContentViewAnchor, constant: -20),
-            
-            subtitleLabel.leftAnchor.constraint(equalTo: titleLabel.rightAnchor, constant: 10),
-            subtitleLabel.rightAnchor.constraint(equalTo: rightContentViewAnchor, constant: -20),
-            subtitleLabel.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            self.titleLabel.topAnchor.constraint(equalTo: topContentViewAnchor, constant: 14),
+            self.titleLabel.leadingAnchor.constraint(equalTo: leadingContentViewAnchor, constant: 20),
+            self.titleLabel.trailingAnchor.constraint(equalTo: trailingContentViewAnchor, constant: -20),
+            self.subtitleLabel.topAnchor.constraint(equalTo: self.titleLabel.bottomAnchor, constant: 6),
+            self.subtitleLabel.leadingAnchor.constraint(equalTo: leadingContentViewAnchor, constant: 20),
+            self.subtitleLabel.trailingAnchor.constraint(equalTo: trailingContentViewAnchor, constant: -20),
+            self.subtitleLabel.bottomAnchor.constraint(equalTo: bottomContentViewAnchor, constant: -14)
         ])
     }
     

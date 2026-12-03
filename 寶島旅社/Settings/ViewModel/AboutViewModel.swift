@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import CoreLocation
 
 // MARK: - TableView RowModel
 struct AboutViewRowModel {
@@ -20,6 +21,7 @@ struct AboutViewRowModel {
 protocol AboutViewModelDelegate: AnyObject {
     func reloadData()
     func viewModelDidFail(_ error: Error)
+    func offlineRemovalDidSucceed()
     func onDownloadSuccess(isAlreadyLatest: Bool)
 }
 
@@ -36,64 +38,111 @@ class AboutViewModel {
     
     weak var delegate: AboutViewModelDelegate?
     
-    init() {
-        // 初始化 UI
+    private var dataChangesTask: Task<Void, Never>?
+
+    deinit { self.dataChangesTask?.cancel() }
+
+    let mapPreferences: HMMapPreferences
+    let page: HMSettingsPage
+
+    init(page: HMSettingsPage = .home, mapPreferences: HMMapPreferences = .shared) {
+        self.mapPreferences = mapPreferences
+        self.page = page
         self.buildViewModel()
-        
-        Task {
-            await HotelDataManager.shared.refreshOfflineMetadata()
-            self.buildViewModel()
-            self.delegate?.reloadData()
-            self.checkServerVersion()
+        self.dataChangesTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
+                guard !Task.isCancelled else { return }
+                self?.buildViewModel()
+                self?.delegate?.reloadData()
+            }
         }
     }
 
-    func buildViewModel() {
-        self.contents.removeAll()
-        
-        // 取得本地儲存的日期與筆數
-        let localDate = HotelDataManager.shared.lastUpdateDate.formatDateToYearMonthDay() ?? "尚未下載"
-        let countString = HotelDataManager.shared.totalCount > 0 ? "\(HotelDataManager.shared.totalCount) 間" : "無資料"
-        
-        // 關於區塊
-        let aboutRows = [
-            AboutViewRowModel(type: .appVersion, subtitle: self.appVersion, isClickable: false),
-            AboutViewRowModel(type: .apiSource, subtitle: "政府開放平臺", isClickable: true),
-            AboutViewRowModel(type: .updateDate, subtitle: localDate, isClickable: false),
-            AboutViewRowModel(type: .hotelCount, subtitle: countString, isClickable: false)
-        ]
-        self.contents.append((.about, aboutRows))
-        
-        // 設定區塊
-        var downloadSubtitle: String
-        var iconName: String
-        
-        switch syncState {
-        case .checking:
-            downloadSubtitle = "檢查更新中..."
-            iconName = "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill"
-        case .upToDate:
-            downloadSubtitle = "已是最新版本"
-            iconName = "checkmark.icloud.fill"
-        case .needUpdate:
-            let hasData = HotelDataManager.shared.offlineHotelCount > 0
-            downloadSubtitle = hasData ? "有新的版本可更新" : "立即下載離線資料"
-            iconName = hasData ? "arrow.clockwise.icloud.fill" : "icloud.and.arrow.down.fill"
-        case .error:
-            downloadSubtitle = "暫時無法檢查更新"
-            iconName = "exclamationmark.icloud.fill"
+    /// 重新讀取本機資訊與權限，不因開啟設定而下載或要求授權。
+    func refresh() {
+        self.buildViewModel()
+        self.delegate?.reloadData()
+        Task { [weak self] in
+            await HotelDataManager.shared.refreshOfflineMetadata()
+            guard let self else { return }
+            self.buildViewModel()
+            self.delegate?.reloadData()
         }
-        
-        let setupRows = [
-            AboutViewRowModel(type: .downloadData,
-                              subtitle: downloadSubtitle,
-                              isClickable: true,
-                              iconName: iconName)
-        ]
-        
-        self.contents.append((.setup, setupRows))
     }
-        
+
+    /// 依設定頁面建立顯示資料。
+    func buildViewModel() {
+        let manager = HotelDataManager.shared
+        let date = manager.lastUpdateDate.formatDateToYearMonthDay() ?? "尚無資料"
+        switch self.page {
+        case .home:
+            self.contents = [
+                (.permissions, [
+                    AboutViewRowModel(type: .locationPermission,
+                        subtitle: self.locationDescription, isClickable: true)
+                ]),
+                (.systemData, [
+                    AboutViewRowModel(type: .appVersion, subtitle: self.appVersion, isClickable: false),
+                    AboutViewRowModel(type: .apiSource, subtitle: "政府資料開放平臺", isClickable: true),
+                    AboutViewRowModel(type: .hotelCount,
+                        subtitle: "\(manager.totalCount) 間・更新日期：\(date)\n使用來源：\(manager.dataSource.rawValue)", isClickable: false)
+                ]),
+                (.assistance, [
+                    AboutViewRowModel(type: .downloadSettings, subtitle: "離線旅宿資料", isClickable: true),
+                    AboutViewRowModel(type: .mapSettings, subtitle: "搜尋範圍與旅店標記", isClickable: true)
+                ])
+            ]
+        case .download:
+            let offlineDate = manager.offlineUpdateDate?.formatDateToYearMonthDay() ?? "尚未下載"
+            self.contents = [(.download, [
+                AboutViewRowModel(type: .hotelCount, subtitle: "\(manager.offlineHotelCount) 間", isClickable: false),
+                AboutViewRowModel(type: .updateDate, subtitle: offlineDate, isClickable: false),
+                AboutViewRowModel(type: .downloadData, subtitle: self.isDownloading ? "處理中…" : "取得最新旅宿資料並啟用離線優先", isClickable: !self.isDownloading),
+                AboutViewRowModel(type: .removeOfflineData, subtitle: "保留收藏、筆記與每日網路快取",
+                    isClickable: !self.isDownloading && manager.usesOfflineData)
+            ])]
+        case .map:
+            self.contents = [(.map, [
+                AboutViewRowModel(type: .searchRadius, subtitle: self.mapPreferences.radius.title, isClickable: true),
+                AboutViewRowModel(type: .pinStyle, subtitle: "一般旅店：\(self.mapPreferences.pinStyle.title)・收藏旅店：愛心", isClickable: true),
+                AboutViewRowModel(type: .resetMap, subtitle: "中・1 公里／床鋪", isClickable: true)
+            ])]
+        }
+    }
+
+    /// 保存探索距離並刷新設定。
+    /// - Parameter radius: 使用者選取的距離。
+    func setMapRadius(_ radius: HMMapRadius) {
+        self.mapPreferences.setRadius(radius)
+        self.refresh()
+    }
+
+    /// 保存一般旅店標記並刷新設定。
+    /// - Parameter style: 使用者選取的圖示。
+    func setMapPinStyle(_ style: HMMapPinStyle) {
+        self.mapPreferences.setPinStyle(style)
+        self.refresh()
+    }
+
+    /// 還原地圖偏好。
+    func resetMapPreferences() {
+        self.mapPreferences.reset()
+        self.refresh()
+    }
+
+    private var locationDescription: String {
+        let state: String
+        switch CLLocationManager().authorizationStatus {
+        case .notDetermined: state = "尚未詢問"
+        case .authorizedWhenInUse: state = "使用 App 期間允許"
+        case .authorizedAlways: state = "永遠允許"
+        case .denied: state = "已拒絕"
+        case .restricted: state = "受系統限制"
+        @unknown default: state = "未知狀態"
+        }
+        return "\(state)\n用於顯示我的位置、附近旅店與路徑規劃。點擊前往系統設定。"
+    }
+
     /// 離線資料庫版本檢查
     func checkServerVersion() {
         HotelDataManager.shared.checkVersion { [weak self] result in
@@ -115,13 +164,41 @@ class AboutViewModel {
     
     private var isDownloading = false
 
+    /// 移除離線檔案並更新畫面，操作期間阻擋重複下載或刪除。
+    func removeOfflineData() {
+        guard !self.isDownloading else { return }
+        self.isDownloading = true
+        self.buildViewModel()
+        self.delegate?.reloadData()
+        LoadingPageView.shard.show()
+        Task {
+            defer {
+                self.isDownloading = false
+                self.buildViewModel()
+                self.delegate?.reloadData()
+                LoadingPageView.shard.dismiss()
+            }
+            do {
+                try await HotelDataManager.shared.removeOfflineData()
+                self.delegate?.offlineRemovalDidSucceed()
+            } catch {
+                self.delegate?.viewModelDidFail(error)
+            }
+        }
+    }
+
+    /// 下載並保存離線資料，成功後由資料管理器通知其他畫面。
     func fetchLatestData() {
         guard !isDownloading else { return }
         isDownloading = true
+        self.buildViewModel()
+        self.delegate?.reloadData()
         LoadingPageView.shard.show()
         Task {
             defer {
                 isDownloading = false
+                self.buildViewModel()
+                self.delegate?.reloadData()
                 LoadingPageView.shard.dismiss()
             }
             do {

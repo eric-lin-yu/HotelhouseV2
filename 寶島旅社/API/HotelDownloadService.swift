@@ -72,6 +72,22 @@ actor HotelDownloadService {
         return nil
     }
 
+    /// 移除使用者下載的離線檔案，不動每日快取與收藏資料。
+    func removeOfflineCache() throws {
+        if FileManager.default.fileExists(atPath: self.cacheURL.path) {
+            try FileManager.default.removeItem(at: self.cacheURL)
+        }
+    }
+
+    /// 讀取隨 App 提供的備援資料。
+    /// - Returns: 已驗證的內建旅宿資料。
+    func loadBundled() throws -> Snapshot {
+        guard let url = Bundle.main.url(forResource: "HotelList", withExtension: "json") else {
+            throw HotelDownloadError.missingJSON
+        }
+        return try self.decode(Data(contentsOf: url))
+    }
+
     func loadLocal() throws -> Snapshot {
         if let cache = loadCache() { return cache }
         guard let url = Bundle.main.url(forResource: "HotelList", withExtension: "json") else {

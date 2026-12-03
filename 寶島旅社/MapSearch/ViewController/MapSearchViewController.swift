@@ -15,6 +15,13 @@ final class MapSearchViewController: UIViewController {
     private var routeOverlay: MKPolyline?
     private var refreshTask: Task<Void, Never>?
     private var routeTask: Task<Void, Never>?
+    private var dataChangesTask: Task<Void, Never>?
+    private var preferencesTask: Task<Void, Never>?
+    deinit {
+        self.dataChangesTask?.cancel()
+        self.preferencesTask?.cancel()
+    }
+
     private var dataTask: Task<Void, Never>?
     private var locationTimeout: Task<Void, Never>?
     private var locationAction: LocationAction?
@@ -51,6 +58,18 @@ final class MapSearchViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        self.preferencesTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: .hmMapPreferencesDidChange) {
+                guard !Task.isCancelled else { return }
+                self?.setMapPreferencesChanged()
+            }
+        }
+        self.dataChangesTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
+                guard !Task.isCancelled else { return }
+                self?.refreshAnnotations()
+            }
+        }
         mapView.delegate = self
         mapView.showsUserLocation = true
         locationManager.delegate = self
@@ -181,13 +200,23 @@ final class MapSearchViewController: UIViewController {
         navigationButton.accessibilityHint = destination
     }
 
+    /// 更新範圍與現有標記，路線預覽期間保留目的地與路線。
+    private func setMapPreferencesChanged() {
+        self.refreshAnnotations()
+        for pin in self.mapView.annotations.compactMap({ $0 as? HotelAnnotation }) {
+            if let marker = self.mapView.view(for: pin) as? MKMarkerAnnotationView {
+                self.style(marker, for: pin)
+            }
+        }
+    }
+
     private func refreshAnnotations() {
         // 路線預覽期間保留目的地與路線，不因自動縮放重新搜尋或移除標記。
         guard routeOverlay == nil else { return }
         if let circleOverlay { mapView.removeOverlay(circleOverlay) }
         circleOverlay = nil
         if self.viewModel.isExploring {
-            let circle = MKCircle(center: mapView.centerCoordinate, radius: 1000)
+            let circle = MKCircle(center: mapView.centerCoordinate, radius: Double(self.viewModel.preferences.radius.rawValue))
             circleOverlay = circle
             mapView.addOverlay(circle)
         }
@@ -386,7 +415,7 @@ extension MapSearchViewController: MKMapViewDelegate {
 
     private func style(_ marker: MKMarkerAnnotationView, for pin: HotelAnnotation) {
         marker.markerTintColor = pin.isFavorited ? .orangeRed : .sageGreen
-        marker.glyphImage = UIImage(systemName: pin.isFavorited ? "heart.fill" : "bed.double.fill")
+        marker.glyphImage = UIImage(systemName: pin.isFavorited ? "heart.fill" : self.viewModel.preferences.pinStyle.symbol)
         marker.displayPriority = pin.hotelID == viewModel.selectedHotel?.id || pin.isFavorited ? .required : .defaultLow
     }
 

@@ -18,6 +18,27 @@ protocol FrontPageViewModelDelegate: AnyObject {
 @MainActor
 class FrontPageViewModel {
     
+    private var dataChangesTask: Task<Void, Never>?
+
+    init() {
+        self.dataChangesTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
+                guard !Task.isCancelled else { return }
+                self?.setHotelDataChanged()
+            }
+        }
+    }
+
+    deinit { self.dataChangesTask?.cancel() }
+
+    /// 使用新的實際資料重新套用目前搜尋條件，不發出網路請求。
+    private func setHotelDataChanged() {
+        self.allHotels = HotelDataManager.shared.allHotels
+        self.filteredHotels = self.currentKeyword.isEmpty ? [] :
+            self.allHotels.filter { $0.matches(keyword: self.currentKeyword) }
+        self.delegate?.reloadData()
+    }
+
     weak var delegate: FrontPageViewModelDelegate?
     
     private(set) var allHotels: [Hotel] = []

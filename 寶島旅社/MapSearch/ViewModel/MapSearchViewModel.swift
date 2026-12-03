@@ -13,6 +13,7 @@ final class MapSearchViewModel {
     private(set) var filteredHotels: [Hotel] = []
     private var directions: MKDirections?
     let entry: HMMapEntry
+    let preferences: HMMapPreferences
 
     var initialHotel: Hotel? {
         if case .hotel(let hotel) = self.entry { return hotel }
@@ -24,7 +25,8 @@ final class MapSearchViewModel {
         return false
     }
 
-    init(entry: HMMapEntry) {
+    init(entry: HMMapEntry, preferences: HMMapPreferences = .shared) {
+        self.preferences = preferences
         self.entry = entry
         self.selectedHotel = self.initialHotel
     }
@@ -37,7 +39,7 @@ final class MapSearchViewModel {
             let location = CLLocation(latitude: center.latitude, longitude: center.longitude)
             filteredHotels = HotelDataManager.shared.allHotels.filter {
                 CLLocationCoordinate2DIsValid(CLLocationCoordinate2D(latitude: $0.py, longitude: $0.px)) &&
-                location.distance(from: CLLocation(latitude: $0.py, longitude: $0.px)) <= 1000
+                location.distance(from: CLLocation(latitude: $0.py, longitude: $0.px)) <= Double(self.preferences.radius.rawValue)
             }
         }
         // 目的地即使不在目前搜尋半徑內，也不能在拖動或路徑縮放時消失。

@@ -6,6 +6,18 @@ enum VersionCheckResult {
     case failure(Error)
 }
 
+enum HMHotelDataSource: String {
+    case none = "尚未載入"
+    case online = "每日網路資料"
+    case offline = "離線資料"
+    case staleCache = "網路快取（備援）"
+    case bundled = "內建備援"
+}
+
+extension Notification.Name {
+    static let hmHotelDataDidChange = Notification.Name("hmHotelDataDidChange")
+}
+
 @MainActor
 final class HotelDataManager {
     static let shared = HotelDataManager()
@@ -23,7 +35,9 @@ final class HotelDataManager {
     var downloadLoadingDidChange: ((Bool) -> Void)?
 
     private let service = HotelDownloadService()
-    private var localTask: Task<HotelDownloadService.Snapshot, Error>?
+    private var revision = 0
+    private var removalTask: Task<Void, Error>?
+    private(set) var dataSource: HMHotelDataSource = .none
     private var downloadTask: Task<HotelDownloadService.Snapshot, Error>?
     private var updateTask: Task<Bool, Error>?
     private var pendingSnapshot: HotelDownloadService.Snapshot?
@@ -34,32 +48,64 @@ final class HotelDataManager {
 
     /// 預設使用網路；只有使用者成功下載離線資料後才優先使用快取。
     func loadData() async throws {
-        if usesOfflineData, let cache = await service.loadCache() {
-            offlineUpdateDate = cache.lastUpdateDate
-            offlineHotelCount = cache.hotels.count
-            apply(cache)
+        if let task = self.updateTask { _ = try await task.value; return }
+        if let task = self.removalTask { try await task.value; return }
+        let revision = self.revision
+        if self.usesOfflineData, let cache = await self.service.loadCache() {
+            guard revision == self.revision else { return }
+            self.offlineUpdateDate = cache.lastUpdateDate
+            self.offlineHotelCount = cache.hotels.count
+            self.apply(cache, source: .offline)
             return
         }
         do {
-            apply(try await latestSnapshot())
+            let snapshot = try await self.latestSnapshot()
+            guard revision == self.revision else { return }
+            self.apply(snapshot, source: .online)
         } catch {
-            // 網路失敗時才讀磁碟快取或內建資料，不將備援視為已下載。
-            if !allHotels.isEmpty { return }
-            if localTask == nil {
-                localTask = Task {
-                    if let cache = await self.service.loadDailyCache(todayOnly: false) { return cache }
-                    return try await self.service.loadLocal()
-                }
-            }
-            guard let task = localTask else { throw error }
-            defer { localTask = nil }
-            let snapshot = try await task.value
-            if allHotels.isEmpty { apply(snapshot) }
+            guard revision == self.revision else { return }
+            if !self.allHotels.isEmpty { return }
+            let (snapshot, source) = try await self.fallbackSnapshot()
+            guard revision == self.revision else { return }
+            self.apply(snapshot, source: source)
         }
     }
 
+    /// 優先使用舊網路快取，缺少時才載入內建資料。
+    /// - Returns: 備援資料及真實來源。
+    private func fallbackSnapshot() async throws -> (HotelDownloadService.Snapshot, HMHotelDataSource) {
+        if let cache = await self.service.loadDailyCache(todayOnly: false) { return (cache, .staleCache) }
+        return (try await self.service.loadBundled(), .bundled)
+    }
+
+    /// 移除離線資料並切回網路資料；準備好替代資料後才刪除，失敗保留原狀。
+    func removeOfflineData() async throws {
+        if let task = self.removalTask { return try await task.value }
+        if let task = self.updateTask { _ = try await task.value }
+        if let task = self.removalTask { return try await task.value }
+        self.revision += 1
+        let task = Task { () throws -> Void in
+            let replacement: (HotelDownloadService.Snapshot, HMHotelDataSource)
+            do {
+                replacement = (try await self.latestSnapshot(), .online)
+            } catch {
+                replacement = try await self.fallbackSnapshot()
+            }
+            try await self.service.removeOfflineCache()
+            UserDefaults.standard.set(false, forKey: self.offlineModeKey)
+            self.offlineUpdateDate = nil
+            self.offlineHotelCount = 0
+            self.apply(replacement.0, source: replacement.1)
+        }
+        self.removalTask = task
+        defer { self.removalTask = nil }
+        try await task.value
+    }
+
     func refreshOfflineMetadata() async {
+        let revision = self.revision
         let cache = usesOfflineData ? await service.loadCache() : nil
+        guard revision == self.revision else { return }
         offlineUpdateDate = cache?.lastUpdateDate
         offlineHotelCount = cache?.hotels.count ?? 0
     }
@@ -82,7 +128,9 @@ final class HotelDataManager {
 
     /// 回傳是否原本就已是最新；只有磁碟寫入成功才切換資料與回報成功。
     func updateToLatest() async throws -> Bool {
+        if let task = self.removalTask { try await task.value }
         if let updateTask { return try await updateTask.value }
+        self.revision += 1
         let task = Task { () throws -> Bool in
             await refreshOfflineMetadata()
             let snapshot = try await latestSnapshot()
@@ -92,7 +140,7 @@ final class HotelDataManager {
             UserDefaults.standard.set(true, forKey: offlineModeKey)
             offlineUpdateDate = snapshot.lastUpdateDate
             offlineHotelCount = snapshot.hotels.count
-            apply(snapshot)
+            self.apply(snapshot, source: .offline)
             return alreadyLatest
         }
         updateTask = task
@@ -131,9 +179,15 @@ final class HotelDataManager {
         return try await task.value
     }
 
-    private func apply(_ snapshot: HotelDownloadService.Snapshot) {
+    /// 同步資料、日期與來源，通知已載入的畫面刷新。
+    /// - Parameters:
+    ///   - snapshot: 實際採用的資料。
+    ///   - source: 資料來源。
+    private func apply(_ snapshot: HotelDownloadService.Snapshot, source: HMHotelDataSource) {
         allHotels = snapshot.hotels
         lastUpdateDate = snapshot.lastUpdateDate
+        self.dataSource = source
+        NotificationCenter.default.post(name: .hmHotelDataDidChange, object: self)
     }
 
     var isUpdatedToday: Bool {
