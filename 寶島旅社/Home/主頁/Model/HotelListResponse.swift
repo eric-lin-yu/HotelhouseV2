@@ -330,13 +330,13 @@ enum HotelClass: String, Codable  {
     var starDescription: String {
         switch self {
         case .international:  
-            return "一星 ☆"
+            return "★☆☆☆"
         case .generalTourist:
-            return "二星 ☆☆"
+            return "★★☆☆"
         case .generalHotel:
-            return "三星 ☆☆☆"
+            return "★★★☆"
         case .homestay:
-            return "四星 ☆☆☆☆"
+            return "★★★★"
         case .unknown:
             return ""
         }
