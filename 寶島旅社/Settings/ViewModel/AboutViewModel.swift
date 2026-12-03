@@ -6,7 +6,7 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-import Foundation
+import UIKit
 import CoreLocation
 
 // MARK: - TableView RowModel
@@ -15,6 +15,16 @@ struct AboutViewRowModel {
     let subtitle: String
     let isClickable: Bool
     var iconName: String? = nil
+
+    /// 將設定列內容轉為左右排列的共用 Cell 模型。
+    var cellModel: HMSettingTableViewCellModel {
+        let model = HMSettingTableViewCellModel()
+        model.titleText = self.type.title
+        model.titleTextColor = .label
+        model.rightText = self.subtitle
+        model.cellStyle = self.isClickable ? .arrow : .info
+        return model
+    }
 }
 
 @MainActor
@@ -73,7 +83,6 @@ class AboutViewModel {
     /// 依設定頁面建立顯示資料。
     func buildViewModel() {
         let manager = HotelDataManager.shared
-        let date = manager.lastUpdateDate.formatDateToYearMonthDay() ?? "尚無資料"
         switch self.page {
         case .home:
             self.contents = [
@@ -85,7 +94,7 @@ class AboutViewModel {
                     AboutViewRowModel(type: .appVersion, subtitle: self.appVersion, isClickable: false),
                     AboutViewRowModel(type: .apiSource, subtitle: "政府資料開放平臺", isClickable: true),
                     AboutViewRowModel(type: .hotelCount,
-                        subtitle: "\(manager.totalCount) 間・更新日期：\(date)\n使用來源：\(manager.dataSource.rawValue)", isClickable: false)
+                        subtitle: "\(manager.totalCount) 間", isClickable: true)
                 ]),
                 (.assistance, [
                     AboutViewRowModel(type: .downloadSettings, subtitle: "離線旅宿資料", isClickable: true),
@@ -93,10 +102,8 @@ class AboutViewModel {
                 ])
             ]
         case .download:
-            let offlineDate = manager.offlineUpdateDate?.formatDateToYearMonthDay() ?? "尚未下載"
             self.contents = [(.download, [
-                AboutViewRowModel(type: .hotelCount, subtitle: "\(manager.offlineHotelCount) 間", isClickable: false),
-                AboutViewRowModel(type: .updateDate, subtitle: offlineDate, isClickable: false),
+                AboutViewRowModel(type: .hotelCount, subtitle: "\(manager.offlineHotelCount) 間", isClickable: true),
                 AboutViewRowModel(type: .downloadData, subtitle: self.isDownloading ? "處理中…" : "取得最新旅宿資料並啟用離線優先", isClickable: !self.isDownloading),
                 AboutViewRowModel(type: .removeOfflineData, subtitle: "保留收藏、筆記與每日網路快取",
                     isClickable: !self.isDownloading && manager.usesOfflineData)
@@ -108,6 +115,18 @@ class AboutViewModel {
                 AboutViewRowModel(type: .resetMap, subtitle: "中・1 公里／床鋪", isClickable: true)
             ])]
         }
+    }
+
+    /// 依頁面提供對應資料的更新日期與來源，避免離線筆數與線上資訊混用。
+    var hotelDataDescription: String {
+        let manager = HotelDataManager.shared
+        if case .download = self.page {
+            let date = manager.offlineUpdateDate?.formatDateToYearMonthDay() ?? "尚未下載"
+            let source = manager.usesOfflineData ? "已下載離線資料" : "尚未下載離線資料"
+            return "更新日期：\(date)\n使用來源：\(source)"
+        }
+        let date = manager.lastUpdateDate.formatDateToYearMonthDay() ?? "尚無資料"
+        return "更新日期：\(date)\n使用來源：\(manager.dataSource.rawValue)"
     }
 
     /// 保存探索距離並刷新設定。
@@ -140,7 +159,7 @@ class AboutViewModel {
         case .restricted: state = "受系統限制"
         @unknown default: state = "未知狀態"
         }
-        return "\(state)\n用於顯示我的位置、附近旅店與路徑規劃。點擊前往系統設定。"
+        return state
     }
 
     /// 離線資料庫版本檢查

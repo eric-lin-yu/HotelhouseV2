@@ -21,31 +21,20 @@
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="sRV-wj-jEp">
-                    <rect key="frame" x="0.0" y="59" width="393" height="759"/>
-                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <rect key="frame" x="0.0" y="59" width="393" height="793"/>
                     <view key="tableFooterView" contentMode="scaleToFill" id="Ure-uk-LVn">
                         <rect key="frame" x="0.0" y="35" width="393" height="355"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="鼓掌兔兔.gif" translatesAutoresizingMaskIntoConstraints="NO" id="Ga6-yz-Ok3">
-                                <rect key="frame" x="87" y="145" width="219" height="202"/>
-                            </imageView>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="設定泡泡View" translatesAutoresizingMaskIntoConstraints="NO" id="sf1-em-fdG">
-                                <rect key="frame" x="57" y="8" width="212" height="145"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" constant="145" id="3lt-cY-F7J"/>
-                                    <constraint firstAttribute="width" constant="212" id="5Rl-ud-7dD"/>
-                                </constraints>
+                                <rect key="frame" x="87" y="0.0" width="219" height="355"/>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
-                            <constraint firstItem="sf1-em-fdG" firstAttribute="top" secondItem="Ure-uk-LVn" secondAttribute="top" constant="8" id="4fp-py-mkR"/>
                             <constraint firstItem="Ga6-yz-Ok3" firstAttribute="leading" secondItem="Ure-uk-LVn" secondAttribute="leading" constant="87" id="C1h-f4-8vP"/>
-                            <constraint firstAttribute="bottom" secondItem="Ga6-yz-Ok3" secondAttribute="bottom" constant="8" id="ELv-kU-RmK"/>
-                            <constraint firstItem="sf1-em-fdG" firstAttribute="leading" secondItem="Ure-uk-LVn" secondAttribute="leading" constant="57" id="MfF-gv-ZZS"/>
+                            <constraint firstAttribute="bottom" secondItem="Ga6-yz-Ok3" secondAttribute="bottom" id="ELv-kU-RmK"/>
                             <constraint firstAttribute="trailing" secondItem="Ga6-yz-Ok3" secondAttribute="trailing" constant="87" id="Wkk-tK-qye"/>
-                            <constraint firstItem="Ga6-yz-Ok3" firstAttribute="top" secondItem="Ure-uk-LVn" secondAttribute="top" constant="145" id="wfZ-Tn-1t4"/>
+                            <constraint firstItem="Ga6-yz-Ok3" firstAttribute="top" secondItem="Ure-uk-LVn" secondAttribute="top" id="wfZ-Tn-1t4"/>
                         </constraints>
                     </view>
                     <connections>
@@ -58,15 +47,14 @@
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
             <constraints>
                 <constraint firstItem="sRV-wj-jEp" firstAttribute="top" secondItem="o01-59-Pex" secondAttribute="top" id="5hg-4D-kum"/>
+                <constraint firstAttribute="bottom" secondItem="sRV-wj-jEp" secondAttribute="bottom" id="AlO-IK-npu"/>
                 <constraint firstItem="sRV-wj-jEp" firstAttribute="trailing" secondItem="o01-59-Pex" secondAttribute="trailing" id="MNK-i8-1kh"/>
-                <constraint firstItem="o01-59-Pex" firstAttribute="bottom" secondItem="sRV-wj-jEp" secondAttribute="bottom" id="Znx-AC-X9N"/>
                 <constraint firstItem="sRV-wj-jEp" firstAttribute="leading" secondItem="o01-59-Pex" secondAttribute="leading" id="bMC-Dl-E1W"/>
             </constraints>
-            <point key="canvasLocation" x="138" y="153"/>
+            <point key="canvasLocation" x="136.64122137404578" y="152.81690140845072"/>
         </view>
     </objects>
     <resources>
-        <image name="設定泡泡View" width="315" height="315"/>
         <image name="鼓掌兔兔.gif" width="370" height="290"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>

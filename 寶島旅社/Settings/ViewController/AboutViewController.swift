@@ -98,13 +98,14 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let sectionType = viewModel.contents[section].section
-        return SettingsTableViewHeaderFooterView(title: sectionType.title,
-                                                 reuseIdentifier: SettingsTableViewHeaderFooterView.reuseIdentifier)
+        let sectionType = self.viewModel.contents[section].section
+        let header = Bundle.main.loadNibNamed("HMSectionTitleView", owner: nil)?.first as? HMSectionTitleView
+        header?.configure(title: sectionType.title)
+        return header
     }
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return SettingsTableViewHeaderFooterView.height
+        return UITableView.automaticDimension
     }
     
     // row
@@ -115,9 +116,8 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let rowModel = self.viewModel.rowModel(at: indexPath)
         
-        let cell = tableView.cellAutoIdentifier(PersonalSettingsLanguageTableViewCell.self, indexPath: indexPath) as! PersonalSettingsLanguageTableViewCell
-        cell.configure(title: rowModel.type.title, subtitle: rowModel.subtitle)
-        cell.accessoryType = rowModel.isClickable ? .disclosureIndicator : .none
+        let cell = tableView.cellAutoIdentifier(HMSettingTableViewCell.self, indexPath: indexPath) as! HMSettingTableViewCell
+        cell.configure(with: rowModel.cellModel)
         cell.selectionStyle = rowModel.isClickable ? .default : .none
         return cell
 
@@ -131,6 +131,9 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
         
         guard rowModel.isClickable else { return }
         switch rowModel.type {
+        case .hotelCount:
+            HMCommonAlertViewController.showAlert(title: "旅宿資料資訊",
+                message: self.viewModel.hotelDataDescription, primaryButtonTitle: "知道了")
         case .apiSource:
             self.settingsFlowController.start(.source, from: self)
         case .locationPermission:
