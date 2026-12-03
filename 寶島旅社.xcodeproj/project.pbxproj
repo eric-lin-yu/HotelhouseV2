@@ -76,7 +76,7 @@
 		8AC7204E30C11B78006B0C9A /* HMHotelFlowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7204D30C11B78006B0C9A /* HMHotelFlowController.swift */; };
 		8AC7205030C11BFB006B0C9A /* HMCollectionsMapFlowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7204F30C11BFB006B0C9A /* HMCollectionsMapFlowController.swift */; };
 		8AC7205B30C138D7006B0C9A /* HMPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205830C138D7006B0C9A /* HMPermission.swift */; };
-		8AC7205C30C138D7006B0C9A /* SAPermissionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205930C138D7006B0C9A /* SAPermissionHelper.swift */; };
+		8AC7205C30C138D7006B0C9A /* HMPermissionHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205930C138D7006B0C9A /* HMPermissionHelper.swift */; };
 		8AC7205D30C138D7006B0C9A /* HMCameraPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205230C138D7006B0C9A /* HMCameraPermission.swift */; };
 		8AC7205E30C138D7006B0C9A /* HMLocationPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205330C138D7006B0C9A /* HMLocationPermission.swift */; };
 		8AC7205F30C138D7006B0C9A /* HMMicphonePermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7205430C138D7006B0C9A /* HMMicphonePermission.swift */; };
@@ -220,7 +220,7 @@
 		8AC7205530C138D7006B0C9A /* HMNotificationPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMNotificationPermission.swift; sourceTree = "<group>"; };
 		8AC7205630C138D7006B0C9A /* HMPhotosPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMPhotosPermission.swift; sourceTree = "<group>"; };
 		8AC7205830C138D7006B0C9A /* HMPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMPermission.swift; sourceTree = "<group>"; };
-		8AC7205930C138D7006B0C9A /* SAPermissionHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SAPermissionHelper.swift; sourceTree = "<group>"; };
+		8AC7205930C138D7006B0C9A /* HMPermissionHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMPermissionHelper.swift; sourceTree = "<group>"; };
 		8AC7206330C138FD006B0C9A /* HMCommonAlertViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMCommonAlertViewController.swift; sourceTree = "<group>"; };
 		9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FrontPageViewController.xib; sourceTree = "<group>"; };
 		9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontPageViewStatus.swift; sourceTree = "<group>"; };
@@ -590,7 +590,7 @@
 			children = (
 				8AC7205730C138D7006B0C9A /* Library */,
 				8AC7205830C138D7006B0C9A /* HMPermission.swift */,
-				8AC7205930C138D7006B0C9A /* SAPermissionHelper.swift */,
+				8AC7205930C138D7006B0C9A /* HMPermissionHelper.swift */,
 			);
 			path = Permission;
 			sourceTree = "<group>";
@@ -1008,7 +1008,7 @@
 				89DF925929232C9D00B049BA /* FrontPageTableViewCell.swift in Sources */,
 				9FDAF5F52F0CE3AF007AC43B /* AboutViewSectionType.swift in Sources */,
 				8AC7205B30C138D7006B0C9A /* HMPermission.swift in Sources */,
-				8AC7205C30C138D7006B0C9A /* SAPermissionHelper.swift in Sources */,
+				8AC7205C30C138D7006B0C9A /* HMPermissionHelper.swift in Sources */,
 				8AC7205D30C138D7006B0C9A /* HMCameraPermission.swift in Sources */,
 				8AC7205E30C138D7006B0C9A /* HMLocationPermission.swift in Sources */,
 				8AC7205F30C138D7006B0C9A /* HMMicphonePermission.swift in Sources */,

@@ -20,6 +20,7 @@ final class MapSearchViewController: UIViewController {
     private var locationAction: LocationAction?
     private var isPlanningRoute = false
     private var didRequestInitialLocation = false
+    private var permissionRequestID = 0
 
     private enum LocationAction {
         case center
@@ -223,22 +224,24 @@ final class MapSearchViewController: UIViewController {
         requestLocation(for: .route(hotelID: hotel.id))
     }
 
+    /// 經統一權限入口確認後執行定位，忽略離頁或被新請求取代的回呼。
+    /// - Parameter action: 定位成功後要執行的動作。
     private func requestLocation(for action: LocationAction) {
         // 同一頁只保留最後一次定位意圖，避免回呼把旅店焦點拉回使用者。
         cancelPlanning()
         locationAction = action
         if case .route = action { isPlanningRoute = true }
         updateActions()
-        switch locationManager.authorizationStatus {
-        case .notDetermined:
-            locationManager.requestWhenInUseAuthorization()
-        case .authorizedAlways, .authorizedWhenInUse:
-            startLocationRequest()
-        case .denied, .restricted:
-            finishLocationRequest()
-            showLocationPermissionAlert()
-        @unknown default:
-            finishLocationRequest()
+        self.permissionRequestID += 1
+        let requestID = self.permissionRequestID
+        HMPermissionHelper.automaticallyPermissionAuthorized(kind: .location) { [weak self] authorized in
+            guard let self, self.permissionRequestID == requestID,
+                  self.locationAction != nil else { return }
+            if authorized {
+                self.startLocationRequest()
+            } else {
+                self.finishLocationRequest()
+            }
         }
     }
 
@@ -253,23 +256,13 @@ final class MapSearchViewController: UIViewController {
     }
 
     private func finishLocationRequest() {
+        self.permissionRequestID += 1
         locationTimeout?.cancel()
         locationTimeout = nil
         locationAction = nil
         locationManager.stopUpdatingLocation()
         isPlanningRoute = false
         updateActions()
-    }
-
-    private func showLocationPermissionAlert() {
-        HMCommonAlertViewController.showAlert(title: "定位權限未開啟",
-            message: "請允許定位以規劃路線或顯示我的位置。",
-            primaryButtonTitle: "前往設定", secondaryButtonTitle: "取消",
-            primaryButtonAction: {
-                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-                UIApplication.shared.open(url)
-            })
-
     }
 
     private func calculateRoute(to hotelID: String) {
@@ -339,17 +332,6 @@ final class MapSearchViewController: UIViewController {
 }
 
 extension MapSearchViewController: CLLocationManagerDelegate {
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        guard locationAction != nil else { return }
-        switch manager.authorizationStatus {
-        case .authorizedAlways, .authorizedWhenInUse: startLocationRequest()
-        case .denied, .restricted:
-            finishLocationRequest()
-            showLocationPermissionAlert()
-        default: break
-        }
-    }
-
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let action = locationAction,
               let location = locations.last(where: { $0.horizontalAccuracy >= 0 }) else { return }

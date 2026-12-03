@@ -80,6 +80,7 @@ class HMPermission: NSObject {
             
             HMCommonAlertViewController.showAlert(title: titleKey.isEmpty ? nil : titleKey,
                                                   message: messageKey,
+                                                  primaryButtonTitle: "前往設定",
                                                   secondaryButtonTitle: "取消",
                                                   primaryButtonAction: {
                 self.openSettingPage()
@@ -92,20 +93,17 @@ class HMPermission: NSObject {
     private func getLozalizedKeys(kind: Kind) -> (title: String, message: String) {
         switch kind {
         case .location:
-            return ("定位服務關閉", "去定位服務設定方式為'使用App期間'")
+            return ("找不到你在哪裡 📍", "請到設定開啟定位服務，並選擇「使用App期間」，讓我們幫你找到身邊的旅宿！")
         case .camera:
-            return ("", "若您要使用相機，請開啟權限設定")
+            return ("鏡頭還在睡覺 📷", "開啟相機權限，馬上喚醒鏡頭，隨手捕捉每個精彩瞬間！")
         case .notification:
-            // TODO: 文案待確認
-            return ("通知服務關閉", "若您要使用通知功能，請開啟權限設定")
+            return ("小鈴鐺被靜音了 🔔", "開啟通知權限，重要訊息第一時間通知你，再也不怕漏接！")
         case .micphone:
-            return ("麥克風服務關閉", "前往設定開啟麥克風服務")
+            return ("麥克風聽不到你 🎙️", "前往設定開啟麥克風權限，讓大家聽見你的聲音！")
         case .photoLibrary:
-            // TODO: 文案待確認
-            return ("照片庫權限關閉", "若您要使用照片庫功能，請開啟權限設定")
+            return ("相簿大門鎖住了 🖼️", "開啟照片庫權限，就能挑選、分享你的美好回憶！")
         case .calendar:
-            // TODO: 文案待確認
-            return ("行事曆權限關閉", "若您要使用行事曆功能，請開啟權限設定")
+            return ("行事曆還沒上線 📅", "開啟行事曆權限，重要行程幫你記得牢牢的，不再放鴿子！")
         }
     }
     

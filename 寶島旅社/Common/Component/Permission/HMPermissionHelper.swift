@@ -5,7 +5,10 @@
 //  Created by App開發部-林則佑[Eric.Lin] on 2026/3/10.
 //
 
-class SAPermissionHelper {
+import Foundation
+
+@MainActor
+class HMPermissionHelper {
     
     /// 自動詢問權限：若拒絕跳 Alert，未決定則詢問，已授權則回傳 true
     class func automaticallyPermissionAuthorized(kind: HMPermission.Kind, completion: @escaping (_ isAuthorized: Bool) -> Void) {
@@ -34,7 +37,11 @@ class SAPermissionHelper {
             }
         case .notDetermined:
             permission.request { status in
-                completion(status == .authorized)
+                DispatchQueue.main.async {
+                    // 持有 permission 至回呼完成，
+                    _ = permission
+                    completion(status == .authorized || status == .limited)
+                }
             }
         default:
             completion(false)

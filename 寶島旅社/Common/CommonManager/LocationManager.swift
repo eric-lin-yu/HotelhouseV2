@@ -9,6 +9,7 @@
 import CoreLocation
 import UIKit
 
+@MainActor
 class LocationManager: NSObject, CLLocationManagerDelegate {
     static let shared = LocationManager()
     
@@ -23,20 +24,18 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         self.manager.activityType = .automotiveNavigation
     }
     
+    /// 經統一權限入口授權後取得一次位置。
+    /// - Parameter completion: 成功取得位置時的回呼。
     func getUserLocation(completion: @escaping (CLLocation) -> Void) {
         self.locationCompletion = completion
         
-        let status = self.manager.authorizationStatus
-        
-        switch status {
-        case .notDetermined:
-            self.manager.requestWhenInUseAuthorization()
-        case .denied, .restricted:
-            self.showLocationDeniedAlert()
-        case .authorizedWhenInUse, .authorizedAlways:
-            self.manager.startUpdatingLocation()
-        default:
-            break
+        HMPermissionHelper.automaticallyPermissionAuthorized(kind: .location) { [weak self] authorized in
+            guard let self else { return }
+            if authorized {
+                self.manager.startUpdatingLocation()
+            } else {
+                self.locationCompletion = nil
+            }
         }
     }
     
@@ -50,30 +49,12 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         }
     }
     
-    func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
-        // 當使用者在權限彈窗點擊「允許」時，自動再次觸發定位
-        if status == .authorizedWhenInUse || status == .authorizedAlways {
-            manager.startUpdatingLocation()
-        }
-    }
-}
-
-//MARK: - Private
-
-extension LocationManager {
-    
-    private func showAlert(title: String, message: String, handler: (() -> Void)? = nil) {
-        Task { @MainActor in
-            HMCommonAlertViewController.showAlert(title: title, message: message,
-                primaryButtonTitle: "前往開啟", secondaryButtonTitle: "取消", primaryButtonAction: handler)
-        }
-    }
-    
-    private func showLocationDeniedAlert() {
-        let message = "如欲使用此功能，請開啟定位權限\n\n請至\n設定 > 隱私權與安全性 >\n定位服務 > 允許旅社取得您得位置。"
-        self.showAlert(title: "定位權限已關閉", message: message) {
-            // 開啟設定
-            UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!, options: [:], completionHandler: nil)
-        }
+    /// 定位失敗時停止更新並釋放待處理回呼。
+    /// - Parameters:
+    ///   - manager: 定位服務。
+    ///   - error: 定位失敗原因。
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        self.locationCompletion = nil
+        manager.stopUpdatingLocation()
     }
 }

@@ -19,7 +19,7 @@ class HMLocationPermission: HMPermission, CLLocationManagerDelegate {
     static let shared = HMLocationPermission()
     
     private let locationManager = CLLocationManager()
-    private var requestCompletion: ((Status) -> Void)?
+    private var requestCompletions: [(Status) -> Void] = []
 
     override var kind: Kind {
         .location
@@ -40,15 +40,21 @@ class HMLocationPermission: HMPermission, CLLocationManagerDelegate {
     }
     
     override func request(completion: @escaping (Status) -> Void) {
-        self.requestCompletion = completion
+        guard self.status == .notDetermined else {
+            completion(self.status)
+            return
+        }
+        self.requestCompletions.append(completion)
+        guard self.requestCompletions.count == 1 else { return }
         self.locationManager.delegate = self
         self.locationManager.requestWhenInUseAuthorization()
     }
     
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if manager.authorizationStatus != .notDetermined {
-            requestCompletion?(self.status)
-            requestCompletion = nil
+            let completions = self.requestCompletions
+            self.requestCompletions.removeAll()
+            completions.forEach { $0(self.status) }
         }
     }
     
