@@ -57,12 +57,6 @@ extension AboutViewController {
     private func setupUI() {
         self.navigationItem.title = self.viewModel.page.title
         self.kanaheiImageView.loadGif(name: GifImageNames.shared.aboutImageName)
-        
-        // 註冊 Cell
-        self.tableView.register(PersonalSettingsLanguageTableViewCell.self, forCellReuseIdentifier: PersonalSettingsLanguageTableViewCell.storyboardIdentifier)
-        
-        self.tableView.register(PersonalSettingsIconTableViewCell.self, forCellReuseIdentifier: PersonalSettingsIconTableViewCell.storyboardIdentifier)
-        
     }
 }
 
@@ -121,7 +115,7 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let rowModel = self.viewModel.rowModel(at: indexPath)
         
-        let cell = tableView.dequeueReusableCell(withIdentifier: PersonalSettingsLanguageTableViewCell.storyboardIdentifier, for: indexPath) as! PersonalSettingsLanguageTableViewCell
+        let cell = tableView.cellAutoIdentifier(PersonalSettingsLanguageTableViewCell.self, indexPath: indexPath) as! PersonalSettingsLanguageTableViewCell
         cell.configure(title: rowModel.type.title, subtitle: rowModel.subtitle)
         cell.accessoryType = rowModel.isClickable ? .disclosureIndicator : .none
         cell.selectionStyle = rowModel.isClickable ? .default : .none
