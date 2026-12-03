@@ -262,13 +262,14 @@ final class MapSearchViewController: UIViewController {
     }
 
     private func showLocationPermissionAlert() {
-        let alert = UIAlertController(title: "定位權限未開啟", message: "請允許定位以規劃路線或顯示我的位置。", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
-        alert.addAction(UIAlertAction(title: "前往設定", style: .default) { _ in
-            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
-            UIApplication.shared.open(url)
-        })
-        present(alert, animated: true)
+        HMCommonAlertViewController.showAlert(title: "定位權限未開啟",
+            message: "請允許定位以規劃路線或顯示我的位置。",
+            primaryButtonTitle: "前往設定", secondaryButtonTitle: "取消",
+            primaryButtonAction: {
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                UIApplication.shared.open(url)
+            })
+
     }
 
     private func calculateRoute(to hotelID: String) {
@@ -314,13 +315,13 @@ final class MapSearchViewController: UIViewController {
 
     @objc private func showNavigation() {
         guard let hotel = viewModel.selectedHotel else { return }
-        let alert = UIAlertController(title: "導航至 \(hotel.name)", message: nil, preferredStyle: .actionSheet)
-        alert.addAction(UIAlertAction(title: "Apple 地圖", style: .default) { [weak self] _ in
+
+        let apple = HMCommonAlertAction(title: "Apple 地圖") { [weak self] in
             let success = MapSearchViewModel.mapItem(for: hotel).openInMaps(
                 launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
             if !success { self?.view.showToast(text: "無法開啟 Apple 地圖") }
-        })
-        alert.addAction(UIAlertAction(title: "Google Maps", style: .default) { [weak self] _ in
+        }
+        let google = HMCommonAlertAction(title: "Google Maps") { [weak self] in
             guard let url = URL(string: "comgooglemaps://?daddr=\(hotel.py),\(hotel.px)&directionsmode=driving"),
                   UIApplication.shared.canOpenURL(url) else {
                 self?.view.showToast(text: "尚未安裝 Google Maps")
@@ -329,11 +330,11 @@ final class MapSearchViewController: UIViewController {
             UIApplication.shared.open(url, options: [:]) { success in
                 if !success { self?.view.showToast(text: "無法開啟 Google Maps") }
             }
-        })
-        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
-        alert.popoverPresentationController?.sourceView = navigationButton
-        alert.popoverPresentationController?.sourceRect = navigationButton.bounds
-        present(alert, animated: true)
+        }
+        HMCommonAlertViewController.showAlert(title: "導航至 \(hotel.name)",
+            actions: [apple, google, HMCommonAlertAction(title: "取消", style: .cancel)],
+            preferredStyle: .actionSheet, sourceView: self.navigationButton)
+
     }
 }
 

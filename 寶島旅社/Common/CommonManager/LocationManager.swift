@@ -63,30 +63,9 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 extension LocationManager {
     
     private func showAlert(title: String, message: String, handler: (() -> Void)? = nil) {
-        guard let window = SceneDelegate.shared?.window else {
-            assertionFailure("Fail to prepare data parameter.")
-            return
-        }
-        var vc = window.rootViewController
-        if vc is UITabBarController {
-            vc = (vc as! UITabBarController).selectedViewController
-            if vc is UINavigationController {
-                vc = (vc as! UINavigationController).visibleViewController
-                
-                let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
-                
-                let okButton = UIAlertAction(title: "前往開啟", style: .default) { (_) in
-                    if let handler = handler {
-                        handler()
-                    }
-                }
-                
-                let cancelBtn = UIAlertAction(title: "取消", style: .destructive, handler: nil)
-                alertController.addAction(okButton)
-                alertController.addAction(cancelBtn)
-                
-                vc?.present(alertController, animated: true, completion: nil)
-            }
+        Task { @MainActor in
+            HMCommonAlertViewController.showAlert(title: title, message: message,
+                primaryButtonTitle: "前往開啟", secondaryButtonTitle: "取消", primaryButtonAction: handler)
         }
     }
     

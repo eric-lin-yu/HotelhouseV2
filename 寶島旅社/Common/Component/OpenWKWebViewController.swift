@@ -54,13 +54,11 @@ class OpenWKWebViewController: UIViewController {
             }
             webView.load(URLRequest(url: url))
         } else {
-            let alerts = UIAlertController(title: "通知", message: "此旅店尚未提供官網", preferredStyle: .alert)
-            let okBth = UIAlertAction(title: "關閉", style: .default) { _ in
-                self.navigationController?.popViewController(animated: true)
-            }
-            alerts.addAction(okBth)
-            self.present(alerts, animated: true, completion: nil)
-            
+            HMCommonAlertViewController.showAlert(title: "通知", message: "此旅店尚未提供官網",
+                primaryButtonTitle: "關閉", primaryButtonAction: { [weak self] in
+                    self?.navigationController?.popViewController(animated: true)
+                })
+
         }
     }
     
@@ -72,23 +70,20 @@ extension OpenWKWebViewController: WKUIDelegate {
     //顯示JavaScript 確認Alert
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         
-        let alert = UIAlertController(title: "通知", message: message, preferredStyle: .alert)
-        let okBtn = UIAlertAction(title: "關閉", style: .default) { _ in
-            completionHandler(true)
-        }
-        alert.addAction(okBtn)
-        self.present(alert, animated: true, completion: nil)
+        HMCommonAlertViewController.showAlert(title: "通知", message: message,
+            primaryButtonTitle: "關閉",
+            primaryButtonAction: { completionHandler(true) },
+            onDismissWithoutAction: { completionHandler(false) })
+
     }
     
     //顯示JavaScript 警告Alert
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         
-        let alert = UIAlertController(title: "通知", message: message, preferredStyle: .alert)
-        let okBtn = UIAlertAction(title: "關閉", style: .default) { _ in
-            completionHandler()
-        }
-        alert.addAction(okBtn)
-        self.present(alert, animated: true, completion: nil)
+        HMCommonAlertViewController.showAlert(title: "通知", message: message,
+            primaryButtonTitle: "關閉", primaryButtonAction: completionHandler,
+            onDismissWithoutAction: completionHandler)
+
     }
 }
 

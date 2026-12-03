@@ -64,6 +64,7 @@ final class HMCommonAlertViewController {
     private static weak var currentAlertController: UIAlertController?
     private static var currentPriority: HMAlertPriority?
     
+    private static var dismissalHandler: (() -> Void)?
     private static var requestID = 0
     private static var isReplacing = false
 
@@ -78,9 +79,12 @@ final class HMCommonAlertViewController {
     ///   - primaryButtonTitle: 主按鈕標題。
     ///   - primaryButtonStyle: 主按鈕樣式。
     ///   - secondaryButtonTitle: 副按鈕標題，nil 時顯示單按鈕 Alert。
-    ///   - secondaryButtonStyle: 副按鈕樣式，預設為 .destructive。
+    ///   - secondaryButtonStyle: 副按鈕樣式，預設為 .cancel。
     ///   - primaryButtonAction: 主按鈕事件。
     ///   - secondaryButtonAction: 副按鈕事件。
+    ///   - preferredStyle: 提示窗或底部選單。
+    ///   - sourceView: iPad 選單錨點；未提供時置中呈現。
+    ///   - onDismissWithoutAction: 未呈現或遭取代時的回呼，用於完成 WebKit 等必要回應。
     static func showAlert(priority: HMAlertPriority = .medium,
                           title: String? = nil,
                           message: String? = nil,
@@ -90,11 +94,15 @@ final class HMCommonAlertViewController {
                           secondaryButtonTitle: String? = nil,
                           secondaryButtonStyle: UIAlertAction.Style = .cancel,
                           primaryButtonAction: (() -> Void)? = nil,
-                          secondaryButtonAction: (() -> Void)? = nil) {
+                          secondaryButtonAction: (() -> Void)? = nil,
+                          preferredStyle: UIAlertController.Style = .alert,
+                          sourceView: UIView? = nil,
+                          onDismissWithoutAction: (() -> Void)? = nil) {
         DispatchQueue.main.async {
             self.normalizeCurrentAlertStateIfNeeded()
             
             if let currentPriority, priority.isLessThanOrEqualTo(currentPriority) {
+                onDismissWithoutAction?()
                 return
             }
             
@@ -106,19 +114,23 @@ final class HMCommonAlertViewController {
                                                                   secondaryButtonAction: secondaryButtonAction)
             
             guard !alertActions.isEmpty,
-                  alertActions.filter({ $0.style == .cancel }).count <= 1 else { return }
+                  alertActions.filter({ $0.style == .cancel }).count <= 1 else {
+                onDismissWithoutAction?()
+                return
+            }
             self.requestID += 1
             let requestID = self.requestID
             self.isReplacing = true
             self.currentPriority = priority
             self.dismissCurrentAlertIfNeeded {
-                guard requestID == self.requestID else { return }
+                guard requestID == self.requestID else { onDismissWithoutAction?(); return }
                 self.isReplacing = false
                 self.currentPriority = nil
                 self.presentAlert(priority: priority,
                                   title: title,
                                   message: message,
-                                  actions: alertActions)
+                                  actions: alertActions, preferredStyle: preferredStyle, sourceView: sourceView,
+                                  onDismissWithoutAction: onDismissWithoutAction)
             }
         }
     }
@@ -186,9 +198,12 @@ extension HMCommonAlertViewController {
     private static func presentAlert(priority: HMAlertPriority,
                                      title: String? = nil,
                                      message: String? = nil,
-                                     actions: [HMCommonAlertAction]) {
+                                     actions: [HMCommonAlertAction],
+                                     preferredStyle: UIAlertController.Style, sourceView: UIView?,
+                                     onDismissWithoutAction: (() -> Void)?) {
         guard let target = self.presentationTarget(), !(target is UIAlertController),
               !target.isBeingDismissed, !target.isBeingPresented, !actions.isEmpty else {
+            onDismissWithoutAction?()
             return
         }
         
@@ -196,16 +211,26 @@ extension HMCommonAlertViewController {
         let alertMessage = message?.isEmpty == true ? nil : message
         let alert = UIAlertController(title: alertTitle,
                                       message: alertMessage,
-                                      preferredStyle: .alert)
+                                      preferredStyle: preferredStyle)
         
         actions.forEach { item in
             let alertAction = UIAlertAction(title: item.title, style: item.style) { [weak alert] _ in
-                if let alert { self.clearCurrentAlert(alert) }
-                item.action?()
+                guard let alert else { return }
+                self.dismissalHandler = nil
+                self.clearCurrentAlert(alert)
+                alert.dismiss(animated: true) { item.action?() }
             }
             alert.addAction(alertAction)
         }
         
+        if let popover = alert.popoverPresentationController {
+            let anchor = sourceView?.window != nil ? sourceView! : target.view!
+            popover.sourceView = anchor
+            popover.sourceRect = sourceView?.window != nil ? anchor.bounds :
+                CGRect(x: anchor.bounds.midX, y: anchor.bounds.midY, width: 1, height: 1)
+            if sourceView == nil { popover.permittedArrowDirections = [] }
+        }
+        self.dismissalHandler = onDismissWithoutAction
         self.currentAlertController = alert
         self.currentPriority = priority
         target.present(alert, animated: true)
@@ -230,7 +255,10 @@ extension HMCommonAlertViewController {
     /// - Parameter alert: 要清除的 Alert。
     private static func clearCurrentAlert(_ alert: UIAlertController) {
         guard self.currentAlertController === alert else { return }
+        let dismissed = self.dismissalHandler
+        self.dismissalHandler = nil
         self.currentAlertController = nil
+        dismissed?()
         if !self.isReplacing { self.currentPriority = nil }
     }
     
