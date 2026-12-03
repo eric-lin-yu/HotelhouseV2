@@ -2,6 +2,7 @@ import UIKit
 import MapKit
 
 final class MapSearchViewController: UIViewController {
+    private let hotelFlowController = HMHotelFlowController()
     private let mapView = MKMapView()
     private let mapSegmentedControl = UISegmentedControl(items: ["標準", "混合"])
     private let actionCapsule = UIVisualEffectView()
@@ -367,11 +368,11 @@ extension MapSearchViewController: CLLocationManagerDelegate {
     }
 }
 
-// MARK: - HMHotelDetailsMapDelegate
-extension MapSearchViewController: HMHotelDetailsMapDelegate {
-    /// 返回既有探索地圖並選取旅店，保留探索模式且避免重複推入地圖。
+// MARK: - Flow Display Updates
+extension MapSearchViewController {
+    /// 置中並選取旅店，導頁由 Flow 負責。
     /// - Parameter hotel: 明細頁要求顯示的旅店。
-    func onShowHotelLocationAction(hotel: Hotel) {
+    func focusOnHotel(_ hotel: Hotel) {
         guard self.viewModel.isExploring else { return }
         self.cancelPlanning()
         self.finishLocationRequest()
@@ -387,7 +388,6 @@ extension MapSearchViewController: HMHotelDetailsMapDelegate {
             self.mapView.selectAnnotation(pin, animated: false)
         }
         self.updateActions()
-        self.navigationController?.popToViewController(self, animated: true)
     }
 }
 
@@ -447,9 +447,7 @@ extension MapSearchViewController: MKMapViewDelegate {
         guard self.viewModel.isExploring,
               let pin = view.annotation as? HotelAnnotation,
               let hotel = viewModel.hotel(id: pin.hotelID) else { return }
-        let controller = HotelDetailsViewController(viewModel: HotelDetailsViewModel(hotel: hotel), mapDelegate: self)
-        controller.hidesBottomBarWhenPushed = true
-        navigationController?.pushViewController(controller, animated: true)
+        self.hotelFlowController.start(entrance: .details(hotel), source: .explore(self), from: self)
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {

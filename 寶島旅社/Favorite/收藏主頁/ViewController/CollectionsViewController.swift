@@ -9,6 +9,8 @@
 import UIKit
 
 class CollectionsViewController: UIViewController {
+    private let hotelFlowController = HMHotelFlowController()
+    private let collectionsMapFlowController = HMCollectionsMapFlowController()
     private let viewModel: CollectionsViewModel
     
     // constraint Spacing
@@ -182,13 +184,8 @@ extension CollectionsViewController {
             tableView.isHidden = false
             tabBarController?.tabBar.isHidden = false
         case 1:
-            let viewModel = CollectionsMapViewModel(hotels: self.viewModel.allHotels)
-            let mapVC = CollectionsMapViewController(viewModel: viewModel)
-            mapVC.modalPresentationStyle = .fullScreen
-            
             sender.selectedSegmentIndex = 0
-            
-            self.present(mapVC, animated: true, completion: nil)
+            self.collectionsMapFlowController.start(hotels: self.viewModel.allHotels, from: self)
         default:
             break
         }
@@ -337,13 +334,7 @@ extension CollectionsViewController: CollectionsTableViewCellDelegate {
     }
     
     func didTapMoreInfo(hotel: Hotel) {
-        let viewModel = HotelDetailsViewModel(hotel: hotel)
-        let vc = HotelDetailsViewController(viewModel: viewModel)
-        
-        vc.hidesBottomBarWhenPushed = true
-        
-        self.navigationController?.pushViewController(vc, animated: true)
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: self, action: #selector(self.back))
+        self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
     
     func didTapDelete(hotel: Hotel) {

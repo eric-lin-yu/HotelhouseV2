@@ -10,6 +10,7 @@ import MessageUI
 import SkeletonView
 
 class FrontPageViewController: UIViewController {
+    private let hotelFlowController = HMHotelFlowController()
     @IBOutlet weak var tableView: UITableView!
     
     @IBOutlet private weak var showSearchButton: UIButton!
@@ -207,13 +208,8 @@ extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDeleg
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
-        let hotelDataModel = viewModel.filteredHotels[indexPath.row]
-        let viewModel = HotelDetailsViewModel(hotel: hotelDataModel)
-        let vc = HotelDetailsViewController(viewModel: viewModel)
-        vc.hidesBottomBarWhenPushed = true
-        
-        self.navigationController?.pushViewController(vc, animated: true)
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: self, action: #selector(self.back))
+        let hotel = self.viewModel.filteredHotels[indexPath.row]
+        self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
 }
 
@@ -267,9 +263,7 @@ extension FrontPageViewController: FrontPageTableViewCellDelegate {
     }
     
     func cellDidTapWebsite(_ hotel: Hotel) {
-        let vc = OpenWKWebViewController.make(urlString: hotel.website,
-                                              title: hotel.name)
-        navigationController?.pushViewController(vc, animated: true)
+        self.hotelFlowController.start(entrance: .website(hotel), from: self)
     }
 
     func cellDidTapFavorite(_ hotel: Hotel) {

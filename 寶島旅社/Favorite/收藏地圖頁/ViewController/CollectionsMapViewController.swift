@@ -10,6 +10,7 @@ import UIKit
 import MapKit
 
 class CollectionsMapViewController: UIViewController {
+    weak var flowDelegate: (any HMFlowControllerDelegate)?
     
     @IBOutlet weak var mapView: MKMapView!
 
@@ -45,26 +46,19 @@ class CollectionsMapViewController: UIViewController {
         }
     }
     
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-
-        self.presentingViewController?.tabBarController?.tabBar.isHidden = true
-    }
-    
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        
-        self.presentingViewController?.tabBarController?.tabBar.isHidden = false
-    }
+    // 全螢幕呈現會遮住底層 Tab Bar，無須修改其他頁面的顯示狀態。
 }
 
 // MARK: - Action
 
 extension CollectionsMapViewController {
     
-    /// 點擊關閉按鈕
+    /// 通知 Flow 關閉收藏地圖。
     @IBAction func closeTapped() {
-        self.dismiss(animated: true)
+        self.flowDelegate?.nextWithRequestData(
+            requestData: [HMCollectionsMapEntrance.description: HMCollectionsMapEntrance.close],
+            vcClass: CollectionsMapViewController.self
+        )
     }
     
     /// 點擊地圖空白處

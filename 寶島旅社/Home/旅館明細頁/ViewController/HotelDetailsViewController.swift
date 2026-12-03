@@ -8,23 +8,17 @@
 
 import UIKit
 
-@MainActor
-protocol HMHotelDetailsMapDelegate: AnyObject {
-    /// 將原本地圖置中至指定旅店，並返回該地圖。
-    /// - Parameter hotel: 明細頁要求顯示的旅店。
-    func onShowHotelLocationAction(hotel: Hotel)
-}
-
 class HotelDetailsViewController: UIViewController {
-    private weak var mapDelegate: (any HMHotelDetailsMapDelegate)?
+    weak var flowDelegate: (any HMFlowControllerDelegate)?
+    private let returnsToExplorationMap: Bool
 
     
     @IBOutlet weak var tableView: UITableView!
     
     private var viewModel: HotelDetailsViewModel
     
-    init(viewModel: HotelDetailsViewModel, mapDelegate: (any HMHotelDetailsMapDelegate)? = nil) {
-        self.mapDelegate = mapDelegate
+    init(viewModel: HotelDetailsViewModel, returnsToExplorationMap: Bool = false) {
+        self.returnsToExplorationMap = returnsToExplorationMap
         self.viewModel = viewModel
         super.init(nibName: HotelDetailsViewController.className, bundle: nil)
     }
@@ -55,14 +49,14 @@ class HotelDetailsViewController: UIViewController {
         }
     }
     
+    /// 將查看旅店網站事件交由 Flow 處理。
     @objc func getOpenWebView() {
-        let vc = OpenWKWebViewController.make(urlString: viewModel.hotelModel.website,
-                                              title: viewModel.hotelModel.name)
-        vc.hidesBottomBarWhenPushed = true
-        
-        self.navigationController?.pushViewController(vc, animated: true)
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: self, action: #selector(self.back))
+        self.flowDelegate?.nextWithRequestData(
+            requestData: [HMHotelEntrance.description: HMHotelEntrance.website(self.viewModel.hotelModel)],
+            vcClass: HotelDetailsViewController.self
+        )
     }
+
 }
 
 //MARK: - Private
@@ -83,20 +77,14 @@ extension HotelDetailsViewController {
         }
     }
     
-    /// 地圖來源交由入口返回既有地圖，其餘入口推入單一旅店地圖。
+    /// 將查看位置事件交由 Flow 決定新增或返回地圖。
     private func navigateToMapDetail() {
-        if let mapDelegate = self.mapDelegate {
-            mapDelegate.onShowHotelLocationAction(hotel: self.viewModel.hotelModel)
-            return
-        }
-        let viewModel = MapSearchViewModel(entry: .hotel(self.viewModel.hotelModel))
-        let mapVC = MapSearchViewController(viewModel: viewModel)
-        mapVC.hidesBottomBarWhenPushed = true
-        
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
-        
-        self.navigationController?.pushViewController(mapVC, animated: true)
+        self.flowDelegate?.nextWithRequestData(
+            requestData: [HMHotelEntrance.description: HMHotelEntrance.location(self.viewModel.hotelModel)],
+            vcClass: HotelDetailsViewController.self
+        )
     }
+
 }
 
 //MARK: - TableView
@@ -154,7 +142,7 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
     /// - Returns: 地圖操作說明，其他區段不顯示。
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard self.viewModel.rowModel(at: section)?.sectionType == .hotelMap else { return nil }
-        return self.mapDelegate == nil ? "查看旅店位置" : "返回地圖查看"
+        return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

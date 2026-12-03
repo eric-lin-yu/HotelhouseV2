@@ -38,7 +38,7 @@ extension HMFlowControllerDelegate {
 @MainActor
 class HMBaseFlowController: NSObject {
     weak var stViewController: UIViewController?
-    var theNavigationController: UINavigationController?
+    weak var theNavigationController: UINavigationController?
     weak var flowDelegate: (any HMFlowControllerDelegate)?
 
     /// 記錄啟動當下的頁面作為流程返回點。

@@ -73,6 +73,8 @@
 		8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */ = {isa = PBXBuildFile; fileRef = 8AC7202B30BFB22A006B0C9A /* HotelList.json */; };
 		8AC7202E30BFB91B006B0C9A /* HotelDownloadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7202D30BFB91B006B0C9A /* HotelDownloadService.swift */; };
 		8AC7204C30C10E0D006B0C9A /* HMBaseFlowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7204B30C10E0D006B0C9A /* HMBaseFlowController.swift */; };
+		8AC7204E30C11B78006B0C9A /* HMHotelFlowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7204D30C11B78006B0C9A /* HMHotelFlowController.swift */; };
+		8AC7205030C11BFB006B0C9A /* HMCollectionsMapFlowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC7204F30C11BFB006B0C9A /* HMCollectionsMapFlowController.swift */; };
 		9F2DE74E2F0E1E8300F5B184 /* FrontPageViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */; };
 		9F2DE7502F0E1FED00F5B184 /* FrontPageViewStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */; };
 		9F2DE7522F0E3D4C00F5B184 /* DataSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2DE7512F0E3D4A00F5B184 /* DataSyncState.swift */; };
@@ -200,6 +202,8 @@
 		8AC7202B30BFB22A006B0C9A /* HotelList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HotelList.json; sourceTree = "<group>"; };
 		8AC7202D30BFB91B006B0C9A /* HotelDownloadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelDownloadService.swift; sourceTree = "<group>"; };
 		8AC7204B30C10E0D006B0C9A /* HMBaseFlowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMBaseFlowController.swift; sourceTree = "<group>"; };
+		8AC7204D30C11B78006B0C9A /* HMHotelFlowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMHotelFlowController.swift; sourceTree = "<group>"; };
+		8AC7204F30C11BFB006B0C9A /* HMCollectionsMapFlowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMCollectionsMapFlowController.swift; sourceTree = "<group>"; };
 		9F2DE74D2F0E1E8300F5B184 /* FrontPageViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FrontPageViewController.xib; sourceTree = "<group>"; };
 		9F2DE74F2F0E1FEA00F5B184 /* FrontPageViewStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontPageViewStatus.swift; sourceTree = "<group>"; };
 		9F2DE7512F0E3D4A00F5B184 /* DataSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncState.swift; sourceTree = "<group>"; };
@@ -362,6 +366,7 @@
 		896DF71E28F7E6380031A88A /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				8AC7204D30C11B78006B0C9A /* HMHotelFlowController.swift */,
 				89BE852D2EF38F8900E4A8E7 /* 主頁 */,
 				89BE85612EFA611500E4A8E7 /* 旅館明細頁 */,
 			);
@@ -653,6 +658,7 @@
 		9F87E3FD2A754BC8007E77EA /* Favorite */ = {
 			isa = PBXGroup;
 			children = (
+				8AC7204F30C11BFB006B0C9A /* HMCollectionsMapFlowController.swift */,
 				9FB829C12F04E81B000094D2 /* 收藏主頁 */,
 				9FB829C22F04EE6E000094D2 /* 收藏地圖頁 */,
 			);
@@ -942,10 +948,12 @@
 				9FD39A582C4CDDDF0069B67F /* CollectionsViewModel.swift in Sources */,
 				89B546982925D59F0020C522 /* MapSearchViewController.swift in Sources */,
 				89F71EA72D2CBDA500A28E5C /* NSObjectExtension.swift in Sources */,
+				8AC7204E30C11B78006B0C9A /* HMHotelFlowController.swift in Sources */,
 				9F87E4002A754BC8007E77EA /* CollectionsViewController.swift in Sources */,
 				9F2DE7522F0E3D4C00F5B184 /* DataSyncState.swift in Sources */,
 				896DF71C28F7E5CE0031A88A /* ColorSets.swift in Sources */,
 				9FA8F0F02A639939009ACADD /* PersonalSettingsIconTableViewCell.swift in Sources */,
+				8AC7205030C11BFB006B0C9A /* HMCollectionsMapFlowController.swift in Sources */,
 				89DF925929232C9D00B049BA /* FrontPageTableViewCell.swift in Sources */,
 				9FDAF5F52F0CE3AF007AC43B /* AboutViewSectionType.swift in Sources */,
 				9FF232D12F07828D00A4A4CB /* HotelAnnotation.swift in Sources */,
