@@ -23,9 +23,9 @@ final class HMSettingsFlowController: HMBaseFlowController {
             controller = OpenWKWebViewController.make(
                 urlString: "https://data.gov.tw/dataset/7780", title: "政府資料開放平臺")
         case .download:
-            controller = AboutViewController(viewModel: AboutViewModel(page: .download))
+            controller = HMDownloadSettingsViewController(viewModel: HMDownloadSettingsViewModel(manager: .shared))
         case .map:
-            controller = AboutViewController(viewModel: AboutViewModel(page: .map))
+            controller = HMMapSettingsViewController(viewModel: HMMapSettingsViewModel(mapPreferences: .shared))
         }
         source.navigationItem.backButtonDisplayMode = .minimal
         controller.hidesBottomBarWhenPushed = true
