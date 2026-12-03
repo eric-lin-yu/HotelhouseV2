@@ -26,6 +26,38 @@ actor HotelDownloadService {
         let hotels: [Hotel]
     }
 
+    private struct DailyCache: Codable {
+        let downloadedAt: Date
+        let snapshot: Snapshot
+    }
+
+    private var dailyCacheURL: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("hotel_daily_data.json")
+    }
+
+    /// 讀取每日網路快取，預設只接受裝置本地日期當天的有效資料。
+    /// - Parameter todayOnly: 是否限制為今天下載的資料。
+    /// - Returns: 有效快取，缺漏或毀損則回傳 nil。
+    func loadDailyCache(todayOnly: Bool = true) -> Snapshot? {
+        guard let data = try? Data(contentsOf: self.dailyCacheURL),
+              let cache = try? JSONDecoder().decode(DailyCache.self, from: data),
+              !cache.snapshot.hotels.isEmpty,
+              !todayOnly || Calendar.current.isDateInToday(cache.downloadedAt) else { return nil }
+        return cache.snapshot
+    }
+
+    /// 原子保存下載成功的資料與時間，不啟用使用者離線模式。
+    /// - Parameters:
+    ///   - snapshot: 已驗證的下載資料。
+    ///   - date: 下載完成時間。
+    func saveDailyCache(_ snapshot: Snapshot, downloadedAt date: Date) throws {
+        let data = try JSONEncoder().encode(DailyCache(downloadedAt: date, snapshot: snapshot))
+        try FileManager.default.createDirectory(at: self.dailyCacheURL.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try data.write(to: self.dailyCacheURL, options: .atomic)
+    }
+
     private var cacheURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("hotel_data.json")

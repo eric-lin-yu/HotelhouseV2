@@ -11,7 +11,15 @@ import UIKit
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // 獨立 loading 實例，避免與設定頁的手動下載提示共用生命週期。
+        let downloadLoading = LoadingPageView()
+        HotelDataManager.shared.downloadLoadingDidChange = { isLoading in
+            if isLoading {
+                downloadLoading.show()
+            } else {
+                downloadLoading.dismiss()
+            }
+        }
         
         return true
     }

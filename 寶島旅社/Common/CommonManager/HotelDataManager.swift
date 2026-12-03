@@ -19,6 +19,9 @@ final class HotelDataManager {
     private(set) var offlineUpdateDate: String?
     private(set) var offlineHotelCount = 0
 
+    /// 由 App 的呈現層處理下載提示；共用下載只發送一組開始／結束事件。
+    var downloadLoadingDidChange: ((Bool) -> Void)?
+
     private let service = HotelDownloadService()
     private var localTask: Task<HotelDownloadService.Snapshot, Error>?
     private var downloadTask: Task<HotelDownloadService.Snapshot, Error>?
@@ -43,7 +46,10 @@ final class HotelDataManager {
             // 網路失敗時才讀磁碟快取或內建資料，不將備援視為已下載。
             if !allHotels.isEmpty { return }
             if localTask == nil {
-                localTask = Task { try await service.loadLocal() }
+                localTask = Task {
+                    if let cache = await self.service.loadDailyCache(todayOnly: false) { return cache }
+                    return try await self.service.loadLocal()
+                }
             }
             guard let task = localTask else { throw error }
             defer { localTask = nil }
@@ -94,22 +100,35 @@ final class HotelDataManager {
         return try await task.value
     }
 
+    /// 同日優先使用網路快取；共用同一個讀取／下載工作，避免多頁同時重複下載。
+    /// - Returns: 今天取得的政府資料。
     private func latestSnapshot() async throws -> HotelDownloadService.Snapshot {
-        // 同一天保留版本檢查下載的資料，讓使用者確認更新後直接套用。
-        if let pendingSnapshot, let checkedSnapshotDate,
-           Calendar.current.isDateInToday(checkedSnapshotDate) {
+        if let pendingSnapshot = self.pendingSnapshot, let date = self.checkedSnapshotDate,
+           Calendar.current.isDateInToday(date) {
             return pendingSnapshot
         }
-        if downloadTask == nil {
-            downloadTask = Task { try await service.download() }
+        if let task = self.downloadTask { return try await task.value }
+        let task = Task { () throws -> HotelDownloadService.Snapshot in
+            defer { self.downloadTask = nil }
+            if let cache = await self.service.loadDailyCache() {
+                self.pendingSnapshot = cache
+                self.checkedSnapshotDate = Date()
+                self.markAsUpdatedNow()
+                return cache
+            }
+            self.downloadLoadingDidChange?(true)
+            defer { self.downloadLoadingDidChange?(false) }
+            let snapshot = try await self.service.download()
+            let downloadedAt = Date()
+            // 磁碟不可寫時仍提供本次資料；下次啟動沒有有效快取便重新下載。
+            try? await self.service.saveDailyCache(snapshot, downloadedAt: downloadedAt)
+            self.pendingSnapshot = snapshot
+            self.checkedSnapshotDate = downloadedAt
+            self.markAsUpdatedNow()
+            return snapshot
         }
-        guard let task = downloadTask else { throw HotelDownloadError.invalidResponse }
-        defer { downloadTask = nil }
-        let snapshot = try await task.value
-        pendingSnapshot = snapshot
-        checkedSnapshotDate = Date()
-        markAsUpdatedNow()
-        return snapshot
+        self.downloadTask = task
+        return try await task.value
     }
 
     private func apply(_ snapshot: HotelDownloadService.Snapshot) {
