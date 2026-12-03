@@ -13,22 +13,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         
-        // NavigationBarStyle設定
-        UINavigationBar.appearance().tintColor = UIColor.orangeRed
-        if #available(iOS 15.0, *) {
-            let barAppearance =  UINavigationBarAppearance()
-            barAppearance.backgroundColor = UIColor.sageGreen
-            barAppearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.orangeRed,
-                                                 NSAttributedString.Key.font: UIFont.boldSystemFont(ofSize: 20)]
-            UINavigationBar.appearance().scrollEdgeAppearance = barAppearance
-            UINavigationBar.appearance().standardAppearance = barAppearance
-        } else {
-            UINavigationBar.appearance().barTintColor = UIColor.sageGreen
-            UINavigationBar.appearance().backgroundColor = UIColor.sageGreen
-            UINavigationBar.appearance().titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.orangeRed,
-                                                                NSAttributedString.Key.font: UIFont.boldSystemFont(ofSize: 20)]
-        }
-        
         return true
     }
 
