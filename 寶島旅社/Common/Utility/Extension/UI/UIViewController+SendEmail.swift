@@ -12,10 +12,10 @@ import MessageUI
 extension UIViewController: MFMailComposeViewControllerDelegate {
     
     public func sendEmail(email: String) {
-        let alerts = UIAlertController(title: "", message: "請選擇欲使用的信箱APP", preferredStyle: .actionSheet)
+
         
         // apple E-mail APP
-        let appleBtn = UIAlertAction(title: "Apple 信箱", style: .default) { _ in
+        let appleBtn = HMCommonAlertAction(title: "Apple 信箱") {
             if MFMailComposeViewController.canSendMail() {
                 let mailController = MFMailComposeViewController()
                 mailController.mailComposeDelegate = self
@@ -28,11 +28,11 @@ extension UIViewController: MFMailComposeViewControllerDelegate {
                 }
             }
         }
-        alerts.addAction(appleBtn)
+
         
         // g-mail APP
         // Info內的LSApplicationQueriesSchemes array內，要先新建URL Scheme
-        let googleBtn = UIAlertAction(title: "Gmail 信箱", style: .default) { _ in
+        let googleBtn = HMCommonAlertAction(title: "Gmail 信箱") {
             // subject: 標題, body： 內容
             let url = URL(string: "googlegmail:///co?subject=Hello&body=Hi&account=\(email)")
             if UIApplication.shared.canOpenURL(url!) {
@@ -44,11 +44,12 @@ extension UIViewController: MFMailComposeViewControllerDelegate {
                 }
             }
         }
-        alerts.addAction(googleBtn)
+
         
-        let cancelBtn = UIAlertAction(title: "取消", style: .destructive, handler: nil)
-        alerts.addAction(cancelBtn)
-        self.present(alerts, animated: true, completion: nil)
+        HMCommonAlertViewController.showAlert(message: "請選擇欲使用的信箱APP",
+            actions: [appleBtn, googleBtn, HMCommonAlertAction(title: "取消", style: .cancel)],
+            preferredStyle: .actionSheet, sourceView: self.view)
+
     }
     
     // apple郵件使用處理狀況

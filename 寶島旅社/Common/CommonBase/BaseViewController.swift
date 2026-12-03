@@ -75,24 +75,14 @@ extension UIViewController {
         self.navigationController?.popViewController(animated: true)
     }
     
-    func showAlertClosure(title: String, message: String, okBtn: String, handler: (()->())?) {
-        let alerts = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        let okBtn = UIAlertAction(title: okBtn, style: .default) { _ in
-            if handler != nil {
-                handler!()
-            }
-        }
-        let cancelBtn = UIAlertAction(title: "取消", style: .destructive, handler: nil)
-        alerts.addAction(cancelBtn)
-        alerts.addAction(okBtn)
-        
-        self.present(alerts, animated: true, completion: nil)
+    /// 相容既有確認視窗呼叫，統一交由 HM Alert 呈現。
+    func showAlertClosure(title: String, message: String, okBtn: String, handler: (() -> Void)?) {
+        HMCommonAlertViewController.showAlert(title: title, message: message,
+            primaryButtonTitle: okBtn, secondaryButtonTitle: "取消", primaryButtonAction: handler)
     }
-    
+
+    /// 相容既有單按鈕視窗呼叫。
     func showAlert(title: String, message: String) {
-        let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        let cancelBtn = UIAlertAction(title: "關閉", style: .default, handler: nil)
-        alertController.addAction(cancelBtn)
-        self.present(alertController, animated: true, completion: nil)
+        HMCommonAlertViewController.showAlert(title: title, message: message, primaryButtonTitle: "關閉")
     }
 }

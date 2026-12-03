@@ -10,14 +10,10 @@ import MessageUI
 import SkeletonView
 
 class FrontPageViewController: UIViewController {
+    private let hotelFlowController = HMHotelFlowController()
     @IBOutlet weak var tableView: UITableView!
     
-    ///showSearchBtnView
-    @IBOutlet weak var showSearchBtnView: UIView! {
-        didSet {
-            showSearchBtnView.addRoundBorder()
-        }
-    }
+    @IBOutlet private weak var showSearchButton: UIButton!
     
     private lazy var searchView: HotelSearchView = {
         let view = HotelSearchView()
@@ -52,6 +48,16 @@ class FrontPageViewController: UIViewController {
         self.setupTableView()
     }
     
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // 列表延伸至玻璃下方；起始內容仍避開按鈕，捲動時可穿過背景。
+        let topInset = max(0, self.showSearchButton.frame.maxY + 8 - self.view.safeAreaInsets.top)
+        if self.tableView.contentInset.top != topInset {
+            self.tableView.contentInset.top = topInset
+            self.tableView.verticalScrollIndicatorInsets.top = topInset
+        }
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
@@ -71,9 +77,7 @@ extension FrontPageViewController {
     
     /// 設定 Search View
     private func setupSearchView() {
-        let searchTap = UITapGestureRecognizer(target: self, action: #selector(toggleSearchViewVisibility))
-        self.showSearchBtnView.isUserInteractionEnabled = true
-        self.showSearchBtnView.addGestureRecognizer(searchTap)
+        self.configureSearchButton()
         
         view.addSubview(searchView)
         self.searchView.translatesAutoresizingMaskIntoConstraints = false
@@ -129,7 +133,47 @@ extension FrontPageViewController {
         }
     }
     
-    @objc private func toggleSearchViewVisibility() {
+    /// 套用搜尋膠囊的系統玻璃效果與舊版替代樣式。
+    private func configureSearchButton() {
+        var configuration: UIButton.Configuration
+        if #available(iOS 26.0, *) {
+            configuration = .glass()
+        } else {
+            configuration = .tinted()
+            configuration.baseBackgroundColor = .sageGreen
+        }
+        configuration.cornerStyle = .capsule
+        configuration.image = self.makeSearchButtonImage()
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
+        self.showSearchButton.configuration = configuration
+        self.showSearchButton.accessibilityLabel = "搜尋旅宿"
+        self.showSearchButton.accessibilityHint = "開啟旅宿搜尋畫面"
+        self.showSearchButton.accessibilityIdentifier = "home.search"
+    }
+
+    /// 將搜尋圖示與角色圖片合成原生按鈕圖片，避免自訂子視圖干擾系統內容層級。
+    /// - Returns: 保留原始配色、依螢幕解析度繪製的搜尋入口圖片。
+    private func makeSearchButtonImage() -> UIImage {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 136, height: 44))
+        return renderer.image { _ in
+            let items: [(UIImage?, CGRect)] = [
+                (UIImage(systemName: "magnifyingglass")?.withTintColor(.systemOrange, renderingMode: .alwaysOriginal),
+                 CGRect(x: 0, y: 6, width: 32, height: 32)),
+                (UIImage(named: "粉紅兔兔"), CGRect(x: 32, y: 0, width: 52, height: 44)),
+                (UIImage(named: "P助"), CGRect(x: 84, y: 0, width: 52, height: 44))
+            ]
+            for (image, bounds) in items {
+                guard let image, image.size.width > 0, image.size.height > 0 else { continue }
+                let scale = min(bounds.width / image.size.width, bounds.height / image.size.height)
+                let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+                image.draw(in: CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                                      width: size.width, height: size.height))
+            }
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// 點擊搜尋膠囊，開啟既有旅宿搜尋畫面。
+    @IBAction private func toggleSearchViewVisibility() {
         self.searchView.show()
     }
 }
@@ -164,13 +208,8 @@ extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDeleg
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
-        let hotelDataModel = viewModel.filteredHotels[indexPath.row]
-        let viewModel = HotelDetailsViewModel(hotel: hotelDataModel)
-        let vc = HotelDetailsViewController(viewModel: viewModel)
-        vc.hidesBottomBarWhenPushed = true
-        
-        self.navigationController?.pushViewController(vc, animated: true)
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: self, action: #selector(self.back))
+        let hotel = self.viewModel.filteredHotels[indexPath.row]
+        self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
 }
 
@@ -224,9 +263,7 @@ extension FrontPageViewController: FrontPageTableViewCellDelegate {
     }
     
     func cellDidTapWebsite(_ hotel: Hotel) {
-        let vc = OpenWKWebViewController.make(urlString: hotel.website,
-                                              title: hotel.name)
-        navigationController?.pushViewController(vc, animated: true)
+        self.hotelFlowController.start(entrance: .website(hotel), from: self)
     }
 
     func cellDidTapFavorite(_ hotel: Hotel) {

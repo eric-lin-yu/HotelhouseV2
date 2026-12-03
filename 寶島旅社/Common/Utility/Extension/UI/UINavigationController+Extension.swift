@@ -10,8 +10,12 @@ import UIKit
 
 extension UINavigationController {
     
-    /// 設定導航欄為透明（適用於全螢幕地圖或大圖背景）
+    /// iOS 18 使用透明導覽列；iOS 26 以上保留原生 Liquid Glass。
     func setupTransparentAppearance() {
+        if #available(iOS 26.0, *) {
+            self.setupDefaultAppearance()
+            return
+        }
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
         appearance.titleTextAttributes = [.foregroundColor: UIColor.clear]
@@ -21,19 +25,18 @@ extension UINavigationController {
         self.navigationBar.compactAppearance = appearance
     }
     
-    /// 恢復專案預設的導航欄樣式（SageGreen 背景）
+    /// 還原系統導覽列外觀；iOS 26 以上由系統提供 Liquid Glass，iOS 18 使用原生樣式。
     func setupDefaultAppearance() {
-        let appearance = UINavigationBarAppearance()
-        // 這裡套用你在 AppDelegate 定義的預設風格
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .sageGreen
-        appearance.titleTextAttributes = [
-            .foregroundColor: UIColor.orangeRed,
-            .font: UIFont.boldSystemFont(ofSize: 20)
-        ]
-        
-        self.navigationBar.standardAppearance = appearance
-        self.navigationBar.scrollEdgeAppearance = appearance
-        self.navigationBar.compactAppearance = appearance
+        // 使用全新的系統導覽列取得各狀態預設值，避免自訂背景阻擋玻璃效果。
+        let systemBar = UINavigationBar()
+        self.navigationBar.standardAppearance = systemBar.standardAppearance
+        self.navigationBar.scrollEdgeAppearance = systemBar.scrollEdgeAppearance
+        self.navigationBar.compactAppearance = systemBar.compactAppearance
+        self.navigationBar.compactScrollEdgeAppearance = systemBar.compactScrollEdgeAppearance
+        self.navigationBar.backgroundColor = nil
+        self.navigationBar.barTintColor = nil
+        self.navigationBar.tintColor = systemBar.tintColor
+        self.navigationBar.titleTextAttributes = systemBar.titleTextAttributes
+        self.navigationBar.isTranslucent = systemBar.isTranslucent
     }
 }

@@ -85,7 +85,7 @@ class FrontPageTableViewCell: UITableViewCell {
         self.gradeLabel.text = hotel.hotelClass.starDescription
         
         // 價格
-        self.priceLabel.text = "： \(hotel.priceDisplayText)"
+        self.priceLabel.text = "：\(hotel.priceDisplayText)"
         
         // 旅店類別
         self.hotleCalssLabel.text = "：\(hotel.hotelClass.description)"

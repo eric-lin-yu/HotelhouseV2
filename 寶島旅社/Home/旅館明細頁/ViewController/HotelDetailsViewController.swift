@@ -9,12 +9,16 @@
 import UIKit
 
 class HotelDetailsViewController: UIViewController {
+    weak var flowDelegate: (any HMFlowControllerDelegate)?
+    private let returnsToExplorationMap: Bool
+
     
     @IBOutlet weak var tableView: UITableView!
     
     private var viewModel: HotelDetailsViewModel
     
-    init(viewModel: HotelDetailsViewModel) {
+    init(viewModel: HotelDetailsViewModel, returnsToExplorationMap: Bool = false) {
+        self.returnsToExplorationMap = returnsToExplorationMap
         self.viewModel = viewModel
         super.init(nibName: HotelDetailsViewController.className, bundle: nil)
     }
@@ -45,14 +49,14 @@ class HotelDetailsViewController: UIViewController {
         }
     }
     
+    /// 將查看旅店網站事件交由 Flow 處理。
     @objc func getOpenWebView() {
-        let vc = OpenWKWebViewController.make(urlString: viewModel.hotelModel.website,
-                                              title: viewModel.hotelModel.name)
-        vc.hidesBottomBarWhenPushed = true
-        
-        self.navigationController?.pushViewController(vc, animated: true)
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: self, action: #selector(self.back))
+        self.flowDelegate?.nextWithRequestData(
+            requestData: [HMHotelEntrance.description: HMHotelEntrance.website(self.viewModel.hotelModel)],
+            vcClass: HotelDetailsViewController.self
+        )
     }
+
 }
 
 //MARK: - Private
@@ -73,16 +77,14 @@ extension HotelDetailsViewController {
         }
     }
     
-    /// 執行跳轉至旅關地圖詳細頁
+    /// 將查看位置事件交由 Flow 決定新增或返回地圖。
     private func navigateToMapDetail() {
-        let viewModel = HotelLocationViewModel(hotel: self.viewModel.hotelModel)
-        let mapVC = HotelLocationViewController(viewModel: viewModel)
-        mapVC.hidesBottomBarWhenPushed = true
-        
-        self.navigationItem.backBarButtonItem = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
-        
-        self.navigationController?.pushViewController(mapVC, animated: true)
+        self.flowDelegate?.nextWithRequestData(
+            requestData: [HMHotelEntrance.description: HMHotelEntrance.location(self.viewModel.hotelModel)],
+            vcClass: HotelDetailsViewController.self
+        )
     }
+
 }
 
 //MARK: - TableView
@@ -133,6 +135,16 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
         }
     }
     
+    /// 顯示地圖入口的操作說明。
+    /// - Parameters:
+    ///   - tableView: 明細列表。
+    ///   - section: 目前區段。
+    /// - Returns: 地圖操作說明，其他區段不顯示。
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        guard self.viewModel.rowModel(at: section)?.sectionType == .hotelMap else { return nil }
+        return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
+    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let rowModel = viewModel.rowModel(at: indexPath.section) else { return }
         

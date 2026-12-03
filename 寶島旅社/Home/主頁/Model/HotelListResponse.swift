@@ -1,42 +1,110 @@
-//
-//  HotelListResponse.swift
-//  寶島旅社
-//
-//  Created by wistronits on 2025/12/18.
-//  Copyright © 2025 Eric Lin. All rights reserved.
-//
-
 import Foundation
 
+/// 政府觀光資料新版格式；與 App 的 Hotel 快取格式分開維護。
 struct HotelListResponse: Decodable {
-    let xmlHead: XMLHead
+    let updateTime: String
+    let hotels: [GovernmentHotel]
 
     enum CodingKeys: String, CodingKey {
-        case xmlHead = "XML_Head"
+        case updateTime = "UpdateTime"
+        case hotels = "Hotels"
+    }
+
+    func normalizedHotels() throws -> [Hotel] {
+        guard ISO8601DateFormatter().date(from: updateTime) != nil, !hotels.isEmpty else {
+            throw HotelDownloadError.invalidDataset
+        }
+        let result = hotels.map { $0.hotel }
+        guard result.allSatisfy({ !$0.id.isEmpty && !$0.name.isEmpty }),
+              Set(result.map(\.id)).count == result.count else {
+            throw HotelDownloadError.invalidDataset
+        }
+        return result
     }
 }
 
-struct XMLHead: Decodable {
-    let language: String
-    let listname: String
-    let orgname: String
-    let updatetime: String
-    let infos: Infos
+struct GovernmentHotel: Decodable {
+    let hotelID: String
+    let hotelName: String
+    let description: String?
+    let positionLat: Double
+    let positionLon: Double
+    let hotelClasses: [Int]?
+    let postalAddress: PostalAddress?
+    let telephones: [Telephone]?
+    let images: [Image]?
+    let websiteURL: String?
+    let totalRooms: Int?
+    let totalCapacity: Int?
+    let accessibleRooms: Int?
+    let parkingSpaces: Int?
+    let parkingInfo: String?
+    let lowestPrice: Int?
+    let ceilingPrice: Int?
+    let serviceInfo: String?
 
-    enum CodingKeys: String, CodingKey {
-        case language = "Language"
-        case listname = "Listname"
-        case orgname = "Orgname"
-        case updatetime = "Updatetime"
-        case infos = "Infos"
+    struct PostalAddress: Decodable {
+        let city: String?
+        let town: String?
+        let zipCode: String?
+        let streetAddress: String?
+
+        enum CodingKeys: String, CodingKey {
+            case city = "City", town = "Town", zipCode = "ZipCode", streetAddress = "StreetAddress"
+        }
     }
-}
 
-struct Infos: Decodable {
-    let info: [Hotel]
+    struct Telephone: Decodable {
+        let tel: String?
+        enum CodingKeys: String, CodingKey { case tel = "Tel" }
+    }
+
+    struct Image: Decodable {
+        let url: String?
+        let description: String?
+        let name: String?
+
+        enum CodingKeys: String, CodingKey {
+            case url = "URL", description = "Description", name = "Name"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
-        case info = "Info"
+        case hotelID = "HotelID", hotelName = "HotelName", description = "Description"
+        case positionLat = "PositionLat", positionLon = "PositionLon"
+        case hotelClasses = "HotelClasses", postalAddress = "PostalAddress"
+        case telephones = "Telephones", images = "Images", websiteURL = "WebsiteURL"
+        case totalRooms = "TotalRooms", totalCapacity = "TotalCapacity"
+        case accessibleRooms = "AccessibleRooms", parkingSpaces = "ParkingSpaces"
+        case parkingInfo = "ParkingInfo", lowestPrice = "LowestPrice"
+        case ceilingPrice = "CeilingPrice", serviceInfo = "ServiceInfo"
+    }
+
+    var hotel: Hotel {
+        let pictures = (images ?? []).filter { !($0.url ?? "").isEmpty }
+        func picture(_ index: Int) -> String {
+            pictures.indices.contains(index) ? pictures[index].url ?? "" : ""
+        }
+        func caption(_ index: Int) -> String {
+            guard pictures.indices.contains(index) else { return "" }
+            return pictures[index].description ?? pictures[index].name ?? ""
+        }
+        // App 目前只呈現一種類別與三張圖片；保留來源順序。
+        let category = (hotelClasses ?? []).compactMap { HotelClass(rawValue: String($0)) }.first ?? .unknown
+        return Hotel(
+            id: hotelID, name: hotelName, description: description ?? "",
+            region: postalAddress?.city, town: postalAddress?.town,
+            add: postalAddress?.streetAddress, zipcode: postalAddress?.zipCode ?? "",
+            px: positionLon, py: positionLat, hotelClass: category,
+            tel: (telephones ?? []).compactMap(\.tel).first ?? "",
+            website: websiteURL ?? "", totalNumberofRooms: totalRooms ?? 0,
+            totalNumberofPeople: totalCapacity ?? 0, accessibilityRooms: accessibleRooms ?? 0,
+            parkingSpace: parkingSpaces ?? 0, parkinginfo: parkingInfo ?? "",
+            lowestPrice: lowestPrice ?? 0, ceilingPrice: ceilingPrice ?? 0,
+            picture1: picture(0), picture2: picture(1), picture3: picture(2),
+            picdescribe1: caption(0), picdescribe2: caption(1), picdescribe3: caption(2),
+            serviceinfo: serviceInfo ?? ""
+        )
     }
 }
 
@@ -262,13 +330,13 @@ enum HotelClass: String, Codable  {
     var starDescription: String {
         switch self {
         case .international:  
-            return "一星 ☆"
+            return "★☆☆☆"
         case .generalTourist:
-            return "二星 ☆☆"
+            return "★★☆☆"
         case .generalHotel:
-            return "三星 ☆☆☆"
+            return "★★★☆"
         case .homestay:
-            return "四星 ☆☆☆☆"
+            return "★★★★"
         case .unknown:
             return ""
         }
