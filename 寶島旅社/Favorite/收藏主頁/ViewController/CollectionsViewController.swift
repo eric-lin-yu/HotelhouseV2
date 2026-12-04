@@ -8,7 +8,7 @@
 
 import UIKit
 
-class CollectionsViewController: UIViewController {
+class CollectionsViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
     private let collectionsMapFlowController = HMCollectionsMapFlowController()
     private let viewModel: CollectionsViewModel
@@ -311,7 +311,7 @@ extension CollectionsViewController: CollectionsViewModelDelegate {
     }
     
     func viewModelDidFail() {
-        self.showAlert(title: "錯誤訊息", message: "資料取得異常")
+        HMCommonAlertManager.showAlert(title: "錯誤訊息", message: "資料取得異常", primaryButtonTitle: "關閉")
     }
 }
 
@@ -338,12 +338,16 @@ extension CollectionsViewController: CollectionsTableViewCellDelegate {
     }
     
     func didTapDelete(hotel: Hotel) {
-        self.showAlertClosure(title: "確認刪除", message: "確定要將 \(hotel.name) 從收藏中移除嗎？", okBtn: "刪除") {
+        HMCommonAlertManager.showAlert(title: "確認刪除",
+                                       message: "確定要將 \(hotel.name) 從收藏中移除嗎？",
+                                       primaryButtonTitle: "刪除",
+                                       secondaryButtonTitle: "取消",
+                                       primaryButtonAction: {
             // RealmManager 刪除邏輯
             RealmManager.shard?.deleteHotelFromRealm(hotel)
             
             // 重新載入資料
             self.viewModel.loadHotels()
-        }
+        })
     }
 }

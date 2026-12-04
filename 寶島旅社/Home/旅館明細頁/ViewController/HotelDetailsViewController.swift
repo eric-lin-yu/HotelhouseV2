@@ -8,7 +8,7 @@
 
 import UIKit
 
-class HotelDetailsViewController: UIViewController {
+class HotelDetailsViewController: HMBaseViewController {
     weak var flowDelegate: (any HMFlowControllerDelegate)?
     private let returnsToExplorationMap: Bool
 
@@ -36,17 +36,9 @@ class HotelDetailsViewController: UIViewController {
         self.setupUI()
     }
     
+    /// 撥打電話。
     @objc func callPhoneBtn() {
-        self.showAlertClosure(title: "通知", message: "將外撥電話至 \(viewModel.hotelModel.name)", okBtn: "確定") {
-            let phone = self.viewModel.hotelModel.tel
-            if let url = URL(string: "tel:\(phone)") {
-                if UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                } else {
-                    self.showAlert(title: "通知", message: "撥打失敗，請稍後再嘗試")
-                }
-            }
-        }
+        self.callPhoneOnBase(name: self.viewModel.hotelModel.name, phoneNumber: self.viewModel.hotelModel.tel)
     }
     
     /// 將查看旅店網站事件交由 Flow 處理。

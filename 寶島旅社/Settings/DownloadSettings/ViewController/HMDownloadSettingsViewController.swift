@@ -1,6 +1,6 @@
 import UIKit
 
-final class HMDownloadSettingsViewController: UIViewController {
+final class HMDownloadSettingsViewController: HMBaseViewController {
     @IBOutlet private weak var tableView: UITableView!
     private let viewModel: HMDownloadSettingsViewModel
 
@@ -111,17 +111,20 @@ extension HMDownloadSettingsViewController: UITableViewDataSource, UITableViewDe
         case .removeOfflineData:
             HMCommonAlertManager.showAlert(title: "移除離線資料",
                                            message: "將切回每日網路資料，無法連線時使用備援。收藏、筆記與每日網路快取都會保留。",
-                                           primaryButtonTitle: "移除", primaryButtonStyle: .destructive,
-                                           secondaryButtonTitle: "取消", primaryButtonAction: { [weak self] in
+                                           primaryButtonTitle: "移除",
+                                           primaryButtonStyle: .destructive,
+                                           secondaryButtonTitle: "取消",
+                                           primaryButtonAction: { [weak self] in
                 self?.viewModel.removeOfflineData()
             })
         case .downloadData:
             let message = "即將連線下載全台旅宿資料，完成後優先使用離線資料。\n預計大小：約 4.5 MB\n建議使用 Wi-Fi 環境下載。"
             
-            self.showAlertClosure(title: "下載離線資料",
-                                  message: message,
-                                  okBtn: "開始下載",
-                                  handler: { [weak self] in
+            HMCommonAlertManager.showAlert(title: "下載離線資料",
+                                           message: message,
+                                           primaryButtonTitle: "開始下載",
+                                           secondaryButtonTitle: "取消",
+                                           primaryButtonAction: { [weak self] in
                 self?.viewModel.fetchLatestData()
             })
         default:

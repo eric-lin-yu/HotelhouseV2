@@ -1,7 +1,7 @@
 import UIKit
 import MapKit
 
-final class MapSearchViewController: UIViewController {
+final class MapSearchViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
     private let mapView = MKMapView()
     private let mapSegmentedControl = UISegmentedControl(items: ["標準", "混合"])

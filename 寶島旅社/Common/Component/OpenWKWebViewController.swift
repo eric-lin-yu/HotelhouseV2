@@ -9,7 +9,7 @@
 import UIKit
 import WebKit
 
-class OpenWKWebViewController: UIViewController {
+class OpenWKWebViewController: HMBaseViewController {
     static func make(urlString: String, title: String) -> OpenWKWebViewController {
         let vc = OpenWKWebViewController()
         vc.urlString = urlString

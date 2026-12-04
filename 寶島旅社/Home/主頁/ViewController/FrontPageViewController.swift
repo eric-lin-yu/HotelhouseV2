@@ -9,7 +9,7 @@ import UIKit
 import MessageUI
 import SkeletonView
 
-class FrontPageViewController: UIViewController {
+class FrontPageViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
     @IBOutlet weak var tableView: UITableView!
     
@@ -233,10 +233,13 @@ extension FrontPageViewController: FrontPageViewModelDelegate {
     
     func presentUpdateSuggestion(serverTime: String) {
         let message = "偵測到政府平臺有新的旅宿資料（\(serverTime)）\n是否前往「關於」頁面更新離線資料庫？"
-        self.showAlertClosure(title: "更新提醒", message: message,
-                              okBtn: "前往更新") {
+        HMCommonAlertManager.showAlert(title: "更新提醒",
+                                       message: message,
+                                       primaryButtonTitle: "前往更新",
+                                       secondaryButtonTitle: "取消",
+                                       primaryButtonAction: {
             self.tabBarController?.selectedIndex = 3
-        }
+        })
     }
 }
 
@@ -244,22 +247,9 @@ extension FrontPageViewController: FrontPageViewModelDelegate {
 
 extension FrontPageViewController: FrontPageTableViewCellDelegate {
 
+    /// 撥打電話。
     func cellDidTapPhone(_ hotel: Hotel) {
-        // 撥打電話
-        self.showAlertClosure(title: "通知", message: "將外撥電話至 \(hotel.name)", okBtn: "確定") {
-            let phone = hotel.tel
-            if let url = URL(string: "tel:\(phone)") {
-                if UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                } else {
-                    self.view.showToast(text: "撥打失敗，請稍後再嘗試")
-                }
-            } else {
-#if DEBUG
-                print("連結錯誤")
-#endif
-            }
-        }
+        self.callPhoneOnBase(name: hotel.name, phoneNumber: hotel.tel)
     }
     
     func cellDidTapWebsite(_ hotel: Hotel) {

@@ -8,7 +8,7 @@
 
 import UIKit
 
-class AboutViewController: UIViewController {
+class AboutViewController: HMBaseViewController {
 
     @IBOutlet weak var kanaheiImageView: UIImageView!
     @IBOutlet weak var tableView: UITableView!

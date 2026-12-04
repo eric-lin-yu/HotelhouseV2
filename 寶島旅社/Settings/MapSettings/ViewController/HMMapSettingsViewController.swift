@@ -1,6 +1,6 @@
 import UIKit
 
-final class HMMapSettingsViewController: UIViewController {
+final class HMMapSettingsViewController: HMBaseViewController {
     @IBOutlet private weak var tableView: UITableView!
     private let viewModel: HMMapSettingsViewModel
 

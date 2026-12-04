@@ -9,7 +9,7 @@
 import UIKit
 import MapKit
 
-class CollectionsMapViewController: UIViewController {
+class CollectionsMapViewController: HMBaseViewController {
     weak var flowDelegate: (any HMFlowControllerDelegate)?
     
     @IBOutlet weak var mapView: MKMapView!

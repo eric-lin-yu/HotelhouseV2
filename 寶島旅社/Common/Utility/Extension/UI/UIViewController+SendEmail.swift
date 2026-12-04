@@ -21,10 +21,10 @@ extension UIViewController: @retroactive MFMailComposeViewControllerDelegate {
                 mailController.setToRecipients([email])
                 self.present(mailController, animated: true, completion: nil)
             } else {
-                self.showAlertClosure(title: "通知", message: "您尚未安裝  信箱App", okBtn: "前往下載") {
+                HMCommonAlertManager.showAlert(title: "通知", message: "您尚未安裝  信箱App", primaryButtonTitle: "前往下載", secondaryButtonTitle: "取消", primaryButtonAction: {
                     guard let url = URL(string: "https://apps.apple.com/tw/app/id1108187098") else { return }
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
+                })
             }
         }
 
@@ -36,10 +36,10 @@ extension UIViewController: @retroactive MFMailComposeViewControllerDelegate {
             if UIApplication.shared.canOpenURL(url!) {
                 UIApplication.shared.open(url!)
             } else {
-                self.showAlertClosure(title: "通知", message: "您尚未安裝 Gmail 信箱App", okBtn: "前往下載") {
+                HMCommonAlertManager.showAlert(title: "通知", message: "您尚未安裝 Gmail 信箱App", primaryButtonTitle: "前往下載", secondaryButtonTitle: "取消", primaryButtonAction: {
                     guard let url = URL(string: "https://apps.apple.com/tw/app/id422689480") else { return }
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
+                })
             }
         }
 
@@ -70,12 +70,12 @@ extension UIViewController: @retroactive MFMailComposeViewControllerDelegate {
     }
     
     func goToAppStoreRate() {
-        self.showAlertClosure(title: "通知", message: "如果您喜歡此APP，期盼您能給予評分支持，謝謝您", okBtn: "好的") {
+        HMCommonAlertManager.showAlert(title: "通知", message: "如果您喜歡此APP，期盼您能給予評分支持，謝謝您", primaryButtonTitle: "好的", secondaryButtonTitle: "取消", primaryButtonAction: {
             let appID = ""  //上架後的APP ID
             let appURL = URL(string: "https://itunes.apple.com/us/app/itunes-u/id\(appID)?action=write-review")!
             UIApplication.shared.open(appURL, options: [:],
                                       completionHandler: { (success) in
             })
-        }
+        })
     }
 }
