@@ -10,7 +10,7 @@ import UIKit
 
 class CollectionsViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
-    private let collectionsMapFlowController = HMCollectionsMapFlowController()
+    private let collectionsMapFlowController = HMCollectionsFlowController()
     private let viewModel: CollectionsViewModel
     
     // constraint Spacing

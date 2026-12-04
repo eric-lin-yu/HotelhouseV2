@@ -8,7 +8,7 @@ enum HMCollectionsMapEntrance {
 
 /// 管理收藏地圖的全螢幕呈現與關閉；由收藏首頁持有。
 @MainActor
-final class HMCollectionsMapFlowController: HMBaseFlowController {
+final class HMCollectionsFlowController: HMBaseFlowController {
     private weak var mapViewController: CollectionsMapViewController?
     private var isClosing = false
 
@@ -48,7 +48,7 @@ final class HMCollectionsMapFlowController: HMBaseFlowController {
 }
 
 // MARK: - HMFlowControllerDelegate
-extension HMCollectionsMapFlowController: HMFlowControllerDelegate {
+extension HMCollectionsFlowController: HMFlowControllerDelegate {
     /// 接收收藏地圖的關閉事件。
     /// - Parameters:
     ///   - requestData: 型別化入口資料。
