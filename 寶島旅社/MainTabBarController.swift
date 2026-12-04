@@ -59,6 +59,7 @@ class MainTabBarController: UITabBarController {
         let frontPageViewModel = FrontPageViewModel()
         let firstViewController = FrontPageViewController(viewModel: frontPageViewModel)
         self.addChildViewController(childController: firstViewController,
+                                    title: "首頁",
                                     image: "briefcase.fill",
                                     tag: .frontPage)
         
@@ -66,6 +67,7 @@ class MainTabBarController: UITabBarController {
         let mapViewModel = MapSearchViewModel(entry: .explore)
         let mapViewController = MapSearchViewController(viewModel: mapViewModel)
         self.addChildViewController(childController: mapViewController,
+                                    title: "地圖搜尋",
                                     image: "map.fill",
                                     tag: .mapSearch)
         
@@ -73,6 +75,7 @@ class MainTabBarController: UITabBarController {
         let vm = CollectionsViewModel()
         let secondViewController = CollectionsViewController(viewModel: vm)
         self.addChildViewController(childController: secondViewController,
+                                    title: "收藏",
                                     image: "list.clipboard",
                                     tag: .collections)
         
@@ -80,15 +83,18 @@ class MainTabBarController: UITabBarController {
         let viewModel = AboutViewModel()
         let thirdViewController = AboutViewController(viewModel: viewModel)
         self.addChildViewController(childController: thirdViewController,
+                                    title: "設定",
                                     image: "gearshape.2.fill",
                                     tag: .About)
     }
     
     // 初始化 Navigation
     private func addChildViewController(childController: UIViewController,
+                                        title: String,
                                         image: String,
                                         tag: AppTag) {
         
+        childController.tabBarItem.title = title
         childController.tabBarItem.image = UIImage.init(systemName: image)
         childController.tabBarItem.tag = tag.rawValue
     

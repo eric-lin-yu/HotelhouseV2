@@ -34,6 +34,9 @@ class AboutViewController: HMBaseViewController {
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+
         self.viewModel.refresh()
         self.foregroundTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
@@ -45,6 +48,9 @@ class AboutViewController: HMBaseViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        
+        navigationController?.setNavigationBarHidden(false, animated: animated)
+
         self.foregroundTask?.cancel()
         self.foregroundTask = nil
     }
@@ -55,7 +61,7 @@ class AboutViewController: HMBaseViewController {
 extension AboutViewController {
     
     private func setupUI() {
-        self.navigationItem.title = "設定"
+
         self.setBackgroundTheme(.saWhite)
         self.kanaheiImageView.loadGif(name: GifImageNames.shared.aboutImageName)
     }
