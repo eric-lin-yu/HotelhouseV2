@@ -25,6 +25,7 @@ class CollectionsViewModel {
     private var filteredHotels: [Hotel] = []
     /// 當前的搜尋狀態
     private var isSearching = false
+    private var searchKeyword = ""
     
     /// 依據城市名稱分組後的資料字典 [城市名稱: [旅店陣列]]
     private var groupedHotels: [String: [Hotel]] = [:]
@@ -38,14 +39,17 @@ class CollectionsViewModel {
         self.isSearching ? self.filteredHotels : self.allHotels
     }
     
-    /// 從 Realm 加載旅店數據並進行初始化分組
+    /// 重新載入收藏並保留搜尋條件，刪除後同步移除搜尋結果。
     func loadHotels() {
         guard let realmData = RealmManager.shard?.getHotelsFromRealm() else {
             self.delegate?.viewModelDidFail()
             return
         }
         self.allHotels = realmData
-        updateUIState()
+        if self.isSearching {
+            self.filteredHotels = self.allHotels.filter { $0.matches(keyword: self.searchKeyword) }
+        }
+        self.updateUIState()
     }
     
     /// 執行關鍵字搜尋
@@ -56,6 +60,7 @@ class CollectionsViewModel {
         let normalizedKeyword = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "台", with: "臺")
         
+        self.searchKeyword = normalizedKeyword
         self.isSearching = !normalizedKeyword.isEmpty
         
         if self.isSearching {

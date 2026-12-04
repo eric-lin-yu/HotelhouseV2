@@ -45,8 +45,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        // Called when the scene has moved from an inactive state to an active state.
-        // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+        // 重試已提交的照片清理；失敗時保留 Realm 佇列，下次回前景再試。
+        guard let manager = RealmManager.shard else { return }
+        do {
+            try HMNotePhotoStore(realmManager: manager).removePendingPhotos()
+        } catch {
+            print("個人照片清理尚未完成：\(error.localizedDescription)")
+        }
     }
 
     func sceneWillResignActive(_ scene: UIScene) {

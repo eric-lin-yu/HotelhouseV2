@@ -12,6 +12,7 @@ import UIKit
 class RealmManager {
     enum RealmError: Error {
         case createRealmObjectFail
+        case collectionNotFound
     }
     
     // MARK: - Property
@@ -20,7 +21,7 @@ class RealmManager {
     let sharedRealmObjecgt: Realm
     
     // Realm Data異動調整時，Version記得調整
-    private static let schemaVersion: UInt64 = 2
+    static let schemaVersion: UInt64 = 3
     
     private let realmConfig: Realm.Configuration
     
@@ -54,53 +55,44 @@ class RealmManager {
         return realm.object(ofType: RLM_CollectionsHotels.self, forPrimaryKey: id) != nil
     }
     
-    /// 從 Realm 刪除收藏的旅店
-    /// - Parameter hotel: Hotel Model
-    func deleteHotelFromRealm(_ hotel: Hotel) {
-        let realm = self.sharedRealmObjecgt
-        
-        guard let hotelToDelete = realm
-            .objects(RLM_CollectionsHotels.self)
-            .filter("hotelID == %@", hotel.id)
-            .first
-        else {
-            self.showToast("找不到該筆旅店資料")
-            return
-        }
-        
-        do {
-            try realm.write {
-                realm.delete(hotelToDelete)
-            }
-            self.showToast("旅店刪除成功")
-        } catch {
-            self.showToast("刪除失敗")
+    /// 明確新增收藏；既有收藏不覆寫，避免重設收藏時間或個人內容。
+    /// 寫入失敗時拋出錯誤，由呼叫端顯示結果。
+    func addHotelToRealm(_ hotel: Hotel) throws {
+        guard !self.isHotelFavorited(id: hotel.id) else { return }
+        try self.sharedRealmObjecgt.write {
+            self.sharedRealmObjecgt.add(RLM_CollectionsHotels(hotel: hotel))
         }
     }
-    
-    /// 點擊按鈕切換收藏狀態
-    /// - Parameter hotel: Hotel Model
+
+    /// 原子刪除收藏、筆記及 API 圖片物件；不吞掉資料庫錯誤。
+    /// 回傳個人照片檔名，供照片服務清理檔案。
     @discardableResult
-    func toggleHotelFavorite(_ hotel: Hotel) -> Bool {
+    func deleteHotelFromRealm(_ hotel: Hotel) throws -> [String] {
         let realm = self.sharedRealmObjecgt
-        var isFavorite = false
-        var message = ""
-
-        if let existing = realm.object(ofType: RLM_CollectionsHotels.self, forPrimaryKey: hotel.id) {
-            try? realm.write { realm.delete(existing) }
-            isFavorite = false
-            message = "已取消收藏"
-        } else {
-            try? realm.write { realm.add(RLM_CollectionsHotels(hotel: hotel)) }
-            isFavorite = true
-            message = "收藏成功"
+        guard let collection = realm.object(ofType: RLM_CollectionsHotels.self, forPrimaryKey: hotel.id) else {
+            throw RealmError.collectionNotFound
         }
-
-        self.showToast(message)
-
-        return isFavorite
+        let note = realm.object(ofType: HMHotelNoteObject.self, forPrimaryKey: hotel.id)
+        let files = note.map { Array($0.photoFileNames) } ?? []
+        try realm.write {
+            for file in files {
+                let pending = HMNotePhotoDeletionObject()
+                pending.fileName = file
+                realm.add(pending, update: .modified)
+            }
+            if let note { realm.delete(note) }
+            realm.delete(collection.images)
+            realm.delete(collection)
+        }
+        return files
     }
-    
+
+    /// 注入獨立 Realm，供資料層驗證使用，不更動正式資料庫。
+    init(realm: Realm) {
+        self.realmConfig = realm.configuration
+        self.sharedRealmObjecgt = realm
+    }
+
     /// 取得收藏列表並轉回 Hotel Struct
     func getHotelsFromRealm() -> [Hotel] {
         let results = objects(RLM_CollectionsHotels.self)
@@ -177,19 +169,20 @@ extension RealmManager {
             fileURL: URL(fileURLWithPath: folderPath),
             encryptionKey: encryptionKey,
             schemaVersion: schemaVersion,
-            migrationBlock: { migration, oldSchemaVersion in
-#if DEBUG
-                if oldSchemaVersion < schemaVersion {
-                    print("\n -------- Realm ReloadData -------- \n")
-                    defer { print("\n ---------- END ---------- \n") }
-                    print("版本替換： \(oldSchemaVersion) -> \(String(describing: schemaVersion))")
-                    // ... 異動調整
-                }
-#endif
-            })
+            migrationBlock: Self.migrate)
         return config
     }
     
+    /// 升級收藏識別碼，保留既有主鍵、內容與未知收藏日期；適用 Debug／Release。
+    static func migrate(_ migration: Migration, _ oldSchemaVersion: UInt64) {
+        if oldSchemaVersion < 3 {
+            migration.enumerateObjects(ofType: RLM_CollectionsHotels.className()) { _, newObject in
+                newObject?["collectionID"] = UUID().uuidString
+                newObject?["collectedAt"] = nil
+            }
+        }
+    }
+
     /// 取得 Realm 資料庫的儲存路徑。
     /// - 資料庫會根據 encryptionKey 來當作資料夾名稱。
     /// - 資料庫的檔案名稱為 "data.realm"，位於由 encryptionKey 建立的資料夾中。

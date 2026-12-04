@@ -135,7 +135,9 @@ extension HotelDetailsViewController: HotelDetailsTableViewCellDelegate {
     
     /// 點擊收藏按鈕
     func didTapFavoriteToggle() {
-        RealmManager.shard?.toggleHotelFavorite(viewModel.hotelModel)
+        HMCollectionsFlowController.requestFavoriteChange(self.viewModel.hotelModel, realmManager: RealmManager.shard) { [weak self] in
+            self?.tableView.reloadData()
+        }
     }
     
     /// 點擊 web

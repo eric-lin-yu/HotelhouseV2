@@ -70,3 +70,46 @@ extension HMCollectionsFlowController: HMFlowControllerDelegate {
     /// 結束收藏地圖流程。
     func exit() { self.closeMap() }
 }
+
+// MARK: - 收藏異動
+extension HMCollectionsFlowController {
+    /// 統一收藏／取消收藏入口；取消時提醒個人資料將一併刪除。
+    /// removeOnly 避免收藏頁刪除操作誤新增；完成回呼僅在資料庫提交成功後執行。
+    static func requestFavoriteChange(_ hotel: Hotel, realmManager: RealmManager?,
+                                      removeOnly: Bool = false, completion: (() -> Void)? = nil) {
+        guard let manager = realmManager else {
+            HMCommonAlertManager.showError(title: "無法更新收藏", message: "資料庫無法開啟，請稍後再試。")
+            return
+        }
+        if manager.isHotelFavorited(id: hotel.id) {
+            HMCommonAlertManager.showAlert(title: "取消收藏",
+                                           message: "確定要將 \(hotel.name) 從收藏中移除嗎？筆記、我的評分、照片與住宿資訊也會一併刪除，且無法復原。",
+                                           primaryButtonTitle: "取消收藏",
+                                           primaryButtonStyle: .destructive,
+                                           secondaryButtonTitle: "保留",
+                                           primaryButtonAction: {
+                do {
+                    try manager.deleteHotelFromRealm(hotel)
+                } catch {
+                    HMCommonAlertManager.showError(title: "取消收藏失敗", message: "資料未能刪除，請稍後再試。")
+                    return
+                }
+                completion?()
+                do {
+                    try HMNotePhotoStore(realmManager: manager).removePendingPhotos()
+                    UIApplication.shared.topWindow?.showToast(text: "已取消收藏")
+                } catch {
+                    UIApplication.shared.topWindow?.showToast(text: "已取消收藏，照片檔案將於下次清理")
+                }
+            })
+        } else if !removeOnly {
+            do {
+                try manager.addHotelToRealm(hotel)
+                completion?()
+                UIApplication.shared.topWindow?.showToast(text: "收藏成功")
+            } catch {
+                HMCommonAlertManager.showError(title: "收藏失敗", message: "資料未能儲存，請稍後再試。")
+            }
+        }
+    }
+}

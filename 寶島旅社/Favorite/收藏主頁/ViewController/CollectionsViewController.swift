@@ -335,17 +335,11 @@ extension CollectionsViewController: CollectionsTableViewCellDelegate {
         self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
     
+    /// 取消收藏成功後才重新載入，保留失敗或取消時的原始資料。
     func didTapDelete(hotel: Hotel) {
-        HMCommonAlertManager.showAlert(title: "確認刪除",
-                                       message: "確定要將 \(hotel.name) 從收藏中移除嗎？",
-                                       primaryButtonTitle: "刪除",
-                                       secondaryButtonTitle: "取消",
-                                       primaryButtonAction: {
-            // RealmManager 刪除邏輯
-            RealmManager.shard?.deleteHotelFromRealm(hotel)
-            
-            // 重新載入資料
-            self.viewModel.loadHotels()
-        })
+        HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard,
+                                                        removeOnly: true) { [weak self] in
+            self?.viewModel.loadHotels()
+        }
     }
 }

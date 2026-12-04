@@ -249,8 +249,11 @@ extension FrontPageViewController: FrontPageTableViewCellDelegate {
         self.hotelFlowController.start(entrance: .website(hotel), from: self)
     }
 
+    /// 收藏異動提交成功後更新按鈕；取消收藏先經共同確認流程。
     func cellDidTapFavorite(_ hotel: Hotel) {
-        RealmManager.shard?.toggleHotelFavorite(hotel)
+        HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard) { [weak self] in
+            self?.tableView.reloadData()
+        }
     }
 }
 

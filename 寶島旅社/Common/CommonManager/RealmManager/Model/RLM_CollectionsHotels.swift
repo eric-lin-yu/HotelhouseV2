@@ -11,6 +11,10 @@ import RealmSwift
 
 class RLM_CollectionsHotels: Object {
     @Persisted(primaryKey: true) var id: String
+    /// 每次收藏產生新識別碼，阻擋上一輪收藏的延遲筆記寫入。
+    @Persisted var collectionID: String
+    /// 舊版未記錄收藏日期，migration 保留 nil。
+    @Persisted var collectedAt: Date?
     @Persisted var name: String
     @Persisted var descriptionText: String
     @Persisted var region: String
@@ -37,6 +41,8 @@ class RLM_CollectionsHotels: Object {
     convenience init(hotel: Hotel) {
         self.init()
         self.id = hotel.id
+        self.collectionID = UUID().uuidString
+        self.collectedAt = Date()
         self.name = hotel.name
         self.descriptionText = hotel.description
         self.region = hotel.region ?? ""
