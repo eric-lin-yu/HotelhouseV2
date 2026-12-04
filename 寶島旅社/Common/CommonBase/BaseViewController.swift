@@ -77,12 +77,12 @@ extension UIViewController {
     
     /// 相容既有確認視窗呼叫，統一交由 HM Alert 呈現。
     func showAlertClosure(title: String, message: String, okBtn: String, handler: (() -> Void)?) {
-        HMCommonAlertViewController.showAlert(title: title, message: message,
+        HMCommonAlertManager.showAlert(title: title, message: message,
             primaryButtonTitle: okBtn, secondaryButtonTitle: "取消", primaryButtonAction: handler)
     }
 
     /// 相容既有單按鈕視窗呼叫。
     func showAlert(title: String, message: String) {
-        HMCommonAlertViewController.showAlert(title: title, message: message, primaryButtonTitle: "關閉")
+        HMCommonAlertManager.showAlert(title: title, message: message, primaryButtonTitle: "關閉")
     }
 }

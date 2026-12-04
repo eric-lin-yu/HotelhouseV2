@@ -113,9 +113,9 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
         guard rowModel.isClickable else { return }
         switch rowModel.type {
         case .hotelCount:
-            HMCommonAlertViewController.showAlert(title: "旅宿資料資訊",
-                                                  message: self.viewModel.hotelDataDescription,
-                                                  primaryButtonTitle: "知道了")
+            HMCommonAlertManager.showAlert(title: "旅宿資料資訊",
+                                           message: self.viewModel.hotelDataDescription,
+                                           primaryButtonTitle: "知道了")
         case .apiSource:
             self.settingsFlowController.start(.source, from: self)
         case .locationPermission:

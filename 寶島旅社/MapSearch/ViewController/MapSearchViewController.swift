@@ -338,12 +338,12 @@ final class MapSearchViewController: UIViewController {
     @objc private func showNavigation() {
         guard let hotel = viewModel.selectedHotel else { return }
 
-        let apple = HMCommonAlertAction(title: "Apple 地圖") { [weak self] in
+        let apple = HMCommonAlertManager.Option(title: "Apple 地圖") { [weak self] in
             let success = MapSearchViewModel.mapItem(for: hotel).openInMaps(
                 launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
             if !success { self?.view.showToast(text: "無法開啟 Apple 地圖") }
         }
-        let google = HMCommonAlertAction(title: "Google Maps") { [weak self] in
+        let google = HMCommonAlertManager.Option(title: "Google Maps") { [weak self] in
             guard let url = URL(string: "comgooglemaps://?daddr=\(hotel.py),\(hotel.px)&directionsmode=driving"),
                   UIApplication.shared.canOpenURL(url) else {
                 self?.view.showToast(text: "尚未安裝 Google Maps")
@@ -353,10 +353,9 @@ final class MapSearchViewController: UIViewController {
                 if !success { self?.view.showToast(text: "無法開啟 Google Maps") }
             }
         }
-        HMCommonAlertViewController.showAlert(title: "導航至 \(hotel.name)",
-            actions: [apple, google, HMCommonAlertAction(title: "取消", style: .cancel)],
-            preferredStyle: .actionSheet, sourceView: self.navigationButton)
-
+        HMCommonAlertManager.showAlert(title: "導航至 \(hotel.name)",
+                                       actions: [apple, google, HMCommonAlertManager.Option(title: "取消", style: .cancel)],
+                                       preferredStyle: .actionSheet, sourceView: self.navigationButton)
     }
 }
 
