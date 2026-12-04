@@ -48,7 +48,6 @@ class HMBaseFlowController: NSObject {
     func startWithNavigation(nav: UINavigationController, object: Any? = nil) {
         self.theNavigationController = nav
         self.stViewController = nav.topViewController
-        nav.setupDefaultAppearance()
         self.startFlow()
     }
 
@@ -63,7 +62,6 @@ class HMBaseFlowController: NSObject {
         } else {
             self.theNavigationController = source.navigationController
             self.stViewController = source
-            self.theNavigationController?.setupDefaultAppearance()
             self.startFlow()
         }
     }

@@ -55,7 +55,6 @@ class HMBaseViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        self.setupNavigationBarAppearance()
         HMNetworkMonitorManager.shared.addObserver(self)
     }
     
@@ -107,10 +106,6 @@ extension HMBaseViewController {
         self.backgroundThemeView = backgroundView
     }
     
-    /// 沿用專案既有系統導覽列樣式，個別頁面可在生命週期中覆寫。
-    func setupNavigationBarAppearance() {
-        self.navigationController?.setupDefaultAppearance()
-    }
 }
 
 // MARK: - Setup Left Button

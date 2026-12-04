@@ -93,7 +93,6 @@ class MainTabBarController: UITabBarController {
         childController.tabBarItem.tag = tag.rawValue
     
         let navigationController = UINavigationController(rootViewController: childController)
-        navigationController.setupDefaultAppearance()
         
         self.addChild(navigationController)
     }
