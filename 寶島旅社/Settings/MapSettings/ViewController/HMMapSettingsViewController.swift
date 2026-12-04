@@ -16,8 +16,7 @@ final class HMMapSettingsViewController: HMBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         self.title = "地圖"
-        self.tableView.dataSource = self
-        self.tableView.delegate = self
+        self.setBackgroundTheme(.saWhite)
         self.viewModel.delegate = self
     }
 

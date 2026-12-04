@@ -21,6 +21,10 @@
             <subviews>
                 <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="KI4-Fe-OWP">
                     <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                    <connections>
+                        <outlet property="dataSource" destination="-1" id="cKY-sa-LqI"/>
+                        <outlet property="delegate" destination="-1" id="qfq-pS-XDI"/>
+                    </connections>
                 </tableView>
             </subviews>
             <viewLayoutGuide key="safeArea" id="fnl-2z-Ty3"/>

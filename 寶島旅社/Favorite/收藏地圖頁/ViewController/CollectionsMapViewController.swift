@@ -106,8 +106,6 @@ extension CollectionsMapViewController {
     /// 初始化 CollectionView
     private func setupCollectionView() {
         // 註冊 Cell
-        let nib = UINib(nibName: HotelMapCollectionViewCell.className, bundle: nil)
-        self.collectionView.register(nib, forCellWithReuseIdentifier: HotelMapCollectionViewCell.className)
         
         // 設定 Layout
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
@@ -152,7 +150,7 @@ extension CollectionsMapViewController: UICollectionViewDataSource, UICollection
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HotelMapCollectionViewCell.className, for: indexPath) as! HotelMapCollectionViewCell
+        let cell = collectionView.cellAutoIdentifier(HotelMapCollectionViewCell.self, indexPath: indexPath) as! HotelMapCollectionViewCell
         
         if let hotel = self.viewModel.hotel(at: indexPath.item) {
             // 將從 LocationManager 取得的 location 傳入

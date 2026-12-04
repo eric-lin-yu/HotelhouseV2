@@ -21,7 +21,6 @@
 		892AACAC28F92F2F00614DA1 /* LoadingPageView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 892AACAA28F92F2F00614DA1 /* LoadingPageView.xib */; };
 		892BCC202907BC4F0095D3D5 /* HotelDescriptionTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892BCC1E2907BC4F0095D3D5 /* HotelDescriptionTableViewCell.swift */; };
 		892BCC212907BC4F0095D3D5 /* HotelDescriptionTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 892BCC1F2907BC4F0095D3D5 /* HotelDescriptionTableViewCell.xib */; };
-		892BCC252907C3290095D3D5 /* StoryboardSupports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892BCC242907C3290095D3D5 /* StoryboardSupports.swift */; };
 		892BD285290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892BD283290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.swift */; };
 		892BD286290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 892BD284290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.xib */; };
 		892DE0382900F72A003F3974 /* OpenWKWebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 892DE0372900F72A003F3974 /* OpenWKWebViewController.swift */; };
@@ -88,6 +87,7 @@
 		8A1F9D1530C24517000C3272 /* HMToastManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9D1230C24517000C3272 /* HMToastManager.swift */; };
 		8A1F9D1E30C2457F000C3272 /* HMToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9D1830C2457F000C3272 /* HMToastView.swift */; };
 		8A1F9D2130C245FA000C3272 /* CALayer+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9D2030C245FA000C3272 /* CALayer+Extension.swift */; };
+		8A1F9D2330C252F6000C3272 /* UICollectionView+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9D2230C252F6000C3272 /* UICollectionView+Extension.swift */; };
 		8A47CF3630C1495B005066C4 /* HMMapPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */; };
 		8AC7202930BFAE02006B0C9A /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08C2A7393940046AD84 /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */ = {isa = PBXBuildFile; fileRef = 8AC7202B30BFB22A006B0C9A /* HotelList.json */; };
@@ -177,7 +177,6 @@
 		892AACAA28F92F2F00614DA1 /* LoadingPageView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = LoadingPageView.xib; sourceTree = "<group>"; };
 		892BCC1E2907BC4F0095D3D5 /* HotelDescriptionTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelDescriptionTableViewCell.swift; sourceTree = "<group>"; };
 		892BCC1F2907BC4F0095D3D5 /* HotelDescriptionTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HotelDescriptionTableViewCell.xib; sourceTree = "<group>"; };
-		892BCC242907C3290095D3D5 /* StoryboardSupports.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StoryboardSupports.swift; sourceTree = "<group>"; };
 		892BD283290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelExtraDetailsTableViewCell.swift; sourceTree = "<group>"; };
 		892BD284290A2FE40095D3D5 /* HotelExtraDetailsTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HotelExtraDetailsTableViewCell.xib; sourceTree = "<group>"; };
 		892DE0372900F72A003F3974 /* OpenWKWebViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OpenWKWebViewController.swift; sourceTree = "<group>"; };
@@ -244,6 +243,7 @@
 		8A1F9D1230C24517000C3272 /* HMToastManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMToastManager.swift; sourceTree = "<group>"; };
 		8A1F9D1830C2457F000C3272 /* HMToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMToastView.swift; sourceTree = "<group>"; };
 		8A1F9D2030C245FA000C3272 /* CALayer+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CALayer+Extension.swift"; sourceTree = "<group>"; };
+		8A1F9D2230C252F6000C3272 /* UICollectionView+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+Extension.swift"; sourceTree = "<group>"; };
 		8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMMapPreferences.swift; sourceTree = "<group>"; };
 		8AC7202B30BFB22A006B0C9A /* HotelList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HotelList.json; sourceTree = "<group>"; };
 		8AC7202D30BFB91B006B0C9A /* HotelDownloadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelDownloadService.swift; sourceTree = "<group>"; };
@@ -535,6 +535,7 @@
 				892AACA728F90FF900614DA1 /* UIApplication+Extension.swift */,
 				89BE855C2EF910D200E4A8E7 /* UINavigationController+Extension.swift */,
 				8A1F9CE130C14E2C000C3272 /* UITableView+Extension.swift */,
+				8A1F9D2230C252F6000C3272 /* UICollectionView+Extension.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -654,7 +655,6 @@
 			isa = PBXGroup;
 			children = (
 				89F71EA62D2CBD9100A28E5C /* NSObjectExtension.swift */,
-				892BCC242907C3290095D3D5 /* StoryboardSupports.swift */,
 				892AACA228F909DF00614DA1 /* Bundle+Extension.swift */,
 				89DCB171296EB408003A48B7 /* Array+Extension.swift */,
 				891E4F992AB193F000C48624 /* String+Extension.swift */,
@@ -1164,7 +1164,6 @@
 				89D07896299C89C1004EAF2B /* UIView+Extension.swift in Sources */,
 				9FDAF5F32F0CE37E007AC43B /* AboutViewModel.swift in Sources */,
 				892DE03D29011886003F3974 /* HotelDetailsViewController.swift in Sources */,
-				892BCC252907C3290095D3D5 /* StoryboardSupports.swift in Sources */,
 				89366AC72ACA645C00769A12 /* LocationManager.swift in Sources */,
 				89BE85322EF3903B00E4A8E7 /* FrontPageViewModel.swift in Sources */,
 				8A1F9D0B30C15F23000C3272 /* HMMapSettingsViewModel.swift in Sources */,
@@ -1176,6 +1175,7 @@
 				891E4F9A2AB193F000C48624 /* String+Extension.swift in Sources */,
 				89DCB172296EB408003A48B7 /* Array+Extension.swift in Sources */,
 				8A1F9D1430C24517000C3272 /* HMCommonAlertManager.swift in Sources */,
+				8A1F9D2330C252F6000C3272 /* UICollectionView+Extension.swift in Sources */,
 				8A1F9D1530C24517000C3272 /* HMToastManager.swift in Sources */,
 				9F2DE7502F0E1FED00F5B184 /* FrontPageViewStatus.swift in Sources */,
 				892DE04829023A32003F3974 /* UIViewController+SendEmail.swift in Sources */,

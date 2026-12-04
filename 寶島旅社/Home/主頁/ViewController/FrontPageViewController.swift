@@ -45,7 +45,8 @@ class FrontPageViewController: HMBaseViewController {
         self.viewModel.delegate = self
         
         self.setupSearchView()
-        self.setupTableView()
+        self.tableView.isSkeletonable = true
+        self.setBackgroundTheme(.saWhite)
     }
     
     override func viewDidLayoutSubviews() {
@@ -90,14 +91,6 @@ extension FrontPageViewController {
         ])
         
         self.updateSearchViewState()
-    }
-    
-    /// 設定 TableView
-    private func setupTableView() {
-        // 註冊cell
-        self.tableView.register(UINib(nibName: "FrontPageTableViewCell", bundle: nil), forCellReuseIdentifier: FrontPageTableViewCell.cellIdenifier)
-        
-        self.tableView.isSkeletonable = true
     }
     
     /// 更新 UI 狀態
@@ -183,7 +176,7 @@ extension FrontPageViewController {
 extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDelegate {
     // skeletonView
     func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
-        return FrontPageTableViewCell.cellIdenifier
+        return skeletonView.registerCellAutoIdentifier(FrontPageTableViewCell.self)
     }
     
     // show skeletonView
@@ -196,7 +189,7 @@ extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDeleg
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: FrontPageTableViewCell.cellIdenifier, for: indexPath) as! FrontPageTableViewCell
+        let cell = tableView.cellAutoIdentifier(FrontPageTableViewCell.self, indexPath: indexPath) as! FrontPageTableViewCell
         
         let hotel = viewModel.hotel(at: indexPath.row)
         cell.configure(with: hotel)

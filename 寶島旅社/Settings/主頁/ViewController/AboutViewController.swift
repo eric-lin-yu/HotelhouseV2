@@ -56,6 +56,7 @@ extension AboutViewController {
     
     private func setupUI() {
         self.navigationItem.title = "設定"
+        self.setBackgroundTheme(.saWhite)
         self.kanaheiImageView.loadGif(name: GifImageNames.shared.aboutImageName)
     }
 }

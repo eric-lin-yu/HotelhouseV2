@@ -31,8 +31,6 @@ class HotelDetailCollectionTableViewCell: UITableViewCell {
         collectionView.delegate = self
         
         // 註冊 Cell
-        collectionView.register(HotelImageCollectionViewCell.self,
-                                forCellWithReuseIdentifier: HotelImageCollectionViewCell.className)
         
         // 設定 Layout
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
@@ -58,7 +56,7 @@ extension HotelDetailCollectionTableViewCell: UICollectionViewDataSource, UIColl
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HotelImageCollectionViewCell.className, for: indexPath) as! HotelImageCollectionViewCell
+        let cell = collectionView.cellAutoIdentifier(HotelImageCollectionViewCell.self, indexPath: indexPath) as! HotelImageCollectionViewCell
         
         if self.images.isEmpty {
             cell.configure(with: nil)

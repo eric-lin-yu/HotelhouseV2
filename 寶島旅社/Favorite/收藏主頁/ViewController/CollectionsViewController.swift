@@ -73,6 +73,7 @@ class CollectionsViewController: HMBaseViewController {
     private let tableView: UITableView = {
         let tableView = UITableView(frame: .zero)
         tableView.separatorStyle = .none
+        tableView.backgroundColor = .clear
         tableView.showsVerticalScrollIndicator = false
         tableView.translatesAutoresizingMaskIntoConstraints = false
         return tableView
@@ -118,7 +119,8 @@ extension CollectionsViewController {
     
     /// 設定 Views
     private func setupViews() {
-        view.backgroundColor = .white
+        self.setBackgroundTheme(.saWhite)
+        
         let viewsToAdd: [UIView] = [
             self.searchView,
             self.segmentedControl,
@@ -226,10 +228,6 @@ extension CollectionsViewController {
         self.tableView.delegate = self
         self.tableView.dataSource = self
         
-        let useCells = [CollectionsTableViewCell.self]
-        useCells.forEach {
-            self.tableView.register(UINib(nibName: $0.storyboardIdentifier, bundle: Bundle.messageCoreBundle), forCellReuseIdentifier: $0.storyboardIdentifier)
-        }
         
     }
     
@@ -289,7 +287,7 @@ extension CollectionsViewController: UITableViewDataSource, UITableViewDelegate 
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: String(describing: CollectionsTableViewCell.self), for: indexPath) as? CollectionsTableViewCell else {
+        guard let cell = tableView.cellAutoIdentifier(CollectionsTableViewCell.self, indexPath: indexPath) as? CollectionsTableViewCell else {
             return UITableViewCell()
         }
         

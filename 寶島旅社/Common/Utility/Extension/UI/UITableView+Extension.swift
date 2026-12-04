@@ -69,26 +69,29 @@ extension UITableView {
         return self.autoAdd_dequeueReusableHeaderFooter(withIdentifier: identifier, viewClass: cellClass)
     }
     
-    /// 自動註冊（相容 Nib 與 Pure Code）並取得 Cell
-    private func autoAdd_dequeueReusableCell(withIdentifier identifier: String, for indexPath: IndexPath, cellClass: AnyClass) -> UITableViewCell {
-        
-        // 判斷是否已註冊
+    /// 確保 Cell 已註冊並回傳識別碼；供 Skeleton 等自行 dequeue 的資料源使用。
+    /// 此方法不建立或 dequeue Cell，可在骨架首次載入時安全呼叫。
+    @discardableResult
+    func registerCellAutoIdentifier(_ cellClass: AnyClass) -> String {
+        let identifier = String(describing: cellClass)
         if !self.isRegistered(identifier) {
-            if Bundle.main.path(forResource: identifier, ofType: "nib") != nil {
-                // 存在 Nib，使用 Nib 註冊
-                let nib = UINib(nibName: identifier, bundle: nil)
-                self.register(nib, forCellReuseIdentifier: identifier)
+            let bundle = Bundle(for: cellClass)
+            if bundle.path(forResource: identifier, ofType: "nib") != nil {
+                self.register(UINib(nibName: identifier, bundle: bundle), forCellReuseIdentifier: identifier)
             } else {
-                // 不存在 Nib，視為 Pure Code，使用 Class 註冊
                 self.register(cellClass, forCellReuseIdentifier: identifier)
             }
-            // 標記為已註冊，避免重複執行
             self.markAsRegistered(identifier)
         }
-        
-        return self.dequeueReusableCell(withIdentifier: identifier, for: indexPath)
+        return identifier
     }
-    
+
+    /// 共用註冊流程後取得 Cell。
+    private func autoAdd_dequeueReusableCell(withIdentifier identifier: String, for indexPath: IndexPath, cellClass: AnyClass) -> UITableViewCell {
+        let registeredIdentifier = self.registerCellAutoIdentifier(cellClass)
+        return self.dequeueReusableCell(withIdentifier: registeredIdentifier, for: indexPath)
+    }
+
     /// 自動註冊（相容 Nib 與 Pure Code）並取得 HeaderFooter
     private func autoAdd_dequeueReusableHeaderFooter(withIdentifier identifier: String, viewClass: AnyClass) -> UITableViewHeaderFooterView? {
         if !self.isRegistered(identifier) {

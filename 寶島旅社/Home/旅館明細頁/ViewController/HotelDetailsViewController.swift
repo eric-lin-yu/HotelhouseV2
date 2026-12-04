@@ -33,7 +33,7 @@ class HotelDetailsViewController: HMBaseViewController {
         navigationItem.title = viewModel.hotelName
         navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "phone.circle"), style: .plain, target: self, action: #selector(callPhoneBtn))
         
-        self.setupUI()
+        self.setBackgroundTheme(.saWhite)
     }
     
     /// 撥打電話。
@@ -48,26 +48,10 @@ class HotelDetailsViewController: HMBaseViewController {
             vcClass: HotelDetailsViewController.self
         )
     }
-
 }
 
 //MARK: - Private
 extension HotelDetailsViewController {
-    
-    private func setupUI() {
-        // 註冊 Cell
-        let useCells: [UITableViewCell.Type] = [
-            HotelDetailCollectionTableViewCell.self,
-            HotelMapTableViewCell.self,
-            HotelDescriptionTableViewCell.self,
-            HotelExtraDetailsTableViewCell.self,
-            HotelDetailsTableViewCell.self
-        ]
-        
-        useCells.forEach {
-            tableView.register(UINib(nibName: $0.storyboardIdentifier, bundle: Bundle.messageCoreBundle), forCellReuseIdentifier: $0.storyboardIdentifier)
-        }
-    }
     
     /// 將查看位置事件交由 Flow 決定新增或返回地圖。
     private func navigateToMapDetail() {
@@ -76,7 +60,6 @@ extension HotelDetailsViewController {
             vcClass: HotelDetailsViewController.self
         )
     }
-
 }
 
 //MARK: - TableView
@@ -98,7 +81,7 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
         
         switch rowModel.sectionType {
         case .hotelImage:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDetailCollectionTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDetailCollectionTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDetailCollectionTableViewCell.self, indexPath: indexPath) as! HotelDetailCollectionTableViewCell
             
             if let images = rowModel.cellModel.first as? [HotelImage] {
                 cell.configure(with: images)
@@ -106,22 +89,22 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
             return cell
             
         case .hotelDetails:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDetailsTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDetailsTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDetailsTableViewCell.self, indexPath: indexPath) as! HotelDetailsTableViewCell
             cell.configure(hotel: viewModel.hotelModel, delegate: self)
             return cell
             
         case .hotelDescription:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDescriptionTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDescriptionTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDescriptionTableViewCell.self, indexPath: indexPath) as! HotelDescriptionTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
             
         case .hotelExtra:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelExtraDetailsTableViewCell.storyboardIdentifier, for: indexPath) as! HotelExtraDetailsTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelExtraDetailsTableViewCell.self, indexPath: indexPath) as! HotelExtraDetailsTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
             
         case .hotelMap:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelMapTableViewCell.storyboardIdentifier, for: indexPath) as! HotelMapTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelMapTableViewCell.self, indexPath: indexPath) as! HotelMapTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
         }

@@ -16,8 +16,7 @@ final class HMDownloadSettingsViewController: HMBaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         self.title = "下載"
-        self.tableView.dataSource = self
-        self.tableView.delegate = self
+        self.setBackgroundTheme(.saWhite)
         self.viewModel.delegate = self
     }
 
