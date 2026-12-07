@@ -48,7 +48,7 @@ final class CollectionsViewController: HMBaseViewController {
 
     /// 整頁搜尋與篩選只建立一次，與地區收合表頭分開。
     private func setupHeaderView() {
-        let nib = UINib(nibName: "HMCollectionsHeaderView", bundle: Bundle(for: HMCollectionsHeaderView.self))
+        let nib = UINib(nibName: HMCollectionsHeaderView.className, bundle: Bundle(for: HMCollectionsHeaderView.self))
         guard let header = nib.instantiate(withOwner: nil).first as? HMCollectionsHeaderView else {
             assertionFailure("無法載入收藏表頭")
             return
@@ -185,17 +185,17 @@ extension CollectionsViewController: HMCollectionsHeaderViewDelegate {
 
 // MARK: - CollectionsTableViewCellDelegate
 extension CollectionsViewController: CollectionsTableViewCellDelegate {
-    /// 筆記導頁於下一階段接入，目前保留明確回饋。
+    /// 點擊新增筆記。
     func onEditNoteAction(hotel: Hotel) {
-        self.view.showToast(text: "筆記編輯功能即將開放")
+        self.collectionsFlowController.startNote(hotel: hotel, realmManager: RealmManager.shard, from: self)
     }
 
-    /// 沿用旅宿詳細資料流程。
+    /// 點擊詳細資訊。
     func onDetailsAction(hotel: Hotel) {
         self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
 
-    /// 確認取消收藏成功後才更新資料。
+    /// 點擊刪除。
     func onDeleteAction(hotel: Hotel) {
         HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard,
                                                         removeOnly: true) { [weak self] in

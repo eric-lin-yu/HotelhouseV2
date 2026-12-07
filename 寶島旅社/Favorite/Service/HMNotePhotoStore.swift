@@ -1,4 +1,7 @@
 import Foundation
+import UIKit
+import ImageIO
+import UniformTypeIdentifiers
 import RealmSwift
 
 /// 個人照片固定存放 Application Support/HotelNotePhotos；資料庫僅保存檔名。
@@ -31,5 +34,58 @@ final class HMNotePhotoStore {
             }
             try self.realm.write { self.realm.delete(pending) }
         }
+    }
+}
+
+
+// MARK: - 影像讀取（不寫入檔案）
+extension HMNotePhotoStore {
+    /// 從選取器暫時檔案直接縮圖，避免將原尺寸照片全部解碼至記憶體。
+    nonisolated static func loadImage(from provider: NSItemProvider) async throws -> UIImage {
+        try await withCheckedThrowingContinuation { continuation in
+            provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, error in
+                guard let url, let image = Self.downsample(url: url) else {
+                    continuation.resume(throwing: error ?? CocoaError(.fileReadCorruptFile))
+                    return
+                }
+                continuation.resume(returning: image)
+            }
+        }
+    }
+
+    /// 讀取既有筆記照片；只接受單層檔名。
+    nonisolated static func loadStoredImage(fileName: String) async -> UIImage? {
+        guard !fileName.isEmpty, fileName != ".", fileName != "..",
+              !fileName.contains("/"), !fileName.contains("\\") else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            let url = URL.applicationSupportDirectory.appendingPathComponent("HotelNotePhotos", isDirectory: true)
+                .appendingPathComponent(fileName)
+            return Self.downsample(url: url)
+        }.value
+    }
+
+    /// 限制預覽最長邊為 1600 像素，並套用來源方向資訊。
+    nonisolated private static func downsample(url: URL) -> UIImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: 1600,
+                kCGImageSourceShouldCacheImmediately: true
+              ] as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
+    }
+
+    /// 將相機影像縮至與選取器相同的預覽尺寸。
+    nonisolated static func prepareCameraImage(_ image: UIImage) async -> UIImage {
+        await Task.detached(priority: .userInitiated) {
+            let ratio = min(1, 1600 / max(image.size.width, image.size.height))
+            let size = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: size))
+            }
+        }.value
     }
 }
