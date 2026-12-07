@@ -72,7 +72,7 @@ class MainTabBarController: UITabBarController {
                                     tag: .mapSearch)
         
         // 3. 收藏頁
-        let vm = CollectionsViewModel()
+        let vm = CollectionsViewModel(realmManager: RealmManager.shard)
         let secondViewController = CollectionsViewController(viewModel: vm)
         self.addChildViewController(childController: secondViewController,
                                     title: "收藏",

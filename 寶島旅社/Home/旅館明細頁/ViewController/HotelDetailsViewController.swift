@@ -110,14 +110,21 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
         }
     }
     
-    /// 顯示地圖入口的操作說明。
+    /// 顯示旅宿資料代碼及地圖入口說明，收藏卡片不再佔用空間呈現代碼。
     /// - Parameters:
     ///   - tableView: 明細列表。
     ///   - section: 目前區段。
     /// - Returns: 地圖操作說明，其他區段不顯示。
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        guard self.viewModel.rowModel(at: section)?.sectionType == .hotelMap else { return nil }
-        return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
+        guard let sectionType = self.viewModel.rowModel(at: section)?.sectionType else { return nil }
+        switch sectionType {
+        case .hotelDetails:
+            return "旅宿資料代碼：\(self.viewModel.hotelModel.id)"
+        case .hotelMap:
+            return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
+        default:
+            return nil
+        }
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
