@@ -21,7 +21,7 @@ class RealmManager {
     let sharedRealmObjecgt: Realm
     
     // Realm Data異動調整時，Version記得調整
-    static let schemaVersion: UInt64 = 3
+    static let schemaVersion: UInt64 = 4
     
     private let realmConfig: Realm.Configuration
     

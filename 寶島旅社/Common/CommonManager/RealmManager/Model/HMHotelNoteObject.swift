@@ -12,6 +12,8 @@ final class HMHotelNoteObject: Object {
     @Persisted var checkInDate: Date?
     @Persisted var costMinorUnits: Int?
     @Persisted var roomType: String
+    @Persisted var nights: Int?
+    @Persisted var companion: String
     @Persisted var createdAt: Date?
     @Persisted var updatedAt: Date?
     @Persisted var revision: Int
@@ -21,7 +23,7 @@ final class HMHotelNoteObject: Object {
         HMHotelNote(hotelID: self.hotelID, collectionID: self.collectionID,
                     rating: self.rating, text: self.text, tags: Array(self.tags),
                     photoFileNames: Array(self.photoFileNames), checkInDate: self.checkInDate,
-                    costMinorUnits: self.costMinorUnits, roomType: self.roomType,
+                    costMinorUnits: self.costMinorUnits, roomType: self.roomType, nights: self.nights, companion: self.companion,
                     createdAt: self.createdAt, updatedAt: self.updatedAt, revision: self.revision)
     }
 }
