@@ -98,43 +98,37 @@ final class HMCommonAlertViewController {
                           preferredStyle: UIAlertController.Style = .alert,
                           sourceView: UIView? = nil,
                           onDismissWithoutAction: (() -> Void)? = nil) {
-        DispatchQueue.main.async {
-            self.normalizeCurrentAlertStateIfNeeded()
-            
-            if let currentPriority, priority.isLessThanOrEqualTo(currentPriority) {
-                onDismissWithoutAction?()
-                return
-            }
-            
-            let alertActions = actions ?? self.makeDefaultActions(primaryButtonTitle: primaryButtonTitle,
-                                                                  primaryButtonStyle: primaryButtonStyle,
-                                                                  secondaryButtonTitle: secondaryButtonTitle,
-                                                                  secondaryButtonStyle: secondaryButtonStyle,
-                                                                  primaryButtonAction: primaryButtonAction,
-                                                                  secondaryButtonAction: secondaryButtonAction)
-            
-            guard !alertActions.isEmpty,
-                  alertActions.filter({ $0.style == .cancel }).count <= 1 else {
-                onDismissWithoutAction?()
-                return
-            }
-            self.requestID += 1
-            let requestID = self.requestID
-            self.isReplacing = true
-            self.currentPriority = priority
-            self.dismissCurrentAlertIfNeeded {
-                guard requestID == self.requestID else { onDismissWithoutAction?(); return }
-                self.isReplacing = false
-                self.currentPriority = nil
-                self.presentAlert(priority: priority,
-                                  title: title,
-                                  message: message,
-                                  actions: alertActions, preferredStyle: preferredStyle, sourceView: sourceView,
-                                  onDismissWithoutAction: onDismissWithoutAction)
-            }
-        }
+        let alertActions = actions ?? self.makeDefaultActions(primaryButtonTitle: primaryButtonTitle,
+                                              primaryButtonStyle: primaryButtonStyle,
+                                              secondaryButtonTitle: secondaryButtonTitle,
+                                              secondaryButtonStyle: secondaryButtonStyle,
+                                              primaryButtonAction: primaryButtonAction,
+                                              secondaryButtonAction: secondaryButtonAction)
+        
+        self.enqueueAlert(priority: priority, title: title, message: message,
+                          actions: alertActions, preferredStyle: preferredStyle,
+                          sourceView: sourceView, onDismissWithoutAction: onDismissWithoutAction)
     }
-    
+
+    /// 顯示單欄文字輸入；確認回傳去除頭尾空白的非空文字，取消不回傳。
+    static func showTextInput(title: String, placeholder: String, onConfirm: @escaping (String) -> Void) {
+        var inputField: UITextField?
+        let actions = self.makeDefaultActions(primaryButtonTitle: "確認", primaryButtonStyle: .default,
+                                              secondaryButtonTitle: "取消", secondaryButtonStyle: .cancel,
+                                              primaryButtonAction: {
+            let text = inputField?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !text.isEmpty else { return }
+            onConfirm(text)
+        }, secondaryButtonAction: nil)
+        self.enqueueAlert(title: title, actions: actions, prepareAlert: { alert in
+            alert.addTextField { field in
+                field.placeholder = placeholder
+                field.accessibilityLabel = placeholder
+                inputField = field
+            }
+        })
+    }
+
     /// 顯示未連線至網路 Alert。
     /// - Parameter confirmHandler: 確定按鈕事件。
     static func showNoNetworkAlertView(confirmHandler: (() -> Void)? = nil) {
@@ -161,6 +155,45 @@ final class HMCommonAlertViewController {
 
 // MARK: - Private
 extension HMCommonAlertViewController {
+    
+    /// 共用優先序檢查與取代流程；呈現前的 UI 設定僅供內部文字輸入使用。
+    private static func enqueueAlert(priority: HMAlertPriority = .medium,
+                                     title: String? = nil,
+                                     message: String? = nil,
+                                     actions alertActions: [HMCommonAlertAction],
+                                     preferredStyle: UIAlertController.Style = .alert,
+                                     sourceView: UIView? = nil,
+                                     onDismissWithoutAction: (() -> Void)? = nil,
+                                     prepareAlert: ((UIAlertController) -> Void)? = nil) {
+        DispatchQueue.main.async {
+            self.normalizeCurrentAlertStateIfNeeded()
+            
+            if let currentPriority, priority.isLessThanOrEqualTo(currentPriority) {
+                onDismissWithoutAction?()
+                return
+            }
+            
+            guard !alertActions.isEmpty,
+                  alertActions.filter({ $0.style == .cancel }).count <= 1 else {
+                onDismissWithoutAction?()
+                return
+            }
+            self.requestID += 1
+            let requestID = self.requestID
+            self.isReplacing = true
+            self.currentPriority = priority
+            self.dismissCurrentAlertIfNeeded {
+                guard requestID == self.requestID else { onDismissWithoutAction?(); return }
+                self.isReplacing = false
+                self.currentPriority = nil
+                self.presentAlert(priority: priority,
+                                  title: title,
+                                  message: message,
+                                  actions: alertActions, preferredStyle: preferredStyle, sourceView: sourceView,
+                                  onDismissWithoutAction: onDismissWithoutAction, prepareAlert: prepareAlert)
+            }
+        }
+    }
     
     /// 建立預設按鈕資料。
     /// - Parameters:
@@ -200,7 +233,8 @@ extension HMCommonAlertViewController {
                                      message: String? = nil,
                                      actions: [HMCommonAlertAction],
                                      preferredStyle: UIAlertController.Style, sourceView: UIView?,
-                                     onDismissWithoutAction: (() -> Void)?) {
+                                     onDismissWithoutAction: (() -> Void)?,
+                                     prepareAlert: ((UIAlertController) -> Void)?) {
         guard let target = self.presentationTarget(), !(target is UIAlertController),
               !target.isBeingDismissed, !target.isBeingPresented, !actions.isEmpty else {
             onDismissWithoutAction?()
@@ -223,6 +257,8 @@ extension HMCommonAlertViewController {
             alert.addAction(alertAction)
         }
         
+        prepareAlert?(alert)
+
         if let popover = alert.popoverPresentationController {
             let anchor = sourceView?.window != nil ? sourceView! : target.view!
             popover.sourceView = anchor

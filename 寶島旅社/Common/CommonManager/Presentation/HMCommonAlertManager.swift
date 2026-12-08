@@ -49,6 +49,11 @@ final class HMCommonAlertManager {
                                               onDismissWithoutAction: onDismissWithoutAction)
     }
 
+    /// 顯示單欄文字輸入；取消不回傳，確認僅接受非空白文字。
+    static func showTextInput(title: String, placeholder: String, onConfirm: @escaping (String) -> Void) {
+        HMCommonAlertViewController.showTextInput(title: title, placeholder: placeholder, onConfirm: onConfirm)
+    }
+
     /// 顯示連線失敗提示，不包含其他專案的錯誤碼。
     static func showNetworkError(action: (() -> Void)? = nil) {
         self.showAlert(priority: .disconnectionError, title: "暫時無法連線",
