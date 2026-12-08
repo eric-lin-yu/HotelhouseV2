@@ -18,14 +18,14 @@
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
             <subviews>
                 <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="旅宿名稱" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name">
-                    <rect key="frame" x="20" y="0.0" width="76.666666666666671" height="20"/>
-                    <constraints>
-                        <constraint firstAttribute="height" constant="20" id="GRo-SZ-0WT"/>
-                    </constraints>
-                    <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                    <rect key="frame" x="20.000000000000007" y="0.0" width="106.66666666666669" height="22"/>
+                    <fontDescription key="fontDescription" type="boldSystem" pointSize="28"/>
                 </label>
                 <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="地區・旅宿類型" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="meta">
-                    <rect key="frame" x="20" y="28" width="112" height="22"/>
+                    <rect key="frame" x="20.000000000000007" y="30" width="110.66666666666669" height="20"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="20" id="zHI-39-U6A"/>
+                    </constraints>
                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                 </label>
             </subviews>

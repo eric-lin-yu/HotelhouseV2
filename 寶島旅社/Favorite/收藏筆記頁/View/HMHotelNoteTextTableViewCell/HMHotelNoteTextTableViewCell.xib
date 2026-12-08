@@ -21,7 +21,7 @@
                         <constraints>
                             <constraint firstAttribute="height" constant="20" id="j8l-b2-aE0"/>
                         </constraints>
-                        <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                        <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
                     </label>
                     <textView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="editor">
                         <rect key="frame" x="20" y="40" width="353" height="200"/>
