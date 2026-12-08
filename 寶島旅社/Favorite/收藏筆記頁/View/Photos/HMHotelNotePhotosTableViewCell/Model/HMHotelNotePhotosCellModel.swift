@@ -6,7 +6,9 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-struct HMHotelNotePhotosCellModel {
-    let photos: [HMHotelNotePhoto]
-    let isLoading: Bool
+class HMHotelNotePhotosCellModel: HMCommonCellModel {
+    /// 照片
+    var photos: [HMHotelNotePhoto] = []
+    /// 是否讀取中
+    var isLoading: Bool = false
 }

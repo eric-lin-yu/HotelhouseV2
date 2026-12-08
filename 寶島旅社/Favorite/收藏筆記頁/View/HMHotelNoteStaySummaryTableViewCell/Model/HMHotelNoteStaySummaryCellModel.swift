@@ -6,7 +6,9 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-struct HMHotelNoteStaySummaryCellModel {
-    let summary: String
-    let isExpanded: Bool
+class HMHotelNoteStaySummaryCellModel: HMCommonCellModel {
+    /// 總結說明
+    var summary: String = ""
+    /// 是否展開
+    var isExpanded: Bool = false
 }

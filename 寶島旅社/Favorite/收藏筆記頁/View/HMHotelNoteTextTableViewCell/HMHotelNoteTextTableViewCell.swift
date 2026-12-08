@@ -34,7 +34,7 @@ final class HMHotelNoteTextTableViewCell: UITableViewCell {
 
     /// 配置文字；輸入期間不重設 text，避免破壞中文組字與游標。
     func configure(with model: HMHotelNoteTextCellModel) {
-        let text = model.text
+        let text = model.noteText
         if !self.textView.isFirstResponder && self.textView.text != text {
             self.textView.text = text
         }

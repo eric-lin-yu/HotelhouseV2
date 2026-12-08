@@ -2,7 +2,7 @@ import UIKit
 
 @MainActor
 protocol HMHotelNoteStayFieldTableViewCellDelegate: AnyObject {
-    func onStayTextAction(_ text: String, field: HMHotelNoteStayField)
+    func onStayTextAction(_ text: String, field: HMHotelNoteViewModelCellType)
     func onStayDateAction(_ date: Date?)
     func onStayNightsAction(_ nights: Int)
 }
@@ -21,7 +21,7 @@ final class HMHotelNoteStayFieldTableViewCell: UITableViewCell {
     @IBOutlet private weak var clearButton: UIButton!
     @IBOutlet private weak var errorLabel: UILabel!
     weak var delegate: HMHotelNoteStayFieldTableViewCellDelegate?
-    private var field: HMHotelNoteStayField?
+    private var field: HMHotelNoteViewModelCellType?
     private let datePicker = UIDatePicker()
 
     override func awakeFromNib() {
@@ -119,7 +119,7 @@ final class HMHotelNoteStayFieldTableViewCell: UITableViewCell {
     }
 
     /// 呈現房型與同行者建議選項；點選目前項目可取消。
-    private func configureOptions(field: HMHotelNoteStayField, value: String) {
+    private func configureOptions(field: HMHotelNoteViewModelCellType, value: String) {
         let titles = field == .room ? ["雙人房", "四人房", "家庭房", "和室"] :
             (field == .companion ? ["伴侶", "家人", "朋友", "獨旅"] : [])
         self.optionsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }

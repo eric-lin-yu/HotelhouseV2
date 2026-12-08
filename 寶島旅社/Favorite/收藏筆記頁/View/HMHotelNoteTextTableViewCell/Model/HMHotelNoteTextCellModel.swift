@@ -6,6 +6,7 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-struct HMHotelNoteTextCellModel {
-    let text: String
+class HMHotelNoteTextCellModel: HMCommonCellModel {
+    /// 筆記內容
+    var noteText: String = ""
 }

@@ -6,6 +6,7 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-struct HMHotelNoteTagsCellModel {
-    let tags: [String]
+class HMHotelNoteTagsCellModel: HMCommonCellModel {
+    /// 標籤
+    var tags: [String] = []
 }

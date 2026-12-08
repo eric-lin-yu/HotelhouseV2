@@ -14,7 +14,7 @@ final class HMHotelNoteRatingTableViewCell: UITableViewCell {
     func configure(with model: HMHotelNoteRatingCellModel) {
         let rating = model.rating
         for button in self.starButtons {
-            let selected = button.tag <= (rating ?? 0)
+            let selected = button.tag <= rating
             button.setImage(UIImage(systemName: "star.fill"), for: .normal)
             button.setPreferredSymbolConfiguration(UIImage.SymbolConfiguration(pointSize: 30), forImageIn: .normal)
             button.tintColor = selected ? .systemOrange : .tertiaryLabel
@@ -22,7 +22,7 @@ final class HMHotelNoteRatingTableViewCell: UITableViewCell {
             button.accessibilityValue = rating == button.tag ? "目前評分，再點一次取消" : nil
             button.accessibilityTraits = rating == button.tag ? [.button, .selected] : .button
         }
-        self.hintLabel.text = rating.map { "我的評分：\($0) 星・再點一次可取消" } ?? "點星星評分，再點一次可取消"
+        self.hintLabel.text = rating > 0 ? "我的評分：\(rating) 星・再點一次可取消" : "點星星評分，再點一次可取消"
     }
 
     /// 將所選星數交給頁面處理。

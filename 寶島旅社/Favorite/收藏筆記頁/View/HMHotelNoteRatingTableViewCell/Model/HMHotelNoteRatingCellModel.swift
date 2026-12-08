@@ -6,6 +6,7 @@
 //  Copyright © 2026 Eric Lin. All rights reserved.
 //
 
-struct HMHotelNoteRatingCellModel {
-    let rating: Int?
+class HMHotelNoteRatingCellModel: HMCommonCellModel {
+    /// 評分
+    var rating: Int = 0
 }
