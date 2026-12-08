@@ -16,10 +16,13 @@ final class HMHotelNoteTextTableViewCell: UITableViewCell {
         super.awakeFromNib()
         self.textView.delegate = self
         self.placeholderLabel.textColor = .placeholderText
+        self.placeholderLabel.isAccessibilityElement = false
+        
         self.textView.layer.cornerRadius = 12
         self.textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
         self.textView.textContainer.lineFragmentPadding = 0
         self.textView.accessibilityLabel = "住宿筆記"
+        
         let toolbar = UIToolbar()
         toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
                         UIBarButtonItem(title: "完成", style: .done, target: self, action: #selector(self.finishEditing))]

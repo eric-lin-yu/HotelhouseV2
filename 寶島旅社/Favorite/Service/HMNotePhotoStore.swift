@@ -15,6 +15,46 @@ final class HMNotePhotoStore {
         self.directory = directory ?? URL.applicationSupportDirectory.appendingPathComponent("HotelNotePhotos", isDirectory: true)
     }
 
+    /// 注入隔離資料庫與圖檔目錄。
+    init(realm: Realm, directory: URL) {
+        self.realm = realm
+        self.directory = directory
+    }
+
+    /// 背景編碼與原子寫入新增照片；成功後才允許筆記引用檔名。
+    func persistPhotos(_ photos: [HMHotelNotePhoto]) async throws {
+        guard !photos.isEmpty else { return }
+        let directory = self.directory
+        try await Task.detached(priority: .utility) {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            for photo in photos {
+                guard !photo.id.isEmpty, photo.id != ".", photo.id != "..",
+                      !photo.id.contains("/"), !photo.id.contains("\\") else {
+                    throw CocoaError(.fileWriteInvalidFileName)
+                }
+                let url = directory.appendingPathComponent(photo.id)
+                if FileManager.default.fileExists(atPath: url.path) { continue }
+                guard let image = photo.image, let data = image.jpegData(compressionQuality: 0.85) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                try data.write(to: url, options: .atomic)
+            }
+        }.value
+    }
+
+    /// 寫入失敗時記錄尚未被筆記引用的新增檔案，沿用待刪除佇列重試清理。
+    func discardUncommittedPhotos(_ names: [String]) throws {
+        try self.realm.write {
+            for name in names {
+                guard !self.realm.objects(HMHotelNoteObject.self).contains(where: { $0.photoFileNames.contains(name) }) else { continue }
+                let pending = HMNotePhotoDeletionObject()
+                pending.fileName = name
+                self.realm.add(pending, update: .modified)
+            }
+        }
+        try self.removePendingPhotos()
+    }
+
     /// 重試已提交的圖檔刪除；失敗時保留佇列，不影響收藏刪除結果。
     /// 只刪除服務目錄中的單層檔名，仍被其他筆記引用的檔案不移除。
     func removePendingPhotos() throws {

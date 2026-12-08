@@ -23,7 +23,6 @@ final class CollectionsViewController: HMBaseViewController {
         
         self.enableTapToDismissKeyboardOnBase()
         self.setBackgroundTheme(.saWhite)
-        self.setupHeaderView()
         
         self.setContentScrollView(self.tableView)
         self.tableView.keyboardDismissMode = .onDrag
@@ -46,8 +45,14 @@ final class CollectionsViewController: HMBaseViewController {
         self.updateHeaderSize()
     }
 
-    /// 整頁搜尋與篩選只建立一次，與地區收合表頭分開。
+    /// 有收藏時才建立搜尋表頭；刪除最後一筆時移除，搜尋零結果仍保留。
     private func setupHeaderView() {
+        guard !self.viewModel.items.isEmpty else {
+            self.tableView.tableHeaderView = nil
+            self.headerView = nil
+            return
+        }
+        guard self.headerView == nil else { return }
         let nib = UINib(nibName: HMCollectionsHeaderView.className, bundle: Bundle(for: HMCollectionsHeaderView.self))
         guard let header = nib.instantiate(withOwner: nil).first as? HMCollectionsHeaderView else {
             assertionFailure("無法載入收藏表頭")
@@ -130,6 +135,7 @@ extension CollectionsViewController: CollectionsViewModelDelegate {
     
     /// 同步數量、膠囊與空畫面。
     func reloadData() {
+        self.setupHeaderView()
         self.emptyLabel.text = self.viewModel.emptyMessage
         self.emptyLabel.isHidden = !self.viewModel.visibleItems.isEmpty
         self.headerView?.configure(summary: self.viewModel.summary, filters: self.viewModel.filterOptions,

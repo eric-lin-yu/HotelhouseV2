@@ -13,6 +13,8 @@ struct HMHotelNote {
     /// 住宿花費以新臺幣「分」保存，避免浮點數誤差。
     var costMinorUnits: Int?
     var roomType = ""
+    var nights: Int?
+    var companion = ""
     var createdAt: Date?
     var updatedAt: Date?
     var revision = 0
@@ -23,5 +25,6 @@ struct HMHotelNote {
             || !self.tags.isEmpty || !self.photoFileNames.isEmpty
             || self.checkInDate != nil || self.costMinorUnits != nil
             || !self.roomType.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || self.nights != nil || !self.companion.isEmpty
     }
 }

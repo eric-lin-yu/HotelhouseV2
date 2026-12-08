@@ -6,7 +6,7 @@ enum HMCollectionsMapEntrance {
     static let description = "HMCollectionsMapEntrance"
 }
 
-/// 管理收藏地圖的全螢幕呈現與關閉；由收藏首頁持有。
+/// 管理收藏地圖與筆記導頁；由收藏首頁持有。
 @MainActor
 final class HMCollectionsFlowController: HMBaseFlowController {
     private weak var mapViewController: CollectionsMapViewController?
@@ -29,6 +29,37 @@ final class HMCollectionsFlowController: HMBaseFlowController {
         controller.modalPresentationStyle = .fullScreen
         self.mapViewController = controller
         source.present(controller, animated: true)
+    }
+
+    /// 讀取既有筆記或空白草稿後推入筆記頁；本階段僅提供 UI 編輯，不寫入資料庫。
+    /// - Parameters:
+    ///   - hotel: 使用者選取的收藏旅宿。
+    ///   - realmManager: 收藏資料來源；無法開啟時顯示錯誤。
+    ///   - source: 導頁來源，必須是目前導覽堆疊頂端。
+    func startNote(hotel: Hotel, realmManager: RealmManager?, from source: UIViewController) {
+        guard let navigationController = source.navigationController,
+              navigationController.topViewController === source,
+              navigationController.transitionCoordinator == nil,
+              source.viewIfLoaded?.window != nil,
+              source.presentedViewController == nil,
+              navigationController.presentedViewController == nil,
+              source.tabBarController?.presentedViewController == nil else { return }
+        guard let realmManager else {
+            HMCommonAlertManager.showError(title: "無法開啟筆記", message: "資料庫無法開啟，請稍後再試。")
+            return
+        }
+        do {
+            let note = try HMHotelNoteStore(realmManager: realmManager).fetchNote(hotelID: hotel.id)
+            let controller = HMHotelNoteViewController(viewModel: HMHotelNoteViewModel(hotel: hotel, note: note,
+                noteStore: HMHotelNoteStore(realmManager: realmManager),
+                photoStore: HMNotePhotoStore(realmManager: realmManager)))
+            controller.photoRoutingDelegate = self
+            controller.hidesBottomBarWhenPushed = true
+            source.view.endEditing(true)
+            navigationController.pushViewController(controller, animated: true)
+        } catch {
+            HMCommonAlertManager.showError(title: "無法開啟筆記", message: error.localizedDescription)
+        }
     }
 
     /// 僅關閉此流程建立的地圖，保留收藏頁與原本的 Tab Bar 狀態。
@@ -111,5 +142,19 @@ extension HMCollectionsFlowController {
                 HMCommonAlertManager.showError(title: "收藏失敗", message: "資料未能儲存，請稍後再試。")
             }
         }
+    }
+}
+
+
+// MARK: - 筆記照片預覽
+extension HMCollectionsFlowController: HMHotelNotePhotoRouting {
+    /// 通用預覽只接收影像與選配操作，不持有筆記資料來源。
+    func onPhotoPreviewAction(image: UIImage, photoID: String, actions: Set<HMPhotoPreviewViewController.Action>, delegate: HMPhotoPreviewViewControllerDelegate, from source: UIViewController) {
+        guard let navigation = source.navigationController,
+              navigation.topViewController === source, navigation.transitionCoordinator == nil else { return }
+        let preview = HMPhotoPreviewViewController(image: image, photoID: photoID, actions: actions)
+        preview.delegate = delegate
+        preview.hidesBottomBarWhenPushed = true
+        navigation.pushViewController(preview, animated: true)
     }
 }

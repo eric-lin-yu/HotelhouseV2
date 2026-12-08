@@ -21,6 +21,8 @@ final class CollectionsViewModel {
     private(set) var isGrouped: Bool
     private(set) var sort: HMCollectionSort = .recent
     
+    private var noteToken: NotificationToken?
+
     private var keyword = ""
     private var sections: [(title: String, items: [HMCollectionItem])] = []
     private var collapsedRegions = Set<String>()
@@ -41,6 +43,9 @@ final class CollectionsViewModel {
         self.realmManager = realmManager
         self.preferences = preferences
         self.isGrouped = preferences.bool(forKey: "HMCollections.groupByRegion")
+        self.noteToken = realmManager?.sharedRealmObjecgt.objects(HMHotelNoteObject.self).observe { [weak self] change in
+            if case .update = change { self?.loadHotels() }
+        }
     }
 
     /// 重新讀取資料但保留搜尋與篩選；不再存在的標籤／地區會自動移除。

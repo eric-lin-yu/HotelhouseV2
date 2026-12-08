@@ -16,7 +16,7 @@ final class HMHotelNoteStore {
             case .invalidRating:
                 return "評分須為 1 至 5 星，或取消評分。"
             case .invalidCost:
-                return "住宿花費不可小於零。"
+                return "請輸入有效住宿花費，金額不可為負數且最多兩位小數。"
             case .invalidPhotos:
                 return "照片資料無效，最多可加入 9 張照片。"
             }
@@ -27,6 +27,11 @@ final class HMHotelNoteStore {
 
     init(realmManager: RealmManager) {
         self.realm = realmManager.sharedRealmObjecgt
+    }
+
+    /// 注入隔離的 Realm，供驗證與獨立資料來源使用。
+    init(realm: Realm) {
+        self.realm = realm
     }
 
     /// 讀取筆記或空白草稿；未收藏時拋出錯誤，不自動新增收藏。
@@ -57,7 +62,7 @@ final class HMHotelNoteStore {
             guard (existing?.revision ?? 0) == draft.revision else { throw StoreError.staleDraft }
             let object = existing ?? HMHotelNoteObject()
             let now = Date()
-            object.hotelID = draft.hotelID
+            if existing == nil { object.hotelID = draft.hotelID }
             object.collectionID = draft.collectionID
             object.rating = draft.rating
             object.text = draft.text
@@ -66,11 +71,19 @@ final class HMHotelNoteStore {
             let tags = draft.tags.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty && seen.insert($0).inserted }
             object.tags.append(objectsIn: tags)
+            let removedPhotos = Set(object.photoFileNames).subtracting(draft.photoFileNames)
+            for name in removedPhotos {
+                let pending = HMNotePhotoDeletionObject()
+                pending.fileName = name
+                self.realm.add(pending, update: .modified)
+            }
             object.photoFileNames.removeAll()
             object.photoFileNames.append(objectsIn: draft.photoFileNames)
             object.checkInDate = draft.checkInDate
             object.costMinorUnits = draft.costMinorUnits
             object.roomType = draft.roomType.trimmingCharacters(in: .whitespacesAndNewlines)
+            object.nights = draft.nights
+            object.companion = draft.companion
             object.createdAt = existing?.createdAt ?? now
             object.updatedAt = now
             object.revision = draft.revision + 1
