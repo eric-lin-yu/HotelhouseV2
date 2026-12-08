@@ -56,12 +56,13 @@ final class HMHotelNoteTagsTableViewCell: UITableViewCell {
             
             let capsule = UIStackView(arrangedSubviews: [label, close])
             capsule.alignment = .center
+            capsule.spacing = 6
             capsule.isLayoutMarginsRelativeArrangement = true
-            capsule.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 0)
+            capsule.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14)
             capsule.backgroundColor = UIColor.sageGreen.withAlphaComponent(0.12)
             
-            close.widthAnchor.constraint(equalToConstant: 24).isActive = true
-            close.heightAnchor.constraint(equalToConstant: 24).isActive = true
+            close.widthAnchor.constraint(equalToConstant: 16).isActive = true
+            close.heightAnchor.constraint(equalToConstant: 16).isActive = true
             self.tagsStack.addArrangedSubview(capsule)
         }
         self.scrollView.setContentOffset(.zero, animated: false)

@@ -126,11 +126,18 @@ final class HMHotelNoteStayFieldTableViewCell: UITableViewCell {
         for title in titles {
             let button = UIButton(type: .system)
             var config = UIButton.Configuration.filled()
+            
             config.title = title
+            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = .systemFont(ofSize: 14)
+                return attributes
+            }
             config.cornerStyle = .fixed
             config.background.cornerRadius = 20
             config.baseBackgroundColor = value == title ? .sageGreen : UIColor.sageGreen.withAlphaComponent(0.12)
             config.baseForegroundColor = value == title ? .white : .sageGreen
+            
             button.configuration = config
             button.accessibilityLabel = title
             button.accessibilityTraits = value == title ? [.button, .selected] : .button

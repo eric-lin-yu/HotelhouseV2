@@ -16,7 +16,7 @@
                 <rect key="frame" x="0.0" y="0.0" width="393" height="332"/>
                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                 <subviews>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="card">
+                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="card">
                         <rect key="frame" x="20" y="0.0" width="353" height="332"/>
                         <subviews>
                             <stackView contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="main">
@@ -101,7 +101,7 @@
                                         <rect key="frame" x="0.0" y="48.000000000000014" width="329" height="196.33333333333337"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                     </label>
-                                    <scrollView contentMode="scaleToFill" ambiguous="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="optionScroll">
+                                    <scrollView clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="optionScroll">
                                         <rect key="frame" x="0.0" y="252.33333333333331" width="329" height="40"/>
                                         <subviews>
                                             <stackView contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="options">
