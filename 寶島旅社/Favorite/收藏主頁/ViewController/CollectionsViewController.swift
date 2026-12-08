@@ -4,6 +4,10 @@ final class CollectionsViewController: HMBaseViewController {
     @IBOutlet weak var tableView: UITableView!
     @IBOutlet weak var emptyLabel: UILabel!
 
+    @IBOutlet private weak var summaryLabel: UILabel!
+    @IBOutlet private weak var segmentedControl: UISegmentedControl!
+    @IBOutlet private weak var fixedHeaderStack: UIStackView!
+
     private let hotelFlowController = HMHotelFlowController()
     private let collectionsFlowController = HMCollectionsFlowController()
     private var headerView: HMCollectionsHeaderView?
@@ -20,11 +24,16 @@ final class CollectionsViewController: HMBaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         self.enableTapToDismissKeyboardOnBase()
         self.setBackgroundTheme(.saWhite)
-        
-        self.setContentScrollView(self.tableView)
+
+        self.fixedHeaderStack.isHidden = true
+        self.fixedHeaderStack.arrangedSubviews.forEach { $0.isHidden = true }
+        self.summaryLabel.font = .preferredFont(forTextStyle: .subheadline)
+        self.summaryLabel.adjustsFontForContentSizeCategory = true
+        self.summaryLabel.textColor = .secondaryLabel
+        self.segmentedControl.accessibilityLabel = "收藏顯示模式"
         self.tableView.keyboardDismissMode = .onDrag
         self.viewModel.delegate = self
     }
@@ -40,40 +49,21 @@ final class CollectionsViewController: HMBaseViewController {
         self.navigationController?.setNavigationBarHidden(false, animated: animated)
     }
 
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        self.updateHeaderSize()
-    }
-
-    /// 有收藏時才建立搜尋表頭；刪除最後一筆時移除，搜尋零結果仍保留。
+    /// 無收藏時隱藏摘要並釋放搜尋表頭，搜尋零結果時仍保留輸入。
     private func setupHeaderView() {
-        guard !self.viewModel.items.isEmpty else {
-            self.tableView.tableHeaderView = nil
+        self.fixedHeaderStack.isHidden = self.viewModel.items.isEmpty
+        self.fixedHeaderStack.arrangedSubviews.forEach { $0.isHidden = self.viewModel.items.isEmpty }
+        if self.viewModel.items.isEmpty {
             self.headerView = nil
-            return
         }
-        guard self.headerView == nil else { return }
-        let nib = UINib(nibName: HMCollectionsHeaderView.className, bundle: Bundle(for: HMCollectionsHeaderView.self))
-        guard let header = nib.instantiate(withOwner: nil).first as? HMCollectionsHeaderView else {
-            assertionFailure("無法載入收藏表頭")
-            return
-        }
-        header.delegate = self
-        self.headerView = header
-        self.tableView.tableHeaderView = header
     }
 
-    /// 依 XIB 約束計算原生 tableHeaderView 高度，支援寬度與字級變更。
-    private func updateHeaderSize() {
-        guard let header = self.headerView, self.tableView.bounds.width > 0 else { return }
-        let width = self.tableView.bounds.width
-        let height = ceil(header.systemLayoutSizeFitting(
-            CGSize(width: width, height: 0),
-            withHorizontalFittingPriority: .required,
-            verticalFittingPriority: .fittingSizeLevel).height)
-        guard header.frame.width != width || abs(header.frame.height - height) > 0.5 else { return }
-        header.frame = CGRect(x: 0, y: 0, width: width, height: height)
-        self.tableView.tableHeaderView = header
+    /// 地圖以獨立畫面呈現，摘要列保持列表選取狀態。
+    @IBAction private func modeChanged(_ sender: UISegmentedControl) {
+        guard sender.selectedSegmentIndex == 1 else { return }
+        sender.selectedSegmentIndex = 0
+        self.view.endEditing(true)
+        self.onMapAction()
     }
 
     /// 切換區段收合狀態。
@@ -84,61 +74,77 @@ final class CollectionsViewController: HMBaseViewController {
 
 // MARK: - 資料來源
 extension CollectionsViewController: UITableViewDataSource, UITableViewDelegate {
-    
+
     func numberOfSections(in tableView: UITableView) -> Int {
-        self.viewModel.numberOfSections()
+        self.viewModel.items.isEmpty ? 0 : self.viewModel.numberOfSections() + 1
     }
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        self.viewModel.numberOfRows(in: section)
+        section == 0 ? 0 : self.viewModel.numberOfRows(in: section - 1)
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.cellAutoIdentifier(CollectionsTableViewCell.self, indexPath: indexPath) as? CollectionsTableViewCell,
-              let item = self.viewModel.item(at: indexPath) else { return UITableViewCell() }
+              let item = self.viewModel.item(at: IndexPath(row: indexPath.row, section: indexPath.section - 1)) else { return UITableViewCell() }
         cell.configure(with: item)
         cell.delegate = self
         return cell
     }
-    
+
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard section == 0 else {
+            return self.makeRegionHeader(section: section - 1)
+        }
         
+        let header = self.headerView ?? HMCollectionsHeaderView()
+        header.delegate = self
+        header.configure(filters: self.viewModel.filterOptions,
+                         isGrouped: self.viewModel.isGrouped, sort: self.viewModel.sort)
+        self.headerView = header
+        return header
+    }
+
+    /// 建立地區收合標題，section 對應 ViewModel 的地區索引。
+    private func makeRegionHeader(section: Int) -> UIView? {
         guard self.viewModel.isGrouped else {
             return nil
         }
+        
         let button = UIButton(type: .system)
         var configuration = UIButton.Configuration.plain()
         configuration.title = self.viewModel.titleForSection(section)
         configuration.image = UIImage(systemName: self.viewModel.isSectionCollapsed(section) ? "chevron.right" : "chevron.down")
-        
+
         configuration.imagePadding = 8
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
-        
+
         button.configuration = configuration
         button.contentHorizontalAlignment = .leading
-        button.backgroundColor = .systemGroupedBackground
         button.tag = section
         button.accessibilityValue = self.viewModel.isSectionCollapsed(section) ? "已收合" : "已展開"
         button.addTarget(self, action: #selector(self.sectionTapped(_:)), for: .touchUpInside)
         button.backgroundColor = .clear
         button.tintColor = .orange
+
         return button
     }
-    
+
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        self.viewModel.isGrouped ? max(44, UIFont.preferredFont(forTextStyle: .body).lineHeight + 24) : .leastNormalMagnitude
+        if section == 0 { return UITableView.automaticDimension }
+        return self.viewModel.isGrouped ? max(44, UIFont.preferredFont(forTextStyle: .body).lineHeight + 24) : .leastNormalMagnitude
     }
 }
 
 // MARK: - 更新與互動
 extension CollectionsViewController: CollectionsViewModelDelegate {
-    
+
     /// 同步數量、膠囊與空畫面。
     func reloadData() {
         self.setupHeaderView()
         self.emptyLabel.text = self.viewModel.emptyMessage
         self.emptyLabel.isHidden = !self.viewModel.visibleItems.isEmpty
-        self.headerView?.configure(summary: self.viewModel.summary, filters: self.viewModel.filterOptions,
+        self.summaryLabel.text = self.viewModel.summary
+        self.headerView?.configure(filters: self.viewModel.filterOptions,
                                    isGrouped: self.viewModel.isGrouped, sort: self.viewModel.sort)
         self.view.setNeedsLayout()
         self.tableView.reloadData()
@@ -152,7 +158,7 @@ extension CollectionsViewController: CollectionsViewModelDelegate {
 
 // MARK: - HeaderView 事件
 extension CollectionsViewController: HMCollectionsHeaderViewDelegate {
-    
+
     /// 將搜尋字交由 ViewModel 篩選。
     func onSearchAction(_ keyword: String) {
         self.viewModel.search(keyword: keyword)

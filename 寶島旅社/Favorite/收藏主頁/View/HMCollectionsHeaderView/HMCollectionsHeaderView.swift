@@ -3,17 +3,14 @@ import UIKit
 @MainActor
 protocol HMCollectionsHeaderViewDelegate: AnyObject {
     func onSearchAction(_ keyword: String)
-    func onMapAction()
     func onFilterAction(_ filter: HMCollectionFilter)
     func onGroupingAction(_ isGrouped: Bool)
     func onSortAction(_ sort: HMCollectionSort)
     func onHeaderLayoutAction()
 }
 
-/// 整張收藏列表的表頭；靜態 UI 與 constraints 由 XIB 維護。
-final class HMCollectionsHeaderView: UIView {
-    @IBOutlet private weak var summaryLabel: UILabel!
-    @IBOutlet private weak var segmentedControl: UISegmentedControl!
+/// 收藏列表的搜尋與篩選 section header；靜態 UI 與 constraints 由 XIB 維護。
+final class HMCollectionsHeaderView: CustomView {
     @IBOutlet private weak var searchBar: UISearchBar!
     @IBOutlet private weak var filtersView: HMCollectionFilterView!
     @IBOutlet private weak var sortButton: UIButton!
@@ -23,11 +20,19 @@ final class HMCollectionsHeaderView: UIView {
 
     weak var delegate: HMCollectionsHeaderViewDelegate?
 
-    override func awakeFromNib() {
-        super.awakeFromNib()
-        self.summaryLabel.font = .preferredFont(forTextStyle: .subheadline)
-        self.summaryLabel.adjustsFontForContentSizeCategory = true
-        self.summaryLabel.textColor = .secondaryLabel
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        self.setupViews()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        self.setupViews()
+    }
+
+    /// 設定 XIB 載入後的控制項與事件。
+    private func setupViews() {
+        self.backgroundColor = .clear
         self.groupingLabel.font = .preferredFont(forTextStyle: .subheadline)
         self.groupingLabel.adjustsFontForContentSizeCategory = true
         self.searchBar.delegate = self
@@ -36,7 +41,6 @@ final class HMCollectionsHeaderView: UIView {
         self.searchBar.searchTextField.accessibilityLabel = "搜尋收藏"
         self.searchBar.setImage(UIImage(named: "iconSearch")?.withRenderingMode(.alwaysTemplate), for: .search, state: .normal)
         self.filtersView.delegate = self
-        self.segmentedControl.accessibilityLabel = "收藏顯示模式"
         self.sortButton.showsMenuAsPrimaryAction = true
         self.sortButton.accessibilityLabel = "收藏排序"
         self.groupingSwitch.accessibilityLabel = "依地區分組"
@@ -47,9 +51,25 @@ final class HMCollectionsHeaderView: UIView {
         }
     }
 
+    private var measuredWidth: CGFloat = 0
+
+    override var intrinsicContentSize: CGSize {
+        guard let content = self.subviews.first else { return super.intrinsicContentSize }
+        let size = content.systemLayoutSizeFitting(CGSize(width: max(1, self.bounds.width), height: 0),
+            withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        return CGSize(width: UIView.noIntrinsicMetric, height: ceil(size.height))
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if self.measuredWidth != self.bounds.width {
+            self.measuredWidth = self.bounds.width
+            self.invalidateIntrinsicContentSize()
+        }
+    }
+
     /// 更新顯示資料，不覆寫搜尋輸入或膠囊捲動位置。
-    func configure(summary: String, filters: [HMCollectionFilterOption], isGrouped: Bool, sort: HMCollectionSort) {
-        self.summaryLabel.text = summary
+    func configure(filters: [HMCollectionFilterOption], isGrouped: Bool, sort: HMCollectionSort) {
         self.filtersView.configure(options: filters)
         self.groupingSwitch.isOn = isGrouped
         self.sortButton.setTitle(sort.title + " ▾", for: .normal)
@@ -58,6 +78,7 @@ final class HMCollectionsHeaderView: UIView {
                 self?.delegate?.onSortAction(option)
             }
         })
+        self.invalidateIntrinsicContentSize()
         self.setNeedsLayout()
     }
 
@@ -67,14 +88,6 @@ final class HMCollectionsHeaderView: UIView {
         self.optionsStack.axis = isAccessibility ? .vertical : .horizontal
         self.optionsStack.alignment = isAccessibility ? .leading : .center
         self.filtersView.invalidateIntrinsicContentSize()
-    }
-
-    /// 地圖以獨立畫面呈現，表頭保持列表選取狀態。
-    @IBAction private func modeChanged(_ sender: UISegmentedControl) {
-        guard sender.selectedSegmentIndex == 1 else { return }
-        sender.selectedSegmentIndex = 0
-        self.endEditing(true)
-        self.delegate?.onMapAction()
     }
 
     /// 回報分組偏好。
