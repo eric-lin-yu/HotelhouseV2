@@ -1,6 +1,15 @@
 import Foundation
 import RealmSwift
 
+enum HMCollectionsViewModelCellType: Int {
+    case collection
+}
+
+struct HMCollectionsViewModelTableViewRowModel {
+    var cellType: Int = HMCollectionsViewModelCellType.collection.rawValue
+    var cellModel: HMCommonCellModel?
+}
+
 @MainActor
 protocol CollectionsViewModelDelegate: AnyObject {
     func reloadData()
@@ -23,6 +32,7 @@ final class CollectionsViewModel {
     
     private var noteToken: NotificationToken?
 
+    private var contents: [[HMCollectionsViewModelTableViewRowModel]] = []
     private var keyword = ""
     private var sections: [(title: String, items: [HMCollectionItem])] = []
     private var collapsedRegions = Set<String>()
@@ -113,11 +123,14 @@ final class CollectionsViewModel {
         guard self.isGrouped, self.sections.indices.contains(section) else { return }
         let region = self.sections[section].title
         if !self.collapsedRegions.insert(region).inserted { self.collapsedRegions.remove(region) }
+        self.buildViewModel()
         self.delegate?.reloadData()
     }
 
     /// 回傳目前資料來源的區段數。
-    func numberOfSections() -> Int { self.sections.count }
+    func numberOfSections() -> Int {
+        self.sections.count
+    }
 
     /// 回傳目前區段可見的資料筆數。
     func numberOfRows(in section: Int) -> Int {
@@ -142,6 +155,83 @@ final class CollectionsViewModel {
         guard self.sections.indices.contains(indexPath.section),
               self.sections[indexPath.section].items.indices.contains(indexPath.row) else { return nil }
         return self.sections[indexPath.section].items[indexPath.row]
+    }
+}
+
+
+// MARK: - TableView ViewModel Getter
+extension CollectionsViewModel {
+
+    func numberOfTableSections() -> Int {
+        return self.contents.count
+    }
+    
+    func numberOfTableRows(in section: Int) -> Int {
+        guard self.contents.indices.contains(section) else { return 0 }
+        return self.contents[section].count
+    }
+
+    func rowModelAtIndexPath(_ indexPath: IndexPath) -> HMCollectionsViewModelTableViewRowModel? {
+        guard self.contents.indices.contains(indexPath.section),
+              self.contents[indexPath.section].indices.contains(indexPath.row) else { return nil }
+        return self.contents[indexPath.section][indexPath.row]
+    }
+}
+
+// MARK: - CellModel
+extension CollectionsViewModel {
+
+    /// 建立搜尋表頭區段與各地區的可見收藏列。
+    private func buildViewModel() {
+        guard !self.items.isEmpty else {
+            self.contents = []
+            return
+        }
+        self.contents = [[]] + self.sections.enumerated().map { index, section in
+            self.isSectionCollapsed(index) ? [] : section.items.map { self.createViewModel(.collection, item: $0) }
+        }
+    }
+
+    /// 將收藏快照轉為卡片文案與封面來源。
+    private func createViewModel(_ cellType: HMCollectionsViewModelCellType,
+                                 item: HMCollectionItem) -> HMCollectionsViewModelTableViewRowModel {
+        let model: HMCommonCellModel
+        switch cellType {
+        case .collection:
+            let cellModel = CollectionsTableViewCellModel()
+            cellModel.hotel = item.hotel
+            cellModel.titleText = item.displayName
+            cellModel.subTitleText = "\(item.region)  ·  \(item.typeTitle)"
+            
+            if let rating = item.rating {
+                let value = max(0, min(5, rating))
+                cellModel.ratingText = "我的評分  " + String(repeating: "★", count: value)
+                    + String(repeating: "☆", count: 5 - value)
+                cellModel.ratingAccessibilityLabel = "我的評分，\(value) 顆星，滿分 5 顆星"
+            } else {
+                cellModel.ratingText = "我的評分  尚未評分"
+                cellModel.ratingAccessibilityLabel = "我的評分，尚未評分"
+            }
+            
+            cellModel.previewText = item.note?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            cellModel.tagsText = item.tags.map { "#\($0)" }.joined(separator: "  ")
+            cellModel.noteTitle = item.hasNote ? "編輯筆記" : "＋ 新增筆記"
+            
+            let photoCount = item.note?.photoFileNames.count ?? 0
+            cellModel.noteSubtitle = photoCount > 0 ? "\(photoCount) 張照片 · 查看心得 ›" : "評分・照片・心得"
+            cellModel.noteAccessibilityLabel = "\(cellModel.noteTitle)，\(item.displayName)"
+            cellModel.menuAccessibilityLabel = "\(item.displayName)，收藏選單"
+            
+            if let fileName = item.note?.photoFileNames.first,
+               !fileName.isEmpty, fileName != ".", fileName != "..",
+               !fileName.contains("/"), !fileName.contains("\\") {
+                cellModel.localCoverURL = URL.applicationSupportDirectory
+                    .appendingPathComponent("HotelNotePhotos", isDirectory: true).appendingPathComponent(fileName)
+            }
+            cellModel.remoteCoverURL = item.hotel.images.first(where: { !$0.url.isEmpty })?.url
+            model = cellModel
+        }
+        return HMCollectionsViewModelTableViewRowModel(cellType: cellType.rawValue, cellModel: model)
     }
 }
 
@@ -182,6 +272,7 @@ extension CollectionsViewModel {
         } else {
             self.sections = self.visibleItems.isEmpty ? [] : [("", self.visibleItems)]
         }
+        self.buildViewModel()
         self.delegate?.reloadData()
     }
 

@@ -72,6 +72,7 @@
 		8A1A66A730C7944B0071613A /* HMHotelNotePhotosCellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1A66A630C794490071613A /* HMHotelNotePhotosCellModel.swift */; };
 		8A1A66AB30C7946C0071613A /* HMHotelNoteRatingCellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1A66AA30C7946B0071613A /* HMHotelNoteRatingCellModel.swift */; };
 		8A1A66AD30C7B38F0071613A /* HMHotelNotePhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1A66AC30C7B38D0071613A /* HMHotelNotePhoto.swift */; };
+		8A1A66B130C7E4F50071613A /* CollectionsTableViewCellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1A66B030C7E4F20071613A /* CollectionsTableViewCellModel.swift */; };
 		8A1F9CE230C14E2C000C3272 /* UITableView+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9CE130C14E2C000C3272 /* UITableView+Extension.swift */; };
 		8A1F9CEB30C14F69000C3272 /* HMSettingTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9CE830C14F69000C3272 /* HMSettingTableViewCell.swift */; };
 		8A1F9CEC30C14F69000C3272 /* HMSettingTableViewCellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9CE630C14F69000C3272 /* HMSettingTableViewCellModel.swift */; };
@@ -268,6 +269,7 @@
 		8A1A66A630C794490071613A /* HMHotelNotePhotosCellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMHotelNotePhotosCellModel.swift; sourceTree = "<group>"; };
 		8A1A66AA30C7946B0071613A /* HMHotelNoteRatingCellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMHotelNoteRatingCellModel.swift; sourceTree = "<group>"; };
 		8A1A66AC30C7B38D0071613A /* HMHotelNotePhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMHotelNotePhoto.swift; sourceTree = "<group>"; };
+		8A1A66B030C7E4F20071613A /* CollectionsTableViewCellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsTableViewCellModel.swift; sourceTree = "<group>"; };
 		8A1F9CE130C14E2C000C3272 /* UITableView+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITableView+Extension.swift"; sourceTree = "<group>"; };
 		8A1F9CE330C14F69000C3272 /* HMSectionTitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMSectionTitleView.swift; sourceTree = "<group>"; };
 		8A1F9CE430C14F69000C3272 /* HMSectionTitleView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMSectionTitleView.xib; sourceTree = "<group>"; };
@@ -744,6 +746,14 @@
 			path = Model;
 			sourceTree = "<group>";
 		};
+		8A1A66AF30C7E4E80071613A /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				8A1A66B030C7E4F20071613A /* CollectionsTableViewCellModel.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
 		8A1F9CE530C14F69000C3272 /* HMSectionTitleView */ = {
 			isa = PBXGroup;
 			children = (
@@ -920,6 +930,7 @@
 		8A1F9D3430C2844A000C3272 /* CollectionsTableViewCell */ = {
 			isa = PBXGroup;
 			children = (
+				8A1A66AF30C7E4E80071613A /* Model */,
 				89A0A4D92ACBA8CC00F5F91E /* CollectionsTableViewCell.swift */,
 				9FF232CD2F076FD600A4A4CB /* CollectionsTableViewCell.xib */,
 			);
@@ -1552,6 +1563,7 @@
 				8A1F9CF630C1514A000C3272 /* HMFormBaseCell.swift in Sources */,
 				8A1F9D3D30C284A7000C3272 /* HMHotelNoteViewModel.swift in Sources */,
 				8A1F9CF730C1514A000C3272 /* HMCommonCellModel.swift in Sources */,
+				8A1A66B130C7E4F50071613A /* CollectionsTableViewCellModel.swift in Sources */,
 				8A1F9D7330C654F0000C3272 /* HMHotelNotePhotosTableViewCell.swift in Sources */,
 				89F71EA72D2CBDA500A28E5C /* NSObjectExtension.swift in Sources */,
 				8AC7204E30C11B78006B0C9A /* HMHotelFlowController.swift in Sources */,

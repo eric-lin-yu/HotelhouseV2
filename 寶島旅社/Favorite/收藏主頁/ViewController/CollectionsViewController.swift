@@ -76,19 +76,27 @@ final class CollectionsViewController: HMBaseViewController {
 extension CollectionsViewController: UITableViewDataSource, UITableViewDelegate {
 
     func numberOfSections(in tableView: UITableView) -> Int {
-        self.viewModel.items.isEmpty ? 0 : self.viewModel.numberOfSections() + 1
+        self.viewModel.numberOfTableSections()
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        section == 0 ? 0 : self.viewModel.numberOfRows(in: section - 1)
+        self.viewModel.numberOfTableRows(in: section)
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.cellAutoIdentifier(CollectionsTableViewCell.self, indexPath: indexPath) as? CollectionsTableViewCell,
-              let item = self.viewModel.item(at: IndexPath(row: indexPath.row, section: indexPath.section - 1)) else { return UITableViewCell() }
-        cell.configure(with: item)
-        cell.delegate = self
-        return cell
+        guard let rowModel = self.viewModel.rowModelAtIndexPath(indexPath),
+              let cellType = HMCollectionsViewModelCellType(rawValue: rowModel.cellType) else {
+            return UITableViewCell()
+        }
+        switch cellType {
+        case .collection:
+            let cell = tableView.cellAutoIdentifier(CollectionsTableViewCell.self, indexPath: indexPath) as! CollectionsTableViewCell
+            if let cellModel = rowModel.cellModel as? CollectionsTableViewCellModel {
+                cell.configure(with: cellModel)
+            }
+            cell.delegate = self
+            return cell
+        }
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {

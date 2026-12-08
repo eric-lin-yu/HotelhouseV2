@@ -89,33 +89,20 @@ final class CollectionsTableViewCell: UITableViewCell {
 
     deinit { self.imageTask?.cancel() }
 
-    /// 更新卡片內容；未評分不推測分數，官方旅宿類型不轉換為星級。
-    func configure(with item: HMCollectionItem) {
-        self.hotel = item.hotel
-        self.hotelTitleLabel.text = item.displayName
-        self.metadataLabel.text = "\(item.region)  ·  \(item.typeTitle)"
-        
-        if let rating = item.rating {
-            self.ratingLabel.text = "我的評分  " + String(repeating: "★", count: max(0, min(5, rating)))
-                + String(repeating: "☆", count: max(0, 5 - rating))
-            self.ratingLabel.accessibilityLabel = "我的評分，\(rating) 顆星，滿分 5 顆星"
-        } else {
-            self.ratingLabel.text = "我的評分  尚未評分"
-            self.ratingLabel.accessibilityLabel = "我的評分，尚未評分"
-        }
-        
-        let preview = item.note?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        self.previewLabel.text = preview
-        self.previewLabel.isHidden = preview.isEmpty
-        self.tagsLabel.text = item.tags.map { "#\($0)" }.joined(separator: "  ")
-        self.tagsLabel.isHidden = item.tags.isEmpty
-        
+    func configure(with model: CollectionsTableViewCellModel) {
+        self.hotel = model.hotel
+        self.hotelTitleLabel.text = model.titleText
+        self.metadataLabel.text = model.subTitleText
+        self.ratingLabel.text = model.ratingText
+        self.ratingLabel.accessibilityLabel = model.ratingAccessibilityLabel
+        self.previewLabel.text = model.previewText
+        self.previewLabel.isHidden = model.previewText.isEmpty
+        self.tagsLabel.text = model.tagsText
+        self.tagsLabel.isHidden = model.tagsText.isEmpty
+
         var note = UIButton.Configuration.plain()
-        note.title = item.hasNote ? "編輯筆記" : "＋ 新增筆記"
-        
-        let photoCount = item.note?.photoFileNames.count ?? 0
-        
-        note.subtitle = photoCount > 0 ? "\(photoCount) 張照片 · 查看心得 ›" : "評分・照片・心得"
+        note.title = model.noteTitle
+        note.subtitle = model.noteSubtitle
         note.baseForegroundColor = .systemOrange
         note.background.backgroundColor = UIColor.systemOrange.withAlphaComponent(0.06)
         note.background.cornerRadius = 12
@@ -124,33 +111,28 @@ final class CollectionsTableViewCell: UITableViewCell {
         
         self.noteButton.setTitle(nil, for: .normal)
         self.noteButton.configuration = note
-        self.noteButton.accessibilityLabel = "\(note.title ?? "筆記")，\(item.displayName)"
+        self.noteButton.accessibilityLabel = model.noteAccessibilityLabel
         
-        self.moreButton.accessibilityLabel = "\(item.displayName)，收藏選單"
+        self.moreButton.accessibilityLabel = model.menuAccessibilityLabel
         self.moreButton.menu = UIMenu(children: [
             UIAction(title: "取消收藏", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
                 guard let self, let hotel = self.hotel else { return }
                 self.delegate?.onDeleteAction(hotel: hotel)
             }
         ])
-        self.loadCover(item: item)
+        self.loadCover(localURL: model.localCoverURL, remoteURL: model.remoteCoverURL)
     }
 
     /// 每次更新取消舊工作並比對識別碼，避免圖片回應覆蓋已重用的卡片。
-    private func loadCover(item: HMCollectionItem) {
+    private func loadCover(localURL: URL?, remoteURL: String?) {
         self.imageTask?.cancel()
         let requestID = UUID()
         self.imageRequestID = requestID
         self.hotelImageView.image = UIImage(named: "iconError")
-        let fileName = item.note?.photoFileNames.first
-        let remoteURL = item.hotel.images.first(where: { !$0.url.isEmpty })?.url
         self.imageTask = Task { [weak self] in
             var image: UIImage?
-            if let fileName, !fileName.isEmpty, fileName != ".", fileName != "..",
-               !fileName.contains("/"), !fileName.contains("\\") {
-                let url = URL.applicationSupportDirectory.appendingPathComponent("HotelNotePhotos", isDirectory: true)
-                    .appendingPathComponent(fileName)
-                image = await Task.detached { Self.localThumbnail(at: url) }.value
+            if let localURL {
+                image = await Task.detached { Self.localThumbnail(at: localURL) }.value
             }
             guard !Task.isCancelled else { return }
             if image == nil, let remoteURL {
