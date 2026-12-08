@@ -26,14 +26,14 @@
                                         <rect key="frame" x="0.0" y="0.0" width="1000" height="216"/>
                                         <subviews>
                                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="plus" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="addIcon">
-                                                <rect key="frame" x="14" y="103" width="14" height="10.333333333333343"/>
+                                                <rect key="frame" x="14" y="98" width="24" height="20.333333333333343"/>
                                                 <color key="tintColor" systemColor="systemOrangeColor"/>
                                             </imageView>
                                             <label userInteractionEnabled="NO" contentMode="scaleToFill" text="標籤" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="addTitle">
-                                                <rect key="frame" x="34" y="101" width="952" height="14"/>
+                                                <rect key="frame" x="44" y="99.666666666666671" width="942" height="17"/>
                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                 <accessibility key="accessibilityConfiguration"/>
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                                 <color key="textColor" systemColor="systemOrangeColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
@@ -51,8 +51,8 @@
                                             <constraint firstItem="add" firstAttribute="trailing" secondItem="addContainer" secondAttribute="trailing" id="overlay-c17"/>
                                             <constraint firstItem="addIcon" firstAttribute="leading" secondItem="addContainer" secondAttribute="leading" constant="14" id="overlay-c18"/>
                                             <constraint firstItem="addIcon" firstAttribute="centerY" secondItem="addContainer" secondAttribute="centerY" id="overlay-c19"/>
-                                            <constraint firstItem="addIcon" firstAttribute="width" constant="14" id="overlay-c20"/>
-                                            <constraint firstItem="addIcon" firstAttribute="height" constant="14" id="overlay-c21"/>
+                                            <constraint firstItem="addIcon" firstAttribute="width" constant="24" id="overlay-c20"/>
+                                            <constraint firstItem="addIcon" firstAttribute="height" constant="24" id="overlay-c21"/>
                                             <constraint firstItem="addTitle" firstAttribute="leading" secondItem="addIcon" secondAttribute="trailing" constant="6" id="overlay-c22"/>
                                             <constraint firstAttribute="trailing" secondItem="addTitle" secondAttribute="trailing" constant="14" id="overlay-c23"/>
                                             <constraint firstItem="addTitle" firstAttribute="centerY" secondItem="addContainer" secondAttribute="centerY" id="overlay-c24"/>

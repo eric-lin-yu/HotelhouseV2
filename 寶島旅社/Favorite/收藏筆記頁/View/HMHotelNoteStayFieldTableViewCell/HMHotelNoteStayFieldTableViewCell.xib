@@ -23,21 +23,21 @@
                                 <rect key="frame" x="12" y="8" width="329" height="316"/>
                                 <subviews>
                                     <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="mainRow">
-                                        <rect key="frame" x="0.0" y="0.0" width="329" height="44"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="329" height="40"/>
                                         <subviews>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="入住日期" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="title">
-                                                <rect key="frame" x="0.0" y="0.0" width="157" height="44"/>
-                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
+                                                <rect key="frame" x="0.0" y="0.0" width="157" height="40"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                             </label>
                                             <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="controls">
-                                                <rect key="frame" x="165" y="0.0" width="164" height="44"/>
+                                                <rect key="frame" x="165" y="0.0" width="164" height="40"/>
                                                 <subviews>
-                                                    <textField contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" borderStyle="none" placeholder="選填" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="input">
-                                                        <rect key="frame" x="0.0" y="0.0" width="0.0" height="44"/>
+                                                    <textField contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" placeholder="選填" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="input">
+                                                        <rect key="frame" x="0.0" y="0.0" width="0.0" height="40"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" priority="999" constant="40" id="c-22"/>
                                                         </constraints>
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                         <textInputTraits key="textInputTraits" returnKeyType="done"/>
                                                         <userDefinedRuntimeAttributes>
                                                             <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
@@ -49,10 +49,10 @@
                                                         </connections>
                                                     </textField>
                                                     <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="night">
-                                                        <rect key="frame" x="8" y="0.0" width="104" height="44"/>
+                                                        <rect key="frame" x="8" y="0.0" width="104" height="40"/>
                                                         <subviews>
                                                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="minus">
-                                                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                                                <rect key="frame" x="0.0" y="0.0" width="44" height="40"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" priority="999" constant="40" id="c-20"/>
                                                                     <constraint firstAttribute="width" constant="44" id="width-minus"/>
@@ -64,11 +64,11 @@
                                                                 </connections>
                                                             </button>
                                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="選填" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="value">
-                                                                <rect key="frame" x="52" y="0.0" width="0.0" height="44"/>
-                                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                <rect key="frame" x="52" y="0.0" width="0.0" height="40"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                             </label>
                                                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="plus">
-                                                                <rect key="frame" x="60" y="0.0" width="44" height="44"/>
+                                                                <rect key="frame" x="60" y="0.0" width="44" height="40"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="height" priority="999" constant="40" id="c-21"/>
                                                                     <constraint firstAttribute="width" constant="44" id="width-plus"/>
@@ -82,7 +82,7 @@
                                                         </subviews>
                                                     </stackView>
                                                     <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="clear">
-                                                        <rect key="frame" x="120" y="0.0" width="44" height="44"/>
+                                                        <rect key="frame" x="120" y="0.0" width="44" height="40"/>
                                                         <constraints>
                                                             <constraint firstAttribute="height" priority="999" constant="40" id="c-23"/>
                                                             <constraint firstAttribute="width" constant="44" id="width-clear"/>
@@ -98,14 +98,14 @@
                                         </subviews>
                                     </stackView>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" text="約每晚 NT$3,200" textAlignment="right" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="average">
-                                        <rect key="frame" x="0.0" y="52.000000000000014" width="329" height="184.33333333333337"/>
-                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <rect key="frame" x="0.0" y="48.000000000000014" width="329" height="196.33333333333337"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                     </label>
                                     <scrollView contentMode="scaleToFill" ambiguous="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="optionScroll">
-                                        <rect key="frame" x="0.0" y="244.33333333333337" width="329" height="48"/>
+                                        <rect key="frame" x="0.0" y="252.33333333333331" width="329" height="40"/>
                                         <subviews>
                                             <stackView contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="options">
-                                                <rect key="frame" x="20" y="0.0" width="353" height="48"/>
+                                                <rect key="frame" x="20" y="0.0" width="353" height="40"/>
                                             </stackView>
                                         </subviews>
                                         <constraints>

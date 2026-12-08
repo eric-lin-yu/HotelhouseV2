@@ -20,26 +20,26 @@
                         <rect key="frame" x="20" y="0.0" width="353" height="240"/>
                         <subviews>
                             <stackView userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="summaryText">
-                                <rect key="frame" x="16" y="12" width="293" height="216"/>
+                                <rect key="frame" x="16" y="12" width="285" height="216"/>
                                 <subviews>
                                     <label userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" text="住宿資訊（選填）" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="summaryTitle">
-                                        <rect key="frame" x="0.0" y="0.0" width="293" height="196.33333333333334"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="285" height="195"/>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <accessibility key="accessibilityConfiguration"/>
-                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                         <color key="textColor" systemColor="systemOrangeColor"/>
                                     </label>
                                     <label userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" text="選填" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="summaryDetail">
-                                        <rect key="frame" x="0.0" y="200.33333333333334" width="293" height="15.666666666666657"/>
+                                        <rect key="frame" x="0.0" y="199" width="285" height="17"/>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <accessibility key="accessibilityConfiguration"/>
-                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                         <color key="textColor" systemColor="systemOrangeColor"/>
                                     </label>
                                 </subviews>
                             </stackView>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.down" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="chevron">
-                                <rect key="frame" x="321" y="117" width="16" height="6.6666666666666714"/>
+                                <rect key="frame" x="313" y="113" width="24" height="14.666666666666671"/>
                             </imageView>
                             <button contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="toggle">
                                 <rect key="frame" x="0.0" y="0.0" width="353" height="240"/>
@@ -52,8 +52,8 @@
                         <constraints>
                             <constraint firstItem="toggle" firstAttribute="top" secondItem="card" secondAttribute="top" id="overlay-c1"/>
                             <constraint firstItem="chevron" firstAttribute="centerY" secondItem="card" secondAttribute="centerY" id="overlay-c10"/>
-                            <constraint firstItem="chevron" firstAttribute="width" constant="16" id="overlay-c11"/>
-                            <constraint firstItem="chevron" firstAttribute="height" constant="16" id="overlay-c12"/>
+                            <constraint firstItem="chevron" firstAttribute="width" constant="24" id="overlay-c11"/>
+                            <constraint firstItem="chevron" firstAttribute="height" constant="24" id="overlay-c12"/>
                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="overlay-c13"/>
                             <constraint firstItem="toggle" firstAttribute="bottom" secondItem="card" secondAttribute="bottom" id="overlay-c2"/>
                             <constraint firstItem="toggle" firstAttribute="leading" secondItem="card" secondAttribute="leading" id="overlay-c3"/>

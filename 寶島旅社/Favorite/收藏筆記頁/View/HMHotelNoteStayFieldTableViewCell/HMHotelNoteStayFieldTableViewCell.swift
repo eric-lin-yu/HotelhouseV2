@@ -59,7 +59,13 @@ final class HMHotelNoteStayFieldTableViewCell: UITableViewCell {
     }
 
     /// 設定可重用欄位，所有輸入內容由外部注入。
-    func configure(field: HMHotelNoteStayField, value: String, date: Date?, nights: Int?, error: String?, costMinorUnits: Int?) {
+    func configure(with model: HMHotelNoteStayFieldCellModel) {
+        let field = model.field
+        let value = model.value
+        let date = model.date
+        let nights = model.nights
+        let error = model.error
+        let costMinorUnits = model.costMinorUnits
         self.field = field
         self.titleLabel.text = field.title
         self.inputField.accessibilityLabel = field.title

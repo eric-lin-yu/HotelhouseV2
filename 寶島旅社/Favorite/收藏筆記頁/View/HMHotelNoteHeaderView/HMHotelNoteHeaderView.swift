@@ -1,6 +1,5 @@
 import UIKit
 
-/// 固定於筆記頁表格上方；內容與高度由 XIB 的 Auto Layout 決定。
 final class HMHotelNoteHeaderView: CustomView {
     @IBOutlet private weak var titleLabel: UILabel!
     @IBOutlet private weak var subtitleLabel: UILabel!
@@ -23,7 +22,7 @@ final class HMHotelNoteHeaderView: CustomView {
 
     private var measuredWidth: CGFloat = 0
 
-    /// 更新旅宿資訊，並將 XIB 內容高度傳遞給外層固定表頭。
+    /// 更新旅宿資訊，並將 XIB 內容高度傳遞給TableView section header。
     func configure(title: String, subtitle: String) {
         self.titleLabel.text = title
         self.subtitleLabel.text = subtitle

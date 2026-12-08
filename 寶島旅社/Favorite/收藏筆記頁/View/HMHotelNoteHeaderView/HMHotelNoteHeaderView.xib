@@ -1,47 +1,44 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
-    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
-        <capability name="Safe area layout guides" minToolsVersion="9.0" />
-        <capability name="System colors in document resources" minToolsVersion="11.0" />
-        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" customClass="HMHotelNoteHeaderView" customModule="寶島旅社" customModuleProvider="target">
             <connections>
-                <outlet property="titleLabel" destination="name" id="out-titleLabel" />
-                <outlet property="subtitleLabel" destination="meta" id="out-subtitleLabel" />
+                <outlet property="subtitleLabel" destination="meta" id="out-subtitleLabel"/>
+                <outlet property="titleLabel" destination="name" id="out-titleLabel"/>
             </connections>
         </placeholder>
-        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
         <view contentMode="scaleToFill" id="root">
-            <rect key="frame" x="0" y="0" width="393" height="100" />
+            <rect key="frame" x="0.0" y="0.0" width="393" height="58"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
             <subviews>
-                <label opaque="NO" userInteractionEnabled="NO" text="旅宿名稱" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name">
-                    <rect key="frame" x="0" y="0" width="300" height="24" />
-                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline" />
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="旅宿名稱" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name">
+                    <rect key="frame" x="19.999999999999996" y="0.0" width="63.666666666666657" height="20"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="20" id="GRo-SZ-0WT"/>
+                    </constraints>
+                    <fontDescription key="fontDescription" type="boldSystem" pointSize="16"/>
                 </label>
-                <label opaque="NO" userInteractionEnabled="NO" text="地區・旅宿類型" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="meta">
-                    <rect key="frame" x="0" y="0" width="300" height="24" />
-                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline" />
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="地區・旅宿類型" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="meta">
+                    <rect key="frame" x="20" y="28" width="83" height="22"/>
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
                 </label>
             </subviews>
-            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <constraints>
-                <constraint firstItem="name" firstAttribute="top" secondItem="root" secondAttribute="top" constant="12" id="c-0" />
-                <constraint firstItem="name" firstAttribute="leading" secondItem="root" secondAttribute="leading" constant="20" id="c-1" />
-                <constraint firstItem="root" firstAttribute="trailing" secondItem="name" secondAttribute="trailing" constant="20" id="c-2" />
-                <constraint firstItem="meta" firstAttribute="top" secondItem="name" secondAttribute="bottom" constant="6" id="c-3" />
-                <constraint firstItem="meta" firstAttribute="leading" secondItem="name" secondAttribute="leading" constant="0" id="c-4" />
-                <constraint firstItem="meta" firstAttribute="trailing" secondItem="name" secondAttribute="trailing" constant="0" id="c-5" />
-                <constraint firstItem="root" firstAttribute="bottom" secondItem="meta" secondAttribute="bottom" constant="12" id="c-6" />
+                <constraint firstAttribute="bottom" secondItem="meta" secondAttribute="bottom" constant="8" id="GaO-VY-dNM"/>
+                <constraint firstItem="name" firstAttribute="leading" secondItem="root" secondAttribute="leading" constant="20" id="exb-8C-Tg4"/>
+                <constraint firstItem="name" firstAttribute="top" secondItem="root" secondAttribute="top" id="f1Z-qb-ICX"/>
+                <constraint firstItem="meta" firstAttribute="leading" secondItem="name" secondAttribute="leading" id="pLC-6z-eQy"/>
+                <constraint firstItem="meta" firstAttribute="top" secondItem="name" secondAttribute="bottom" constant="8" id="tNz-hp-Asz"/>
             </constraints>
+            <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+            <point key="canvasLocation" x="-506.1068702290076" y="-245.77464788732397"/>
         </view>
     </objects>
-    <resources>
-        <systemColor name="secondarySystemGroupedBackgroundColor">
-            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
-        </systemColor>
-    </resources>
 </document>

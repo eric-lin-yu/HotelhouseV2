@@ -24,7 +24,9 @@ final class HMHotelNotePhotosTableViewCell: UITableViewCell {
     }
 
     /// 只更新照片列，不重建外層表格 snapshot。
-    func configure(photos: [HMHotelNotePhoto], isLoading: Bool) {
+    func configure(with model: HMHotelNotePhotosCellModel) {
+        let photos = model.photos
+        let isLoading = model.isLoading
         if self.isMoving {
             self.collectionView.cancelInteractiveMovement()
             self.isMoving = false

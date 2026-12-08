@@ -20,7 +20,9 @@ final class HMHotelNoteStaySummaryTableViewCell: UITableViewCell {
     }
 
     /// 呈現已填摘要與展開狀態。
-    func configure(summary: String, isExpanded: Bool) {
+    func configure(with model: HMHotelNoteStaySummaryCellModel) {
+        let summary = model.summary
+        let isExpanded = model.isExpanded
         self.isExpanded = isExpanded
         self.setNeedsLayout()
         self.cardView.backgroundColor = .secondarySystemGroupedBackground

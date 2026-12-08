@@ -36,28 +36,32 @@ final class HMHotelNoteTagsTableViewCell: UITableViewCell {
     }
 
     /// 新增按鈕永遠在第一筆；只有 X 按鈕可刪除標籤。
-    func configure(tags: [String]) {
+    func configure(with model: HMHotelNoteTagsCellModel) {
+        let tags = model.tags
         guard self.displayedTags != tags else { return }
         self.displayedTags = tags
         self.tagsStack.arrangedSubviews.filter { $0 !== self.addContainerView }.forEach { $0.removeFromSuperview() }
         for tag in tags {
             let label = UILabel()
             label.text = tag
-            label.font = .preferredFont(forTextStyle: .subheadline)
+            label.font = .systemFont(ofSize: 14)
             label.adjustsFontForContentSizeCategory = true
             label.textColor = .sageGreen
+            
             let close = UIButton(type: .system)
             close.setImage(UIImage(systemName: "xmark"), for: .normal)
             close.tintColor = .sageGreen
             close.accessibilityLabel = "刪除標籤，" + tag
             close.addAction(UIAction { [weak self] _ in self?.delegate?.onTagRemoveAction(tag) }, for: .touchUpInside)
+            
             let capsule = UIStackView(arrangedSubviews: [label, close])
             capsule.alignment = .center
             capsule.isLayoutMarginsRelativeArrangement = true
             capsule.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 0)
             capsule.backgroundColor = UIColor.sageGreen.withAlphaComponent(0.12)
-            close.widthAnchor.constraint(equalToConstant: 44).isActive = true
-            close.heightAnchor.constraint(equalToConstant: 44).isActive = true
+            
+            close.widthAnchor.constraint(equalToConstant: 24).isActive = true
+            close.heightAnchor.constraint(equalToConstant: 24).isActive = true
             self.tagsStack.addArrangedSubview(capsule)
         }
         self.scrollView.setContentOffset(.zero, animated: false)

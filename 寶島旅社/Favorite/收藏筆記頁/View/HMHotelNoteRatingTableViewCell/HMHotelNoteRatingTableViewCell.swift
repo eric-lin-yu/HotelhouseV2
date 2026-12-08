@@ -11,7 +11,8 @@ final class HMHotelNoteRatingTableViewCell: UITableViewCell {
     weak var delegate: HMHotelNoteRatingTableViewCellDelegate?
 
     /// 依 ViewModel 評分呈現星星；不在 Cell 另存評分狀態。
-    func configure(rating: Int?) {
+    func configure(with model: HMHotelNoteRatingCellModel) {
+        let rating = model.rating
         for button in self.starButtons {
             let selected = button.tag <= (rating ?? 0)
             button.setImage(UIImage(systemName: "star.fill"), for: .normal)
