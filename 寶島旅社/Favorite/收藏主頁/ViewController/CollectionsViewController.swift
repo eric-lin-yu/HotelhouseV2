@@ -8,6 +8,10 @@ final class CollectionsViewController: HMBaseViewController {
     @IBOutlet private weak var segmentedControl: UISegmentedControl!
     @IBOutlet private weak var fixedHeaderStack: UIStackView!
 
+    @IBOutlet private weak var actionContainer: UIView!
+    @IBOutlet private weak var sortButton: UIButton!
+    @IBOutlet private weak var topButton: UIButton!
+
     private let hotelFlowController = HMHotelFlowController()
     private let collectionsFlowController = HMCollectionsFlowController()
     private var headerView: HMCollectionsHeaderView?
@@ -35,6 +39,7 @@ final class CollectionsViewController: HMBaseViewController {
         self.summaryLabel.textColor = .secondaryLabel
         self.segmentedControl.accessibilityLabel = "收藏顯示模式"
         self.tableView.keyboardDismissMode = .onDrag
+        self.setupSideControls()
         self.viewModel.delegate = self
     }
 
@@ -58,6 +63,58 @@ final class CollectionsViewController: HMBaseViewController {
         }
     }
 
+    /// 右側膠囊沿用地圖頁的玻璃樣式，按鈕維持在材質內容層上方。
+    private func setupSideControls() {
+        let material = UIVisualEffectView()
+        if #available(iOS 26.0, *) {
+            let glass = UIGlassEffect(style: .regular)
+            glass.isInteractive = true
+            material.effect = glass
+            material.cornerConfiguration = .capsule()
+        } else {
+            material.effect = UIBlurEffect(style: .systemMaterial)
+            material.layer.cornerRadius = 28
+            material.clipsToBounds = true
+        }
+        material.isUserInteractionEnabled = false
+        material.translatesAutoresizingMaskIntoConstraints = false
+        self.actionContainer.insertSubview(material, at: 0)
+        NSLayoutConstraint.activate([
+            material.topAnchor.constraint(equalTo: self.actionContainer.topAnchor),
+            material.bottomAnchor.constraint(equalTo: self.actionContainer.bottomAnchor),
+            material.leadingAnchor.constraint(equalTo: self.actionContainer.leadingAnchor),
+            material.trailingAnchor.constraint(equalTo: self.actionContainer.trailingAnchor)
+        ])
+        for (button, symbol, label) in [(self.sortButton!, "arrow.up.arrow.down", "收藏排序"),
+                                         (self.topButton!, "arrow.up.to.line", "回到最上方")] {
+            var configuration = UIButton.Configuration.plain()
+            configuration.image = UIImage(systemName: symbol)
+            configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
+            button.configuration = configuration
+            button.tintColor = .label
+            button.accessibilityLabel = label
+        }
+        self.sortButton.showsMenuAsPrimaryAction = true
+        self.actionContainer.isHidden = self.viewModel.items.isEmpty
+        self.updateSortMenu()
+    }
+
+    /// 保留原有排序選項，並標示目前選取的排序。
+    private func updateSortMenu() {
+        self.sortButton.accessibilityValue = self.viewModel.sort.title
+        self.sortButton.menu = UIMenu(title: self.viewModel.sort.title, children: HMCollectionSort.allCases.map { sort in
+            UIAction(title: sort.title, state: sort == self.viewModel.sort ? .on : .off) { [weak self] _ in
+                self?.viewModel.setSort(sort)
+            }
+        })
+    }
+
+    /// 收起鍵盤並捲回完整篩選表頭，不依賴列表是否有資料列。
+    @IBAction private func scrollToTop(_ sender: UIButton) {
+        self.view.endEditing(true)
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: true)
+    }
+
     /// 地圖以獨立畫面呈現，摘要列保持列表選取狀態。
     @IBAction private func modeChanged(_ sender: UISegmentedControl) {
         guard sender.selectedSegmentIndex == 1 else { return }
@@ -66,10 +123,6 @@ final class CollectionsViewController: HMBaseViewController {
         self.onMapAction()
     }
 
-    /// 切換區段收合狀態。
-    @objc private func sectionTapped(_ sender: UIButton) {
-        self.viewModel.toggleSection(sender.tag)
-    }
 }
 
 // MARK: - 資料來源
@@ -100,46 +153,15 @@ extension CollectionsViewController: UITableViewDataSource, UITableViewDelegate 
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        guard section == 0 else {
-            return self.makeRegionHeader(section: section - 1)
-        }
-        
         let header = self.headerView ?? HMCollectionsHeaderView()
         header.delegate = self
-        header.configure(filters: self.viewModel.filterOptions,
-                         isGrouped: self.viewModel.isGrouped, sort: self.viewModel.sort)
+        header.configure(filters: self.viewModel.filterOptions)
         self.headerView = header
         return header
     }
 
-    /// 建立地區收合標題，section 對應 ViewModel 的地區索引。
-    private func makeRegionHeader(section: Int) -> UIView? {
-        guard self.viewModel.isGrouped else {
-            return nil
-        }
-        
-        let button = UIButton(type: .system)
-        var configuration = UIButton.Configuration.plain()
-        configuration.title = self.viewModel.titleForSection(section)
-        configuration.image = UIImage(systemName: self.viewModel.isSectionCollapsed(section) ? "chevron.right" : "chevron.down")
-
-        configuration.imagePadding = 8
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
-
-        button.configuration = configuration
-        button.contentHorizontalAlignment = .leading
-        button.tag = section
-        button.accessibilityValue = self.viewModel.isSectionCollapsed(section) ? "已收合" : "已展開"
-        button.addTarget(self, action: #selector(self.sectionTapped(_:)), for: .touchUpInside)
-        button.backgroundColor = .clear
-        button.tintColor = .orange
-
-        return button
-    }
-
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        if section == 0 { return UITableView.automaticDimension }
-        return self.viewModel.isGrouped ? max(44, UIFont.preferredFont(forTextStyle: .body).lineHeight + 24) : .leastNormalMagnitude
+        UITableView.automaticDimension
     }
 }
 
@@ -149,11 +171,12 @@ extension CollectionsViewController: CollectionsViewModelDelegate {
     /// 同步數量、膠囊與空畫面。
     func reloadData() {
         self.setupHeaderView()
+        self.updateSortMenu()
+        self.actionContainer.isHidden = self.viewModel.items.isEmpty
         self.emptyLabel.text = self.viewModel.emptyMessage
         self.emptyLabel.isHidden = !self.viewModel.visibleItems.isEmpty
         self.summaryLabel.text = self.viewModel.summary
-        self.headerView?.configure(filters: self.viewModel.filterOptions,
-                                   isGrouped: self.viewModel.isGrouped, sort: self.viewModel.sort)
+        self.headerView?.configure(filters: self.viewModel.filterOptions)
         self.view.setNeedsLayout()
         self.tableView.reloadData()
     }
@@ -184,16 +207,6 @@ extension CollectionsViewController: HMCollectionsHeaderViewDelegate {
     /// 更新膠囊條件。
     func onFilterAction(_ filter: HMCollectionFilter) {
         self.viewModel.setFilter(filter)
-    }
-
-    /// 更新分組偏好。
-    func onGroupingAction(_ isGrouped: Bool) {
-        self.viewModel.setGrouped(isGrouped)
-    }
-
-    /// 更新排序。
-    func onSortAction(_ sort: HMCollectionSort) {
-        self.viewModel.setSort(sort)
     }
 
     /// 字級變更時重新計算表頭與資料列尺寸。

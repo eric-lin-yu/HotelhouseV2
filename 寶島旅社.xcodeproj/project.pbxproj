@@ -166,6 +166,7 @@
 		9FF232CE2F076FD600A4A4CB /* CollectionsTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9FF232CD2F076FD600A4A4CB /* CollectionsTableViewCell.xib */; };
 		9FF232D12F07828D00A4A4CB /* HotelAnnotation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF232D02F07828C00A4A4CB /* HotelAnnotation.swift */; };
 		E12000000000000000000003 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = E12000000000000000000002 /* ZIPFoundation */; };
+		FEA001AA30C293FE000C3272 /* HMCollectionSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA002AA30C293FE000C3272 /* HMCollectionSearchView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -361,6 +362,7 @@
 		9FDAF5F42F0CE3AD007AC43B /* AboutViewSectionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutViewSectionType.swift; sourceTree = "<group>"; };
 		9FF232CD2F076FD600A4A4CB /* CollectionsTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CollectionsTableViewCell.xib; sourceTree = "<group>"; };
 		9FF232D02F07828C00A4A4CB /* HotelAnnotation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelAnnotation.swift; sourceTree = "<group>"; };
+		FEA002AA30C293FE000C3272 /* HMCollectionSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMCollectionSearchView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -522,7 +524,6 @@
 				9FF232CF2F07828400A4A4CB /* Model */,
 				89BE85552EF8EBC100E4A8E7 /* ViewModel */,
 				89BE85542EF8EBB600E4A8E7 /* ViewController */,
-				8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */,
 			);
 			path = MapSearch;
 			sourceTree = "<group>";
@@ -1270,6 +1271,7 @@
 		9FB829C02F04B260000094D2 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				FEA002AA30C293FE000C3272 /* HMCollectionSearchView.swift */,
 				8A1F9D4A30C29414000C3272 /* HMCollectionsHeaderView */,
 				8A1F9D6330C63D51000C3272 /* HMCollectionFilterView */,
 				8A1F9D3430C2844A000C3272 /* CollectionsTableViewCell */,
@@ -1362,6 +1364,7 @@
 			isa = PBXGroup;
 			children = (
 				9FF232D02F07828C00A4A4CB /* HotelAnnotation.swift */,
+				8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */,
 			);
 			path = Model;
 			sourceTree = "<group>";
@@ -1624,6 +1627,7 @@
 				892AACAB28F92F2F00614DA1 /* LoadingPageView.swift in Sources */,
 				892AAC9728F907FF00614DA1 /* CustomView.swift in Sources */,
 				8A1F9D4730C293FE000C3272 /* HMCollectionsHeaderView.swift in Sources */,
+				FEA001AA30C293FE000C3272 /* HMCollectionSearchView.swift in Sources */,
 				9FB829C62F04EE99000094D2 /* CollectionsMapViewController.swift in Sources */,
 				892AAC9028F9056700614DA1 /* AboutViewController.swift in Sources */,
 				8AC7206730C14776006B0C9A /* HMSettingsFlowController.swift in Sources */,

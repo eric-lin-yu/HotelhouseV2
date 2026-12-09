@@ -38,9 +38,11 @@ final class HMCollectionFilterView: CustomView {
             var configuration = UIButton.Configuration.filled()
             configuration.title = "\(option.filter.title) \(option.count)"
             configuration.cornerStyle = .capsule
+            configuration.background.strokeColor = option.isSelected ? .sageGreen : .separator
+            configuration.background.strokeWidth = 1
             configuration.baseBackgroundColor = option.isSelected ? .sageGreen : .secondarySystemGroupedBackground
             configuration.baseForegroundColor = option.isSelected ? .white : .label
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 5, bottom: 10, trailing: 5)
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                 var result = incoming
                 result.font = .preferredFont(forTextStyle: .subheadline)

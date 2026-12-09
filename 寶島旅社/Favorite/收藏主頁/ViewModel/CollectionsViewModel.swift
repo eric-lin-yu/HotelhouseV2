@@ -21,21 +21,17 @@ protocol CollectionsViewModelDelegate: AnyObject {
 final class CollectionsViewModel {
     weak var delegate: CollectionsViewModelDelegate?
     private let realmManager: RealmManager?
-    private let preferences: UserDefaults
     
     private(set) var items: [HMCollectionItem] = []
     private(set) var visibleItems: [HMCollectionItem] = []
     private(set) var filterOptions: [HMCollectionFilterOption] = []
     private(set) var selectedFilters = Set<HMCollectionFilter>()
-    private(set) var isGrouped: Bool
     private(set) var sort: HMCollectionSort = .recent
     
     private var noteToken: NotificationToken?
 
     private var contents: [[HMCollectionsViewModelTableViewRowModel]] = []
     private var keyword = ""
-    private var sections: [(title: String, items: [HMCollectionItem])] = []
-    private var collapsedRegions = Set<String>()
 
     var allHotels: [Hotel] { self.items.map(\.hotel) }
     var visibleHotels: [Hotel] { self.visibleItems.map(\.hotel) }
@@ -49,10 +45,8 @@ final class CollectionsViewModel {
         self.items.isEmpty ? "還沒有收藏旅宿\n到首頁或地圖，收藏想住的地方吧。" : "沒有符合條件的收藏\n試試其他關鍵字，或點選「全部」清除篩選。"
     }
 
-    init(realmManager: RealmManager?, preferences: UserDefaults = .standard) {
+    init(realmManager: RealmManager?) {
         self.realmManager = realmManager
-        self.preferences = preferences
-        self.isGrouped = preferences.bool(forKey: "HMCollections.groupByRegion")
         self.noteToken = realmManager?.sharedRealmObjecgt.objects(HMHotelNoteObject.self).observe { [weak self] change in
             if case .update = change { self?.loadHotels() }
         }
@@ -81,7 +75,6 @@ final class CollectionsViewModel {
     @discardableResult
     func search(keyword: String) -> Int {
         self.keyword = HMCollectionItem.normalized(keyword)
-        self.collapsedRegions.removeAll()
         self.updateState()
         return self.visibleItems.count
     }
@@ -101,14 +94,6 @@ final class CollectionsViewModel {
         default:
             if !self.selectedFilters.insert(filter).inserted { self.selectedFilters.remove(filter) }
         }
-        self.collapsedRegions.removeAll()
-        self.updateState()
-    }
-
-    /// 切換地區分組並保存偏好，不改變篩選結果。
-    func setGrouped(_ grouped: Bool) {
-        self.isGrouped = grouped
-        self.preferences.set(grouped, forKey: "HMCollections.groupByRegion")
         self.updateState()
     }
 
@@ -118,46 +103,7 @@ final class CollectionsViewModel {
         self.updateState()
     }
 
-    /// 展開或收合指定地區，忽略已失效的索引。
-    func toggleSection(_ section: Int) {
-        guard self.isGrouped, self.sections.indices.contains(section) else { return }
-        let region = self.sections[section].title
-        if !self.collapsedRegions.insert(region).inserted { self.collapsedRegions.remove(region) }
-        self.buildViewModel()
-        self.delegate?.reloadData()
-    }
-
-    /// 回傳目前資料來源的區段數。
-    func numberOfSections() -> Int {
-        self.sections.count
-    }
-
-    /// 回傳目前區段可見的資料筆數。
-    func numberOfRows(in section: Int) -> Int {
-        guard self.sections.indices.contains(section), !self.isSectionCollapsed(section) else { return 0 }
-        return self.sections[section].items.count
-    }
-
-    /// 回傳地區名稱與篩選後數量。
-    func titleForSection(_ section: Int) -> String {
-        guard self.sections.indices.contains(section) else { return "" }
-        return "\(self.sections[section].title)　\(self.sections[section].items.count)"
-    }
-
-    /// 判斷區段是否收合；平面清單不收合。
-    func isSectionCollapsed(_ section: Int) -> Bool {
-        self.isGrouped && self.sections.indices.contains(section)
-            && self.collapsedRegions.contains(self.sections[section].title)
-    }
-
-    /// 安全取得目前位置的收藏卡片資料。
-    func item(at indexPath: IndexPath) -> HMCollectionItem? {
-        guard self.sections.indices.contains(indexPath.section),
-              self.sections[indexPath.section].items.indices.contains(indexPath.row) else { return nil }
-        return self.sections[indexPath.section].items[indexPath.row]
-    }
 }
-
 
 // MARK: - TableView ViewModel Getter
 extension CollectionsViewModel {
@@ -181,15 +127,13 @@ extension CollectionsViewModel {
 // MARK: - CellModel
 extension CollectionsViewModel {
 
-    /// 建立搜尋表頭區段與各地區的可見收藏列。
+    /// 使用單一區段承載篩選表頭與平面清單；搜尋零結果仍保留表頭。
     private func buildViewModel() {
         guard !self.items.isEmpty else {
             self.contents = []
             return
         }
-        self.contents = [[]] + self.sections.enumerated().map { index, section in
-            self.isSectionCollapsed(index) ? [] : section.items.map { self.createViewModel(.collection, item: $0) }
-        }
+        self.contents = [self.visibleItems.map { self.createViewModel(.collection, item: $0) }]
     }
 
     /// 將收藏快照轉為卡片文案與封面來源。
@@ -265,12 +209,6 @@ extension CollectionsViewModel {
             }
             let comparison = lhs.displayName.localizedStandardCompare(rhs.displayName)
             return comparison == .orderedSame ? lhs.hotel.id < rhs.hotel.id : comparison == .orderedAscending
-        }
-        if self.isGrouped {
-            let grouped = Dictionary(grouping: self.visibleItems, by: \.region)
-            self.sections = grouped.keys.sorted(by: Self.regionPrecedes).map { ($0, grouped[$0] ?? []) }
-        } else {
-            self.sections = self.visibleItems.isEmpty ? [] : [("", self.visibleItems)]
         }
         self.buildViewModel()
         self.delegate?.reloadData()
