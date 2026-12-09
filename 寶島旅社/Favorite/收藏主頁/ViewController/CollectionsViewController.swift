@@ -8,9 +8,7 @@ final class CollectionsViewController: HMBaseViewController {
     @IBOutlet private weak var segmentedControl: UISegmentedControl!
     @IBOutlet private weak var fixedHeaderStack: UIStackView!
 
-    @IBOutlet private weak var actionContainer: UIView!
-    @IBOutlet private weak var sortButton: UIButton!
-    @IBOutlet private weak var topButton: UIButton!
+    @IBOutlet private weak var actionContainer: HMActionBarView!
 
     private let hotelFlowController = HMHotelFlowController()
     private let collectionsFlowController = HMCollectionsFlowController()
@@ -63,56 +61,23 @@ final class CollectionsViewController: HMBaseViewController {
         }
     }
 
-    /// 右側膠囊沿用地圖頁的玻璃樣式，按鈕維持在材質內容層上方。
+    /// 配置共用操作列，頁面僅管理項目與操作結果。
     private func setupSideControls() {
-        let material = UIVisualEffectView()
-        if #available(iOS 26.0, *) {
-            let glass = UIGlassEffect(style: .regular)
-            glass.isInteractive = true
-            material.effect = glass
-            material.cornerConfiguration = .capsule()
-        } else {
-            material.effect = UIBlurEffect(style: .systemMaterial)
-            material.layer.cornerRadius = 28
-            material.clipsToBounds = true
-        }
-        material.isUserInteractionEnabled = false
-        material.translatesAutoresizingMaskIntoConstraints = false
-        self.actionContainer.insertSubview(material, at: 0)
-        NSLayoutConstraint.activate([
-            material.topAnchor.constraint(equalTo: self.actionContainer.topAnchor),
-            material.bottomAnchor.constraint(equalTo: self.actionContainer.bottomAnchor),
-            material.leadingAnchor.constraint(equalTo: self.actionContainer.leadingAnchor),
-            material.trailingAnchor.constraint(equalTo: self.actionContainer.trailingAnchor)
-        ])
-        for (button, symbol, label) in [(self.sortButton!, "arrow.up.arrow.down", "收藏排序"),
-                                         (self.topButton!, "arrow.up.to.line", "回到最上方")] {
-            var configuration = UIButton.Configuration.plain()
-            configuration.image = UIImage(systemName: symbol)
-            configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
-            button.configuration = configuration
-            button.tintColor = .label
-            button.accessibilityLabel = label
-        }
-        self.sortButton.showsMenuAsPrimaryAction = true
-        self.actionContainer.isHidden = self.viewModel.items.isEmpty
+        self.actionContainer.delegate = self
         self.updateSortMenu()
     }
 
-    /// 保留原有排序選項，並標示目前選取的排序。
+    /// 將排序狀態轉為操作列的顯示資料。
     private func updateSortMenu() {
-        self.sortButton.accessibilityValue = self.viewModel.sort.title
-        self.sortButton.menu = UIMenu(title: self.viewModel.sort.title, children: HMCollectionSort.allCases.map { sort in
-            UIAction(title: sort.title, state: sort == self.viewModel.sort ? .on : .off) { [weak self] _ in
-                self?.viewModel.setSort(sort)
-            }
-        })
-    }
-
-    /// 收起鍵盤並捲回完整篩選表頭，不依賴列表是否有資料列。
-    @IBAction private func scrollToTop(_ sender: UIButton) {
-        self.view.endEditing(true)
-        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: true)
+        let menuItems = HMCollectionSort.allCases.enumerated().map { index, sort in
+            HMActionBarMenuItem(id: String(index), title: sort.title, isSelected: sort == self.viewModel.sort)
+        }
+        
+        self.actionContainer.configure(with: self.viewModel.items.isEmpty ? [] : [
+            HMActionBarItem(action: .sort, symbol: "arrow.up.arrow.down", title: "收藏排序",
+                            accessibilityValue: self.viewModel.sort.title, menuItems: menuItems),
+            HMActionBarItem(action: .scrollToTop, symbol: "arrow.up.to.line", title: "回到最上方")
+        ])
     }
 
     /// 地圖以獨立畫面呈現，摘要列保持列表選取狀態。
@@ -234,5 +199,21 @@ extension CollectionsViewController: CollectionsTableViewCellDelegate {
                                                         removeOnly: true) { [weak self] in
             self?.viewModel.loadHotels()
         }
+    }
+}
+
+// MARK: - HMActionBarViewDelegate
+extension CollectionsViewController: HMActionBarViewDelegate {
+    /// 處理操作列回頂端事件。
+    func onActionBarAction(_ actionBar: HMActionBarView, action: HMActionBarAction, sourceView: UIView) {
+        guard action == .scrollToTop else { return }
+        self.view.endEditing(true)
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: true)
+    }
+
+    /// 將選單識別轉回本頁排序規則。
+    func onActionBarMenuAction(_ actionBar: HMActionBarView, action: HMActionBarAction, itemID: String) {
+        guard action == .sort, let index = Int(itemID), HMCollectionSort.allCases.indices.contains(index) else { return }
+        self.viewModel.setSort(HMCollectionSort.allCases[index])
     }
 }
