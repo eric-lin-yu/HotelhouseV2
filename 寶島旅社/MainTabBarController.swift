@@ -17,7 +17,7 @@ enum AppTag: Int {
     case frontPage = 0
     case mapSearch
     case collections
-    case About
+    case settings
 }
 
 class MainTabBarController: UITabBarController {
@@ -79,13 +79,13 @@ class MainTabBarController: UITabBarController {
                                     image: "list.clipboard",
                                     tag: .collections)
         
-        // 4. 關於頁
-        let viewModel = AboutViewModel()
-        let thirdViewController = AboutViewController(viewModel: viewModel)
+        // 4. 設定頁
+        let viewModel = HMSettingsViewModel()
+        let thirdViewController = HMSettingsViewController(viewModel: viewModel)
         self.addChildViewController(childController: thirdViewController,
                                     title: "設定",
                                     image: "gearshape.2.fill",
-                                    tag: .About)
+                                    tag: .settings)
     }
     
     // 初始化 Navigation

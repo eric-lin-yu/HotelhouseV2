@@ -8,7 +8,7 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="AboutViewController" customModule="寶島旅社" customModuleProvider="target">
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="HMSettingsViewController" customModule="寶島旅社" customModuleProvider="target">
             <connections>
                 <outlet property="kanaheiImageView" destination="Ga6-yz-Ok3" id="Mm1-ht-EdM"/>
                 <outlet property="tableView" destination="sRV-wj-jEp" id="VZc-50-LGi"/>
@@ -21,7 +21,7 @@
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
                 <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="sRV-wj-jEp">
-                    <rect key="frame" x="0.0" y="59" width="393" height="793"/>
+                    <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                     <view key="tableFooterView" contentMode="scaleToFill" id="Ure-uk-LVn">
                         <rect key="frame" x="0.0" y="35" width="393" height="355"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -46,10 +46,10 @@
             <viewLayoutGuide key="safeArea" id="o01-59-Pex"/>
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
             <constraints>
-                <constraint firstItem="sRV-wj-jEp" firstAttribute="top" secondItem="o01-59-Pex" secondAttribute="top" id="5hg-4D-kum"/>
                 <constraint firstAttribute="bottom" secondItem="sRV-wj-jEp" secondAttribute="bottom" id="AlO-IK-npu"/>
                 <constraint firstItem="sRV-wj-jEp" firstAttribute="trailing" secondItem="o01-59-Pex" secondAttribute="trailing" id="MNK-i8-1kh"/>
                 <constraint firstItem="sRV-wj-jEp" firstAttribute="leading" secondItem="o01-59-Pex" secondAttribute="leading" id="bMC-Dl-E1W"/>
+                <constraint firstItem="sRV-wj-jEp" firstAttribute="top" secondItem="UtO-yL-EyD" secondAttribute="top" id="ey0-GH-JI6"/>
             </constraints>
             <point key="canvasLocation" x="136.64122137404578" y="152.81690140845072"/>
         </view>

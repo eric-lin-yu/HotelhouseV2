@@ -1,5 +1,5 @@
 //
-//  AboutViewController.swift
+//  HMSettingsViewController.swift
 //  寶島旅社
 //
 //  Created by Eric Lin on 2022/10/14.
@@ -8,18 +8,18 @@
 
 import UIKit
 
-class AboutViewController: HMBaseViewController {
+class HMSettingsViewController: HMBaseViewController {
 
     @IBOutlet weak var kanaheiImageView: UIImageView!
     @IBOutlet weak var tableView: UITableView!
     
     private let settingsFlowController = HMSettingsFlowController()
     private var foregroundTask: Task<Void, Never>?
-    private var viewModel: AboutViewModel
+    private var viewModel: HMSettingsViewModel
     
-    init(viewModel: AboutViewModel) {
+    init(viewModel: HMSettingsViewModel) {
         self.viewModel = viewModel
-        super.init(nibName: AboutViewController.className, bundle: nil)
+        super.init(nibName: HMSettingsViewController.className, bundle: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -57,39 +57,34 @@ class AboutViewController: HMBaseViewController {
 }
 
 //MARK: - Private
-
-extension AboutViewController {
-    
+extension HMSettingsViewController {
     private func setupUI() {
-
         self.setBackgroundTheme(.saWhite)
         self.kanaheiImageView.loadGif(name: GifImageNames.shared.aboutImageName)
     }
 }
 
-
-//MARK: - AboutViewModelDelegate
-
-extension AboutViewController: AboutViewModelDelegate {
-
+//MARK: - HMSettingsViewModelDelegate
+extension HMSettingsViewController: HMSettingsViewModelDelegate {
     func reloadData() {
         self.tableView.reloadData()
     }
-
 }
 
 //MARK: - TableView
-extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
+extension HMSettingsViewController: UITableViewDataSource, UITableViewDelegate {
     // section
     func numberOfSections(in tableView: UITableView) -> Int {
         return self.viewModel.numberOfSections()
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let sectionType = self.viewModel.contents[section].section
-        let header = Bundle.main.loadNibNamed("HMSectionTitleView", owner: nil)?.first as? HMSectionTitleView
-        header?.configure(title: sectionType.title)
-        return header
+        guard let sectionTitleView = Bundle.main.loadNibNamed(HMSectionTitleView.className, owner: nil)?.first as? HMSectionTitleView else {
+            return nil
+        }
+        let title = self.viewModel.sectionTitle(at: section)
+        sectionTitleView.configure(title: title)
+        return sectionTitleView
     }
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
@@ -98,27 +93,29 @@ extension AboutViewController: UITableViewDataSource, UITableViewDelegate {
     
     // row
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return self.viewModel.numberOfRows(in: section)
+        return self.viewModel.numberOfRowsInSection(section)
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let rowModel = self.viewModel.rowModel(at: indexPath)
+        guard let rowModel = viewModel.rowModelAtIndexPath(indexPath) else {
+            return UITableViewCell()
+        }
         
         let cell = tableView.cellAutoIdentifier(HMSettingTableViewCell.self, indexPath: indexPath) as! HMSettingTableViewCell
-        cell.configure(with: rowModel.cellModel)
-        cell.selectionStyle = rowModel.isClickable ? .default : .none
+        
+        if let cellModel = rowModel.cellModel as? HMSettingTableViewCellModel {
+            cell.configure(with: cellModel)
+        }
         return cell
-
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         
-        // 取得該 Row 的資料模型
-        let rowModel = self.viewModel.rowModel(at: indexPath)
+        guard let rowModel = self.viewModel.rowModelAtIndexPath(indexPath),
+              let cellType = HMSettingsViewModelCellType(rawValue: rowModel.cellType) else { return }
         
-        guard rowModel.isClickable else { return }
-        switch rowModel.type {
+        switch cellType {
         case .hotelCount:
             HMCommonAlertManager.showAlert(title: "旅宿資料資訊",
                                            message: self.viewModel.hotelDataDescription,
