@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" customClass="HMPhotoPreviewViewController" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="actionStack" destination="actions" id="out-actionStack"/>
+                <outlet property="coverButton" destination="cover" id="out-coverButton"/>
+                <outlet property="deleteButton" destination="delete" id="out-deleteButton"/>
+                <outlet property="imageView" destination="image" id="out-imageView"/>
+                <outlet property="scrollView" destination="scroll" id="out-scrollView"/>
+                <outlet property="view" destination="root" id="out-view"/>
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view contentMode="scaleToFill" id="root">
+            <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <subviews>
+                <stackView contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="main">
+                    <rect key="frame" x="0.0" y="59" width="393" height="759"/>
+                    <subviews>
+                        <scrollView clipsSubviews="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="scroll">
+                            <rect key="frame" x="0.0" y="0.0" width="393" height="707"/>
+                            <subviews>
+                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" translatesAutoresizingMaskIntoConstraints="NO" id="image">
+                                    <rect key="frame" x="0.0" y="0.0" width="393" height="707"/>
+                                </imageView>
+                            </subviews>
+                            <constraints>
+                                <constraint firstItem="image" firstAttribute="top" secondItem="scrollContent" secondAttribute="top" id="c-19"/>
+                                <constraint firstItem="image" firstAttribute="leading" secondItem="scrollContent" secondAttribute="leading" id="c-20"/>
+                                <constraint firstItem="scrollContent" firstAttribute="trailing" secondItem="image" secondAttribute="trailing" id="c-21"/>
+                                <constraint firstItem="scrollContent" firstAttribute="bottom" secondItem="image" secondAttribute="bottom" id="c-22"/>
+                                <constraint firstItem="image" firstAttribute="width" secondItem="scrollFrame" secondAttribute="width" id="c-23"/>
+                                <constraint firstItem="image" firstAttribute="height" secondItem="scrollFrame" secondAttribute="height" id="c-24"/>
+                            </constraints>
+                            <viewLayoutGuide key="contentLayoutGuide" id="scrollContent"/>
+                            <viewLayoutGuide key="frameLayoutGuide" id="scrollFrame"/>
+                        </scrollView>
+                        <stackView contentMode="scaleToFill" distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="actions">
+                            <rect key="frame" x="0.0" y="715" width="393" height="44"/>
+                            <subviews>
+                                <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="cover">
+                                    <rect key="frame" x="0.0" y="0.0" width="192.66666666666666" height="44"/>
+                                    <constraints>
+                                        <constraint firstAttribute="height" priority="999" constant="44" id="c-25"/>
+                                    </constraints>
+                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="16"/>
+                                    <state key="normal" title="設為封面">
+                                        <color key="titleColor" systemColor="systemOrangeColor"/>
+                                    </state>
+                                    <connections>
+                                        <action selector="coverTapped:" destination="-1" eventType="touchUpInside" id="action-cover"/>
+                                    </connections>
+                                </button>
+                                <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="delete">
+                                    <rect key="frame" x="200.66666666666663" y="0.0" width="192.33333333333337" height="44"/>
+                                    <constraints>
+                                        <constraint firstAttribute="height" priority="999" constant="44" id="c-26"/>
+                                    </constraints>
+                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="16"/>
+                                    <state key="normal" title="刪除">
+                                        <color key="titleColor" systemColor="systemOrangeColor"/>
+                                    </state>
+                                    <connections>
+                                        <action selector="deleteTapped:" destination="-1" eventType="touchUpInside" id="action-delete"/>
+                                    </connections>
+                                </button>
+                            </subviews>
+                        </stackView>
+                    </subviews>
+                </stackView>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="safe"/>
+            <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+            <constraints>
+                <constraint firstItem="main" firstAttribute="top" secondItem="safe" secondAttribute="top" id="c-27"/>
+                <constraint firstItem="main" firstAttribute="leading" secondItem="safe" secondAttribute="leading" id="c-28"/>
+                <constraint firstItem="main" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" id="c-29"/>
+                <constraint firstItem="main" firstAttribute="bottom" secondItem="safe" secondAttribute="bottom" id="c-30"/>
+            </constraints>
+            <point key="canvasLocation" x="-473" y="11"/>
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>

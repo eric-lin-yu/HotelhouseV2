@@ -78,11 +78,11 @@ class HMPermission: NSObject {
             let (titleKey, messageKey) = self.getLozalizedKeys(kind: self.kind)
             
             
-            HMCommonAlertViewController.showAlert(title: titleKey.isEmpty ? nil : titleKey,
-                                                  message: messageKey,
-                                                  primaryButtonTitle: "前往設定",
-                                                  secondaryButtonTitle: "取消",
-                                                  primaryButtonAction: {
+            HMCommonAlertManager.showAlert(title: titleKey.isEmpty ? nil : titleKey,
+                                           message: messageKey,
+                                           primaryButtonTitle: "前往設定",
+                                           secondaryButtonTitle: "取消",
+                                           primaryButtonAction: {
                 self.openSettingPage()
             })
             completion?()

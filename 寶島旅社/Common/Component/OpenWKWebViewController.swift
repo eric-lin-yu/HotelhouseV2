@@ -9,7 +9,7 @@
 import UIKit
 import WebKit
 
-class OpenWKWebViewController: UIViewController {
+class OpenWKWebViewController: HMBaseViewController {
     static func make(urlString: String, title: String) -> OpenWKWebViewController {
         let vc = OpenWKWebViewController()
         vc.urlString = urlString
@@ -54,7 +54,7 @@ class OpenWKWebViewController: UIViewController {
             }
             webView.load(URLRequest(url: url))
         } else {
-            HMCommonAlertViewController.showAlert(title: "通知", message: "此旅店尚未提供官網",
+            HMCommonAlertManager.showAlert(title: "通知", message: "此旅店尚未提供官網",
                 primaryButtonTitle: "關閉", primaryButtonAction: { [weak self] in
                     self?.navigationController?.popViewController(animated: true)
                 })
@@ -70,19 +70,22 @@ extension OpenWKWebViewController: WKUIDelegate {
     //顯示JavaScript 確認Alert
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         
-        HMCommonAlertViewController.showAlert(title: "通知", message: message,
-            primaryButtonTitle: "關閉",
-            primaryButtonAction: { completionHandler(true) },
-            onDismissWithoutAction: { completionHandler(false) })
-
+        HMCommonAlertManager.showAlert(title: "通知",
+                                       message: message,
+                                       primaryButtonTitle: "關閉",
+                                       primaryButtonAction: { completionHandler(true) },
+                                       onDismissWithoutAction: { completionHandler(false) })
+        
     }
     
     //顯示JavaScript 警告Alert
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
         
-        HMCommonAlertViewController.showAlert(title: "通知", message: message,
-            primaryButtonTitle: "關閉", primaryButtonAction: completionHandler,
-            onDismissWithoutAction: completionHandler)
+        HMCommonAlertManager.showAlert(title: "通知",
+                                       message: message,
+                                       primaryButtonTitle: "關閉",
+                                       primaryButtonAction: completionHandler,
+                                       onDismissWithoutAction: completionHandler)
 
     }
 }

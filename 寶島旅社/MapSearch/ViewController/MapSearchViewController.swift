@@ -1,14 +1,11 @@
 import UIKit
 import MapKit
 
-final class MapSearchViewController: UIViewController {
+final class MapSearchViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
-    private let mapView = MKMapView()
-    private let mapSegmentedControl = UISegmentedControl(items: ["標準", "混合"])
-    private let actionCapsule = UIVisualEffectView()
-    private let routeButton = UIButton(type: .system)
-    private let navigationButton = UIButton(type: .system)
-    private let locationButton = UIButton(type: .system)
+    @IBOutlet private weak var mapView: MKMapView!
+    @IBOutlet private weak var mapSegmentedControl: UISegmentedControl!
+    @IBOutlet private weak var actionBar: HMActionBarView!
     private let locationManager = CLLocationManager()
     private let viewModel: MapSearchViewModel
     private var circleOverlay: MKCircle?
@@ -36,24 +33,11 @@ final class MapSearchViewController: UIViewController {
 
     init(viewModel: MapSearchViewModel) {
         self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
+        super.init(nibName: MapSearchViewController.className, bundle: nil)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    override func loadView() {
-        view = UIView()
-        view.backgroundColor = .systemBackground
-        mapView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(mapView)
-        NSLayoutConstraint.activate([
-            mapView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            mapView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            mapView.topAnchor.constraint(equalTo: view.topAnchor),
-            mapView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
     }
 
     override func viewDidLoad() {
@@ -70,32 +54,33 @@ final class MapSearchViewController: UIViewController {
                 self?.refreshAnnotations()
             }
         }
-        mapView.delegate = self
-        mapView.showsUserLocation = true
-        locationManager.delegate = self
-        locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        setupControls()
-        updateActions()
+        self.locationManager.delegate = self
+        self.locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        self.actionBar.delegate = self
+        self.mapSegmentedControl.accessibilityLabel = "地圖類型"
+        self.updateActions()
 
-        if let hotel = viewModel.initialHotel {
+        if let hotel =  self.viewModel.initialHotel {
             title = hotel.name
             let coordinate = CLLocationCoordinate2D(latitude: hotel.py, longitude: hotel.px)
-            mapView.setRegion(MKCoordinateRegion(center: coordinate, latitudinalMeters: 1000, longitudinalMeters: 1000), animated: false)
-            refreshAnnotations()
-            if let pin = mapView.annotations.compactMap({ $0 as? HotelAnnotation }).first(where: { $0.hotelID == hotel.id }) {
-                mapView.selectAnnotation(pin, animated: false)
+            self.mapView.setRegion(MKCoordinateRegion(center: coordinate, latitudinalMeters: 1000, longitudinalMeters: 1000), animated: false)
+            self.refreshAnnotations()
+            
+            if let pin = self.mapView.annotations.compactMap({ $0 as? HotelAnnotation }).first(where: { $0.hotelID == hotel.id }) {
+                self.mapView.selectAnnotation(pin, animated: false)
             }
         } else {
-            mapView.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 23.7, longitude: 121),
-                                                latitudinalMeters: 350000, longitudinalMeters: 350000), animated: false)
+            self.mapView.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 23.7, longitude: 121),
+                                                      latitudinalMeters: 350000, longitudinalMeters: 350000), animated: false)
         }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if self.viewModel.isExploring && !didRequestInitialLocation {
-            didRequestInitialLocation = true
-            requestLocation(for: .center)
+        
+        if self.viewModel.isExploring && !self.didRequestInitialLocation {
+            self.didRequestInitialLocation = true
+            self.requestLocation(for: .center)
         }
     }
 
@@ -103,11 +88,13 @@ final class MapSearchViewController: UIViewController {
         super.viewWillAppear(animated)
         // 明細推入時保留返回按鈕；地圖分頁維持原本全螢幕地圖。
         navigationController?.setNavigationBarHidden(navigationController?.viewControllers.first === self, animated: animated)
+        
         guard self.viewModel.isExploring else {
-            refreshAnnotations()
+            self.refreshAnnotations()
             return
         }
-        dataTask = Task { [weak self] in
+        
+        self.dataTask = Task { [weak self] in
             try? await HotelDataManager.shared.loadData()
             guard !Task.isCancelled else { return }
             self?.refreshAnnotations()
@@ -117,87 +104,36 @@ final class MapSearchViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationBarHidden(false, animated: animated)
-        refreshTask?.cancel()
-        dataTask?.cancel()
-        cancelPlanning()
-        finishLocationRequest()
+        
+        self.refreshTask?.cancel()
+        self.dataTask?.cancel()
+        self.cancelPlanning()
+        self.finishLocationRequest()
     }
 
-    private func setupControls() {
-        mapSegmentedControl.selectedSegmentIndex = 0
-        mapSegmentedControl.backgroundColor = .secondarySystemBackground
-        mapSegmentedControl.addTarget(self, action: #selector(mapTypeChanged), for: .valueChanged)
-        mapSegmentedControl.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(mapSegmentedControl)
-
-        if #available(iOS 26.0, *) {
-            let glass = UIGlassEffect(style: .regular)
-            glass.isInteractive = true
-            actionCapsule.effect = glass
-            actionCapsule.cornerConfiguration = .capsule()
-        } else {
-            actionCapsule.effect = UIBlurEffect(style: .systemMaterial)
-            actionCapsule.layer.cornerRadius = 28
-            actionCapsule.clipsToBounds = true
-        }
-        actionCapsule.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(actionCapsule)
-        configure(routeButton, symbol: "point.topleft.down.to.point.bottomright.curvepath", label: "路徑規劃", action: #selector(planRoute))
-        configure(navigationButton, symbol: "arrow.triangle.turn.up.right.diamond.fill", label: "導航", action: #selector(showNavigation))
-        configure(locationButton, symbol: "location.fill", label: "我的位置", action: #selector(centerOnUser))
-        let stack = UIStackView(arrangedSubviews: [routeButton, separator(), navigationButton, separator(), locationButton])
-        stack.axis = .vertical
-        stack.alignment = .center
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        actionCapsule.contentView.addSubview(stack)
-        NSLayoutConstraint.activate([
-            mapSegmentedControl.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-            mapSegmentedControl.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-            mapSegmentedControl.widthAnchor.constraint(equalToConstant: 180),
-            actionCapsule.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            actionCapsule.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
-            actionCapsule.widthAnchor.constraint(equalToConstant: 56),
-            stack.topAnchor.constraint(equalTo: actionCapsule.contentView.topAnchor, constant: 6),
-            stack.bottomAnchor.constraint(equalTo: actionCapsule.contentView.bottomAnchor, constant: -6),
-            stack.centerXAnchor.constraint(equalTo: actionCapsule.contentView.centerXAnchor)
-        ])
-    }
-
-    private func configure(_ button: UIButton, symbol: String, label: String, action: Selector) {
-        var configuration = UIButton.Configuration.plain()
-        configuration.image = UIImage(systemName: symbol)
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
-        button.configuration = configuration
-        button.tintColor = .label
-        button.accessibilityLabel = label
-        button.accessibilityIdentifier = "map." + label
-        button.addTarget(self, action: action, for: .touchUpInside)
-        NSLayoutConstraint.activate([
-            button.widthAnchor.constraint(equalToConstant: 52),
-            button.heightAnchor.constraint(equalToConstant: 52)
-        ])
-    }
-
-    private func separator() -> UIView {
-        let line = UIView()
-        line.backgroundColor = .separator
-        NSLayoutConstraint.activate([
-            line.heightAnchor.constraint(equalToConstant: 0.5),
-            line.widthAnchor.constraint(equalToConstant: 28)
-        ])
-        return line
-    }
-
+    /// 同步目的地、路線載入及清除路徑狀態到共用操作列。
     private func updateActions() {
-        let hasDestination = viewModel.selectedHotel != nil
-        routeButton.isEnabled = hasDestination && !isPlanningRoute
-        navigationButton.isEnabled = hasDestination
-        routeButton.configuration?.showsActivityIndicator = isPlanningRoute
-        routeButton.accessibilityLabel = routeOverlay == nil ? "路徑規劃" : "清除路徑"
-        routeButton.tintColor = routeOverlay == nil ? .label : .systemBlue
-        let destination = viewModel.selectedHotel?.name ?? "請先點選地圖上的旅店"
-        routeButton.accessibilityHint = destination
-        navigationButton.accessibilityHint = destination
+        let hasDestination = self.viewModel.selectedHotel != nil
+        let destination = self.viewModel.selectedHotel?.name ?? "請先點選地圖上的旅店"
+        self.actionBar.configure(with: [
+            HMActionBarItem(action: .route, symbol: "point.topleft.down.to.point.bottomright.curvepath",
+                            title: self.routeOverlay == nil ? "路徑規劃" : "清除路徑",
+                            isEnabled: hasDestination, isLoading: self.isPlanningRoute,
+                            tintColor: self.routeOverlay == nil ? .label : .systemBlue,
+                            accessibilityHint: destination, accessibilityIdentifier: "map.路徑規劃"),
+            
+            HMActionBarItem(action: .navigation,
+                            symbol: "arrow.triangle.turn.up.right.diamond.fill",
+                            title: "導航",
+                            isEnabled: hasDestination,
+                            accessibilityHint: destination,
+                            accessibilityIdentifier: "map.導航"),
+            
+            HMActionBarItem(action: .userLocation,
+                            symbol: "location.fill",
+                            title: "我的位置",
+                            accessibilityIdentifier: "map.我的位置")
+        ])
     }
 
     /// 更新範圍與現有標記，路線預覽期間保留目的地與路線。
@@ -212,57 +148,76 @@ final class MapSearchViewController: UIViewController {
 
     private func refreshAnnotations() {
         // 路線預覽期間保留目的地與路線，不因自動縮放重新搜尋或移除標記。
-        guard routeOverlay == nil else { return }
-        if let circleOverlay { mapView.removeOverlay(circleOverlay) }
-        circleOverlay = nil
-        if self.viewModel.isExploring {
-            let circle = MKCircle(center: mapView.centerCoordinate, radius: Double(self.viewModel.preferences.radius.rawValue))
-            circleOverlay = circle
-            mapView.addOverlay(circle)
+        guard  self.routeOverlay == nil else { return }
+        
+        if let circleOverlay {
+            self.mapView.removeOverlay(circleOverlay)
         }
-        let wanted = viewModel.getAnnotations(for: mapView.centerCoordinate)
+        
+        self.circleOverlay = nil
+        
+        if self.viewModel.isExploring {
+            let circle = MKCircle(center:  self.mapView.centerCoordinate, radius: Double(self.viewModel.preferences.radius.rawValue))
+            self.circleOverlay = circle
+            self.mapView.addOverlay(circle)
+        }
+        
+        let wanted =  self.viewModel.getAnnotations(for: mapView.centerCoordinate)
         let ids = Set(wanted.map(\.hotelID))
-        let existing = mapView.annotations.compactMap { $0 as? HotelAnnotation }
-        mapView.removeAnnotations(existing.filter { !ids.contains($0.hotelID) })
+        let existing =  self.mapView.annotations.compactMap { $0 as? HotelAnnotation }
+        self.mapView.removeAnnotations(existing.filter { !ids.contains($0.hotelID) })
+        
         let existingIDs = Set(existing.map(\.hotelID))
-        mapView.addAnnotations(wanted.filter { !existingIDs.contains($0.hotelID) })
+        self.mapView.addAnnotations(wanted.filter { !existingIDs.contains($0.hotelID) })
+        
         // 保持 annotation identity，避免每次平移都關閉選取氣泡。
         for pin in existing {
             pin.isFavorited = RealmManager.shard?.isHotelFavorited(id: pin.hotelID) ?? false
-            if let marker = mapView.view(for: pin) as? MKMarkerAnnotationView { style(marker, for: pin) }
+            if let marker =  self.mapView.view(for: pin) as? MKMarkerAnnotationView {
+                self.style(marker, for: pin)
+            }
         }
     }
 
-    @objc private func mapTypeChanged() {
-        mapView.mapType = mapSegmentedControl.selectedSegmentIndex == 0 ? .standard : .hybrid
+    /// 切換標準與混合地圖。
+    @IBAction private func mapTypeChanged(_ sender: UISegmentedControl) {
+        self.mapView.mapType =  self.mapSegmentedControl.selectedSegmentIndex == 0 ? .standard : .hybrid
     }
 
-    @objc private func centerOnUser() {
-        requestLocation(for: .center)
+    /// 取得定位並置中地圖。
+    private func centerOnUser() {
+        self.requestLocation(for: .center)
     }
 
-    @objc private func planRoute() {
-        if routeOverlay != nil {
-            clearRoute()
-            refreshAnnotations()
+    /// 規劃路徑，已有路徑時清除預覽。
+    private func planRoute() {
+        if  self.routeOverlay != nil {
+            self.clearRoute()
+            self.refreshAnnotations()
             return
         }
-        guard let hotel = viewModel.selectedHotel else { return }
-        isPlanningRoute = true
-        updateActions()
-        requestLocation(for: .route(hotelID: hotel.id))
+        
+        guard let hotel =  self.viewModel.selectedHotel else { return }
+        self.isPlanningRoute = true
+        self.updateActions()
+        self.requestLocation(for: .route(hotelID: hotel.id))
     }
 
     /// 經統一權限入口確認後執行定位，忽略離頁或被新請求取代的回呼。
     /// - Parameter action: 定位成功後要執行的動作。
     private func requestLocation(for action: LocationAction) {
         // 同一頁只保留最後一次定位意圖，避免回呼把旅店焦點拉回使用者。
-        cancelPlanning()
-        locationAction = action
-        if case .route = action { isPlanningRoute = true }
-        updateActions()
+        self.cancelPlanning()
+        self.locationAction = action
+        
+        if case .route = action {
+            self.isPlanningRoute = true
+        }
+        
+        self.updateActions()
         self.permissionRequestID += 1
         let requestID = self.permissionRequestID
+        
         HMPermissionHelper.automaticallyPermissionAuthorized(kind: .location) { [weak self] authorized in
             guard let self, self.permissionRequestID == requestID,
                   self.locationAction != nil else { return }
@@ -275,10 +230,14 @@ final class MapSearchViewController: UIViewController {
     }
 
     private func startLocationRequest() {
-        locationManager.requestLocation()
-        locationTimeout?.cancel()
-        locationTimeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(20)) } catch { return }
+        self.locationManager.requestLocation()
+        self.locationTimeout?.cancel()
+        self.locationTimeout = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .seconds(20))
+            } catch {
+                return
+            }
             self?.finishLocationRequest()
             self?.view.showToast(text: "無法取得您的位置，請稍後重試")
         }
@@ -286,64 +245,72 @@ final class MapSearchViewController: UIViewController {
 
     private func finishLocationRequest() {
         self.permissionRequestID += 1
-        locationTimeout?.cancel()
-        locationTimeout = nil
-        locationAction = nil
-        locationManager.stopUpdatingLocation()
-        isPlanningRoute = false
-        updateActions()
+        self.locationTimeout?.cancel()
+        self.locationTimeout = nil
+        self.locationAction = nil
+        self.locationManager.stopUpdatingLocation()
+        self.isPlanningRoute = false
+        self.updateActions()
     }
 
     private func calculateRoute(to hotelID: String) {
         guard viewModel.selectedHotel?.id == hotelID else { return }
-        isPlanningRoute = true
-        updateActions()
-        routeTask = Task { [weak self] in
+        self.isPlanningRoute = true
+        self.updateActions()
+        
+        self.routeTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let route = try await viewModel.calculateRoute()
-                guard !Task.isCancelled, viewModel.selectedHotel?.id == hotelID else { return }
-                clearRoute()
-                if let circleOverlay { mapView.removeOverlay(circleOverlay) }
-                circleOverlay = nil
-                routeOverlay = route.polyline
-                mapView.addOverlay(route.polyline, level: .aboveRoads)
-                mapView.setVisibleMapRect(route.polyline.boundingMapRect,
-                                          edgePadding: UIEdgeInsets(top: view.safeAreaInsets.top + 70, left: 40,
-                                                                    bottom: view.safeAreaInsets.bottom + 40, right: 100),
-                                          animated: true)
+                let route = try await self.viewModel.calculateRoute()
+                guard !Task.isCancelled, self.viewModel.selectedHotel?.id == hotelID else { return }
+                self.clearRoute()
+                
+                if let circleOverlay {
+                    self.mapView.removeOverlay(circleOverlay)
+                }
+                
+                self.circleOverlay = nil
+                self.routeOverlay = route.polyline
+                self.mapView.addOverlay(route.polyline, level: .aboveRoads)
+                self.mapView.setVisibleMapRect(route.polyline.boundingMapRect,
+                                               edgePadding: UIEdgeInsets(top: view.safeAreaInsets.top + 70, left: 40,
+                                                                         bottom: view.safeAreaInsets.bottom + 40, right: 100),
+                                               animated: true)
             } catch {
                 guard !Task.isCancelled else { return }
                 view.showToast(text: "路徑規劃失敗，請稍後重試")
             }
-            isPlanningRoute = false
-            updateActions()
+            self.isPlanningRoute = false
+            self.updateActions()
         }
     }
 
     private func cancelPlanning() {
-        routeTask?.cancel()
-        routeTask = nil
-        viewModel.cancelRoute()
-        isPlanningRoute = false
-        updateActions()
+        self.routeTask?.cancel()
+        self.routeTask = nil
+        self.viewModel.cancelRoute()
+        self.isPlanningRoute = false
+        self.updateActions()
     }
 
     private func clearRoute() {
-        if let routeOverlay { mapView.removeOverlay(routeOverlay) }
-        routeOverlay = nil
-        updateActions()
+        if let routeOverlay {
+            self.mapView.removeOverlay(routeOverlay)
+        }
+        self.routeOverlay = nil
+        self.updateActions()
     }
 
-    @objc private func showNavigation() {
+    /// 從點擊的操作列按鈕顯示導航選單。
+    private func showNavigation(from sourceView: UIView) {
         guard let hotel = viewModel.selectedHotel else { return }
 
-        let apple = HMCommonAlertAction(title: "Apple 地圖") { [weak self] in
+        let apple = HMCommonAlertManager.Option(title: "Apple 地圖") { [weak self] in
             let success = MapSearchViewModel.mapItem(for: hotel).openInMaps(
                 launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
             if !success { self?.view.showToast(text: "無法開啟 Apple 地圖") }
         }
-        let google = HMCommonAlertAction(title: "Google Maps") { [weak self] in
+        let google = HMCommonAlertManager.Option(title: "Google Maps") { [weak self] in
             guard let url = URL(string: "comgooglemaps://?daddr=\(hotel.py),\(hotel.px)&directionsmode=driving"),
                   UIApplication.shared.canOpenURL(url) else {
                 self?.view.showToast(text: "尚未安裝 Google Maps")
@@ -353,29 +320,30 @@ final class MapSearchViewController: UIViewController {
                 if !success { self?.view.showToast(text: "無法開啟 Google Maps") }
             }
         }
-        HMCommonAlertViewController.showAlert(title: "導航至 \(hotel.name)",
-            actions: [apple, google, HMCommonAlertAction(title: "取消", style: .cancel)],
-            preferredStyle: .actionSheet, sourceView: self.navigationButton)
-
+        
+        HMCommonAlertManager.showAlert(title: "導航至 \(hotel.name)",
+                                       actions: [apple, google, HMCommonAlertManager.Option(title: "取消", style: .cancel)],
+                                       preferredStyle: .actionSheet, sourceView: sourceView)
     }
 }
 
+// MARK: - CLLocationManagerDelegate
 extension MapSearchViewController: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let action = locationAction,
+        guard let action = self.locationAction,
               let location = locations.last(where: { $0.horizontalAccuracy >= 0 }) else { return }
-        finishLocationRequest()
+        self.finishLocationRequest()
         switch action {
         case .center:
-            mapView.setRegion(MKCoordinateRegion(center: location.coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000), animated: true)
+            self.mapView.setRegion(MKCoordinateRegion(center: location.coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000), animated: true)
         case .route(let hotelID):
-            calculateRoute(to: hotelID)
+            self.calculateRoute(to: hotelID)
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         guard locationAction != nil else { return }
-        finishLocationRequest()
+        self.finishLocationRequest()
         view.showToast(text: "無法取得您的位置，請稍後重試")
     }
 }
@@ -406,9 +374,13 @@ extension MapSearchViewController {
 // MARK: - MKMapViewDelegate
 extension MapSearchViewController: MKMapViewDelegate {
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
-        refreshTask?.cancel()
-        refreshTask = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+        self.refreshTask?.cancel()
+        self.refreshTask = Task { [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(150))
+            } catch {
+                return
+            }
             self?.refreshAnnotations()
         }
     }
@@ -426,39 +398,55 @@ extension MapSearchViewController: MKMapViewDelegate {
             ?? MKMarkerAnnotationView(annotation: pin, reuseIdentifier: identifier)
         marker.annotation = pin
         marker.canShowCallout = true
+        marker.tintColor = .orange
+        
         let image = UIImageView(frame: CGRect(x: 0, y: 0, width: 45, height: 45))
         image.contentMode = .scaleAspectFill
         image.layer.cornerRadius = 6
         image.clipsToBounds = true
         image.backgroundColor = .secondarySystemBackground
+        
         marker.leftCalloutAccessoryView = image
         marker.rightCalloutAccessoryView = self.viewModel.isExploring ? UIButton(type: .detailDisclosure) : nil
-        style(marker, for: pin)
+        
+        self.style(marker, for: pin)
         return marker
     }
 
     func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
         guard let pin = view.annotation as? HotelAnnotation else { return }
-        if viewModel.selectedHotel?.id != pin.hotelID {
-            cancelPlanning()
-            finishLocationRequest()
-            clearRoute()
-            viewModel.selectHotel(id: pin.hotelID)
-            if !self.viewModel.isExploring { title = viewModel.selectedHotel?.name }
+        if self.viewModel.selectedHotel?.id != pin.hotelID {
+            self.cancelPlanning()
+            self.finishLocationRequest()
+            self.clearRoute()
+            self.viewModel.selectHotel(id: pin.hotelID)
+            
+            if !self.viewModel.isExploring {
+                title = self.viewModel.selectedHotel?.name
+            }
         }
-        updateActions()
-        if let marker = view as? MKMarkerAnnotationView { style(marker, for: pin) }
+        
+        self.updateActions()
+        
+        if let marker = view as? MKMarkerAnnotationView {
+            self.style(marker, for: pin)
+        }
+        
         guard let image = view.leftCalloutAccessoryView as? UIImageView else { return }
+        
         Task {
             let loaded = await image.loadImage(from: pin.imageUrl)
-            if view.annotation === pin { image.image = loaded ?? UIImage(named: "iconError") }
+            
+            if view.annotation === pin {
+                image.image = loaded ?? UIImage(named: "iconError")
+            }
         }
     }
 
     func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
         guard self.viewModel.isExploring,
               let pin = view.annotation as? HotelAnnotation,
-              let hotel = viewModel.hotel(id: pin.hotelID) else { return }
+              let hotel = self.viewModel.hotel(id: pin.hotelID) else { return }
         self.hotelFlowController.start(entrance: .details(hotel), source: .explore(self), from: self)
     }
 
@@ -476,5 +464,22 @@ extension MapSearchViewController: MKMapViewDelegate {
             return renderer
         }
         return MKOverlayRenderer(overlay: overlay)
+    }
+}
+
+// MARK: - HMActionBarViewDelegate
+extension MapSearchViewController: HMActionBarViewDelegate {
+    /// 共用元件僅回報點擊，定位與導航流程由地圖頁處理。
+    func onActionBarAction(_ actionBar: HMActionBarView, action: HMActionBarAction, sourceView: UIView) {
+        switch action {
+        case .route:
+            self.planRoute()
+        case .navigation:
+            self.showNavigation(from: sourceView)
+        case .userLocation:
+            self.centerOnUser()
+        default:
+            break
+        }
     }
 }

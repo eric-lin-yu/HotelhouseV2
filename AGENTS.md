@@ -26,6 +26,9 @@
 - 新增外部依賴與上層已持有的資料透過初始化注入；不重複取得資料或維護平行狀態。Cell 不持有 ViewModel 或 Service。
 - 一對一持續通知優先使用 delegate；一次性結果使用 async/await 或既有 callback。不要為套用規範引入本專案沒有的基底類別或 FlowController。
 - 既有 XIB 畫面的靜態 UI 與 constraints 優先在 XIB 維護，確保 outlet 一致；程式化畫面維持單一 layout 來源。
+- 表單型 TableView 頁面使用獨立的 `HM{功能}ViewModelCellType` 與 `HM{功能}ViewModelTableViewRowModel`；ViewModel 以 `buildViewModel` 建立 `contents`，由 `createViewModel` 配置各 Cell 的詳細顯示資料，並提供筆數、RowModel 與型別索引查詢。
+- 此類表單使用 `UITableViewDataSource`／`UITableViewDelegate` extension，不另建 `setupDataSource` 或 diffable 流程；ViewModel 以 weak delegate 通知列插入、移除及局部更新。打字時同步 RowModel，不重新載入或替換輸入中的 Cell。既有其他頁面的 diffable 不追溯調整。
+- 表格的 section 表頭優先透過 `viewForHeaderInSection` 提供並使用自適應高度，不在 ViewController 額外維護固定表頭。以 TableView 為主要內容的頁面直接配置其 layout，無特殊需求不額外呼叫 `setContentScrollView`。
 - Cell 優先使用 Auto Layout 自適應高度；重用時只重置資料與顯示狀態，不重建 layout。
 - 系統樣式或單純圖示按鈕直接使用 UIButton；避免用 imageEdgeInsets／titleEdgeInsets 拼接複雜版面。
 - 新系統視覺效果須使用 availability 檢查並保留最低支援版本的替代呈現；互動控制需提供無障礙標籤。

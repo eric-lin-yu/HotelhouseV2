@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" reuseIdentifier="HMHotelNoteStayFieldTableViewCell" rowHeight="332" id="cell" customClass="HMHotelNoteStayFieldTableViewCell" customModule="寶島旅社" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="393" height="332"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="cell" id="content">
+                <rect key="frame" x="0.0" y="0.0" width="393" height="332"/>
+                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                <subviews>
+                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="card">
+                        <rect key="frame" x="20" y="0.0" width="353" height="332"/>
+                        <subviews>
+                            <stackView contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="main">
+                                <rect key="frame" x="12" y="8" width="329" height="316"/>
+                                <subviews>
+                                    <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="mainRow">
+                                        <rect key="frame" x="0.0" y="0.0" width="329" height="40"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="入住日期" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="title">
+                                                <rect key="frame" x="0.0" y="0.0" width="157" height="40"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                            </label>
+                                            <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="controls">
+                                                <rect key="frame" x="165" y="0.0" width="164" height="40"/>
+                                                <subviews>
+                                                    <textField contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" placeholder="選填" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="input">
+                                                        <rect key="frame" x="0.0" y="0.0" width="0.0" height="40"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" priority="999" constant="40" id="c-22"/>
+                                                        </constraints>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                        <textInputTraits key="textInputTraits" returnKeyType="done"/>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                                                <real key="value" value="20"/>
+                                                            </userDefinedRuntimeAttribute>
+                                                        </userDefinedRuntimeAttributes>
+                                                        <connections>
+                                                            <action selector="inputChanged:" destination="cell" eventType="editingChanged" id="a-inputChanged"/>
+                                                        </connections>
+                                                    </textField>
+                                                    <stackView contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="night">
+                                                        <rect key="frame" x="8" y="0.0" width="104" height="40"/>
+                                                        <subviews>
+                                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="minus">
+                                                                <rect key="frame" x="0.0" y="0.0" width="44" height="40"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" priority="999" constant="40" id="c-20"/>
+                                                                    <constraint firstAttribute="width" constant="44" id="width-minus"/>
+                                                                </constraints>
+                                                                <color key="tintColor" systemColor="systemOrangeColor"/>
+                                                                <state key="normal" title="−"/>
+                                                                <connections>
+                                                                    <action selector="decreaseNights:" destination="cell" eventType="touchUpInside" id="a-decreaseNights"/>
+                                                                </connections>
+                                                            </button>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="選填" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="value">
+                                                                <rect key="frame" x="52" y="0.0" width="0.0" height="40"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                            </label>
+                                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="plus">
+                                                                <rect key="frame" x="60" y="0.0" width="44" height="40"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" priority="999" constant="40" id="c-21"/>
+                                                                    <constraint firstAttribute="width" constant="44" id="width-plus"/>
+                                                                </constraints>
+                                                                <color key="tintColor" systemColor="systemOrangeColor"/>
+                                                                <state key="normal" title="＋"/>
+                                                                <connections>
+                                                                    <action selector="increaseNights:" destination="cell" eventType="touchUpInside" id="a-increaseNights"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                    </stackView>
+                                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="clear">
+                                                        <rect key="frame" x="120" y="0.0" width="44" height="40"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" priority="999" constant="40" id="c-23"/>
+                                                            <constraint firstAttribute="width" constant="44" id="width-clear"/>
+                                                        </constraints>
+                                                        <color key="tintColor" systemColor="systemOrangeColor"/>
+                                                        <state key="normal" title="×"/>
+                                                        <connections>
+                                                            <action selector="clearDate:" destination="cell" eventType="touchUpInside" id="a-clearDate"/>
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" text="約每晚 NT$3,200" textAlignment="right" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="average">
+                                        <rect key="frame" x="0.0" y="48.000000000000014" width="329" height="196.33333333333337"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                    </label>
+                                    <scrollView clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="optionScroll">
+                                        <rect key="frame" x="0.0" y="252.33333333333331" width="329" height="40"/>
+                                        <subviews>
+                                            <stackView contentMode="scaleToFill" ambiguous="YES" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="options">
+                                                <rect key="frame" x="20" y="0.0" width="353" height="40"/>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" priority="999" constant="40" id="c-24"/>
+                                            <constraint firstItem="options" firstAttribute="top" secondItem="optionScrollContent" secondAttribute="top" id="c-25"/>
+                                            <constraint firstItem="options" firstAttribute="bottom" secondItem="optionScrollContent" secondAttribute="bottom" id="c-26"/>
+                                            <constraint firstItem="options" firstAttribute="leading" secondItem="optionScrollContent" secondAttribute="leading" id="c-27"/>
+                                            <constraint firstItem="options" firstAttribute="trailing" secondItem="optionScrollContent" secondAttribute="trailing" id="c-28"/>
+                                            <constraint firstItem="options" firstAttribute="height" secondItem="optionScrollFrame" secondAttribute="height" priority="999" id="c-29"/>
+                                        </constraints>
+                                        <viewLayoutGuide key="contentLayoutGuide" id="optionScrollContent"/>
+                                        <viewLayoutGuide key="frameLayoutGuide" id="optionScrollFrame"/>
+                                    </scrollView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" text="金額格式錯誤" lineBreakMode="tailTruncation" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="error">
+                                        <rect key="frame" x="0.0" y="300.33333333333331" width="329" height="15.666666666666686"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="main" firstAttribute="top" secondItem="card" secondAttribute="top" constant="8" id="c-30"/>
+                            <constraint firstItem="main" firstAttribute="leading" secondItem="card" secondAttribute="leading" constant="12" id="c-31"/>
+                            <constraint firstAttribute="trailing" secondItem="main" secondAttribute="trailing" constant="12" id="c-32"/>
+                            <constraint firstAttribute="bottom" secondItem="main" secondAttribute="bottom" constant="8" id="c-33"/>
+                        </constraints>
+                    </view>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="card" firstAttribute="top" secondItem="content" secondAttribute="top" id="c-34"/>
+                    <constraint firstItem="card" firstAttribute="bottom" secondItem="content" secondAttribute="bottom" id="c-35"/>
+                    <constraint firstItem="card" firstAttribute="leading" secondItem="content" secondAttribute="leading" constant="20" id="c-36"/>
+                    <constraint firstAttribute="trailing" secondItem="card" secondAttribute="trailing" constant="20" id="c-37"/>
+                </constraints>
+            </tableViewCellContentView>
+            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+            <connections>
+                <outlet property="averageLabel" destination="average" id="out-averageLabel"/>
+                <outlet property="cardView" destination="card" id="out-cardView"/>
+                <outlet property="clearButton" destination="clear" id="out-clearButton"/>
+                <outlet property="errorLabel" destination="error" id="out-errorLabel"/>
+                <outlet property="inputField" destination="input" id="out-inputField"/>
+                <outlet property="mainRow" destination="mainRow" id="out-mainRow"/>
+                <outlet property="nightsView" destination="night" id="out-nightsView"/>
+                <outlet property="optionsScrollView" destination="optionScroll" id="out-optionsScrollView"/>
+                <outlet property="optionsStack" destination="options" id="out-optionsStack"/>
+                <outlet property="titleLabel" destination="title" id="out-titleLabel"/>
+                <outlet property="valueLabel" destination="value" id="out-valueLabel"/>
+            </connections>
+            <point key="canvasLocation" x="-474.04580152671753" y="42.253521126760567"/>
+        </tableViewCell>
+    </objects>
+    <resources>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
+</document>

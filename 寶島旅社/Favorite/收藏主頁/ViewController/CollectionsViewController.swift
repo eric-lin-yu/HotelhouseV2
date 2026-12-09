@@ -1,349 +1,219 @@
-//
-//  CollectionsViewController.swift
-//  寶島旅社
-//
-//  Created by wistronits on 2023/7/28.
-//  Copyright © 2023 Eric Lin. All rights reserved.
-//
-
 import UIKit
 
-class CollectionsViewController: UIViewController {
+final class CollectionsViewController: HMBaseViewController {
+    @IBOutlet weak var tableView: UITableView!
+    @IBOutlet weak var emptyLabel: UILabel!
+
+    @IBOutlet private weak var summaryLabel: UILabel!
+    @IBOutlet private weak var segmentedControl: UISegmentedControl!
+    @IBOutlet private weak var fixedHeaderStack: UIStackView!
+
+    @IBOutlet private weak var actionContainer: HMActionBarView!
+
     private let hotelFlowController = HMHotelFlowController()
-    private let collectionsMapFlowController = HMCollectionsMapFlowController()
+    private let collectionsFlowController = HMCollectionsFlowController()
+    private var headerView: HMCollectionsHeaderView?
     private let viewModel: CollectionsViewModel
-    
-    // constraint Spacing
-    private let spacing: CGFloat = 20
-    private let innerLayerSpacing: CGFloat = 10
-    private let searchiconBtnSize: CGFloat = 24
-    private let segmentedControlSize: CGFloat = 40
-    
-    //MARK: - Code UI
-    private let searchView: UIView = {
-        let view = UIView()
-        view.backgroundColor = .clear
-        view.layer.cornerRadius = 10
-        view.translatesAutoresizingMaskIntoConstraints = false
-        return view
-    }()
-    
-    private let searchTextFiled: UITextField = {
-        let textField = UITextField()
-        textField.textColor = .white
-        textField.backgroundColor = .sageGreen
-        textField.font = .systemFont(ofSize: 17)
-        
-        let attributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: UIColor.white,
-            .font: UIFont.systemFont(ofSize: 17)
-        ]
-        
-        textField.borderStyle = .roundedRect
-        textField.translatesAutoresizingMaskIntoConstraints = false
-        return textField
-    }()
-    
-    private let searchiconBtn: UIButton = {
-        let button = UIButton()
-        let image = UIImage(named: "iconSearch")
-        button.setImage(image, for: .normal)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
-    }()
-    
-    private let segmentedControl: UISegmentedControl = {
-        let segmentedControl = UISegmentedControl()
-        segmentedControl.insertSegment(withTitle: "列表", at: 0, animated: false)
-        segmentedControl.insertSegment(withTitle: "地圖", at: 1, animated: false)
-        
-        segmentedControl.selectedSegmentIndex = 0
-        
-        // 置中
-        let paragraphStyle = NSMutableParagraphStyle()
-        paragraphStyle.alignment = .center
-        
-        segmentedControl.setTitleTextAttributes([.foregroundColor: UIColor.orangeRed,
-                                                 .font: UIFont.systemFont(ofSize: 17)], for: .normal)
-        
-        segmentedControl.translatesAutoresizingMaskIntoConstraints = false
-        return segmentedControl
-    }()
-    
-    private let tableView: UITableView = {
-        let tableView = UITableView(frame: .zero)
-        tableView.separatorStyle = .none
-        tableView.showsVerticalScrollIndicator = false
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        return tableView
-    }()
-    
+
+    init(viewModel: CollectionsViewModel) {
+        self.viewModel = viewModel
+        super.init(nibName: CollectionsViewController.className, bundle: nil)
+    }
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    // MARK: - Initialization
-    init(viewModel: CollectionsViewModel) {
-        self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
-    }
-    
-    // MARK: - Lifecycle Methods
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.setupViews()
-        self.setupConstraint()
-        self.setupTableView()
-        self.setupSearchView()
-        
+
+        self.enableTapToDismissKeyboardOnBase()
+        self.setBackgroundTheme(.saWhite)
+
+        self.fixedHeaderStack.isHidden = true
+        self.fixedHeaderStack.arrangedSubviews.forEach { $0.isHidden = true }
+        self.summaryLabel.font = .preferredFont(forTextStyle: .subheadline)
+        self.summaryLabel.adjustsFontForContentSizeCategory = true
+        self.summaryLabel.textColor = .secondaryLabel
+        self.segmentedControl.accessibilityLabel = "收藏顯示模式"
+        self.tableView.keyboardDismissMode = .onDrag
+        self.setupSideControls()
         self.viewModel.delegate = self
-        
-        self.segmentedControl.addTarget(self, action: #selector(segmentedControlValueChanged), for: .valueChanged)
     }
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: animated)
+        self.navigationController?.setNavigationBarHidden(true, animated: animated)
         self.viewModel.loadHotels()
     }
-    
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        navigationController?.setNavigationBarHidden(false, animated: animated)
+        self.navigationController?.setNavigationBarHidden(false, animated: animated)
     }
-}
 
-//MARK: - setup UI
-extension CollectionsViewController {
-    
-    /// 設定 Views
-    private func setupViews() {
-        view.backgroundColor = .white
-        let viewsToAdd: [UIView] = [
-            self.searchView,
-            self.segmentedControl,
-            self.tableView
-        ]
-        viewsToAdd.forEach { view.addSubview($0) }
-        
-        let viewsToAddSearchView: [UIView] = [
-            self.searchTextFiled,
-            self.searchiconBtn,
-        ]
-        viewsToAddSearchView.forEach {  self.searchView.addSubview($0) }
+    /// 無收藏時隱藏摘要並釋放搜尋表頭，搜尋零結果時仍保留輸入。
+    private func setupHeaderView() {
+        self.fixedHeaderStack.isHidden = self.viewModel.items.isEmpty
+        self.fixedHeaderStack.arrangedSubviews.forEach { $0.isHidden = self.viewModel.items.isEmpty }
+        if self.viewModel.items.isEmpty {
+            self.headerView = nil
+        }
     }
-    
-    /// 設定 Constraint
-    private func setupConstraint() {
-        let topSafeArea = view.safeAreaLayoutGuide.topAnchor
-        let leftSafeArea = view.safeAreaLayoutGuide.leftAnchor
-        let rightSafeArea = view.safeAreaLayoutGuide.rightAnchor
-        let bottomSafeArea = view.safeAreaLayoutGuide.bottomAnchor
+
+    /// 配置共用操作列，頁面僅管理項目與操作結果。
+    private func setupSideControls() {
+        self.actionContainer.delegate = self
+        self.updateSortMenu()
+    }
+
+    /// 將排序狀態轉為操作列的顯示資料。
+    private func updateSortMenu() {
+        let menuItems = HMCollectionSort.allCases.enumerated().map { index, sort in
+            HMActionBarMenuItem(id: String(index), title: sort.title, isSelected: sort == self.viewModel.sort)
+        }
         
-        NSLayoutConstraint.activate([
-            self.searchView.topAnchor.constraint(equalTo: topSafeArea, constant:  self.spacing),
-            self.searchView.leftAnchor.constraint(equalTo: leftSafeArea, constant:  self.spacing),
-            self.searchView.rightAnchor.constraint(equalTo: rightSafeArea, constant: -self.spacing),
-            
-            self.searchTextFiled.topAnchor.constraint(equalTo:  self.searchView.topAnchor),
-            self.searchTextFiled.leftAnchor.constraint(equalTo:  self.searchView.leftAnchor),
-            self.searchTextFiled.rightAnchor.constraint(equalTo:  self.searchView.rightAnchor),
-            self.searchTextFiled.bottomAnchor.constraint(equalTo:  self.searchView.bottomAnchor),
-            
-            self.searchiconBtn.topAnchor.constraint(equalTo:  self.searchView.topAnchor, 
-                                                    constant:  self.innerLayerSpacing),
-            self.searchiconBtn.rightAnchor.constraint(equalTo:  self.searchView.rightAnchor,
-                                                      constant: -self.innerLayerSpacing),
-            self.searchiconBtn.bottomAnchor.constraint(equalTo:  self.searchView.bottomAnchor,
-                                                       constant: -self.innerLayerSpacing),
-            self.searchiconBtn.centerYAnchor.constraint(equalTo:  self.searchView.centerYAnchor),
-            self.searchiconBtn.heightAnchor.constraint(equalToConstant:  self.searchiconBtnSize),
-            self.searchiconBtn.widthAnchor.constraint(equalToConstant:  self.searchiconBtnSize),
-            
-            self.segmentedControl.topAnchor.constraint(equalTo:  self.searchView.bottomAnchor, 
-                                                       constant:  self.innerLayerSpacing),
-            self.segmentedControl.leftAnchor.constraint(equalTo:  self.searchView.leftAnchor),
-            self.segmentedControl.rightAnchor.constraint(equalTo:  self.searchView.rightAnchor),
-            self.segmentedControl.heightAnchor.constraint(equalToConstant:  self.segmentedControlSize),
-            
-            self.tableView.topAnchor.constraint(equalTo:  self.segmentedControl.bottomAnchor, 
-                                                constant:  self.innerLayerSpacing),
-            self.tableView.leftAnchor.constraint(equalTo: leftSafeArea),
-            self.tableView.rightAnchor.constraint(equalTo: rightSafeArea),
-            self.tableView.bottomAnchor.constraint(equalTo: bottomSafeArea),
+        self.actionContainer.configure(with: self.viewModel.items.isEmpty ? [] : [
+            HMActionBarItem(action: .sort, symbol: "arrow.up.arrow.down", title: "收藏排序",
+                            accessibilityValue: self.viewModel.sort.title, menuItems: menuItems),
+            HMActionBarItem(action: .scrollToTop, symbol: "arrow.up.to.line", title: "回到最上方")
         ])
     }
+
+    /// 地圖以獨立畫面呈現，摘要列保持列表選取狀態。
+    @IBAction private func modeChanged(_ sender: UISegmentedControl) {
+        guard sender.selectedSegmentIndex == 1 else { return }
+        sender.selectedSegmentIndex = 0
+        self.view.endEditing(true)
+        self.onMapAction()
+    }
+
 }
 
-//MARK: - Action
-extension CollectionsViewController {
-    
-    @objc private func segmentedControlValueChanged(_ sender: UISegmentedControl) {
-        switch sender.selectedSegmentIndex {
-        case 0:
-            tableView.isHidden = false
-            tabBarController?.tabBar.isHidden = false
-        case 1:
-            sender.selectedSegmentIndex = 0
-            self.collectionsMapFlowController.start(hotels: self.viewModel.allHotels, from: self)
-        default:
-            break
-        }
-    }
-    
-    @objc private func handleSectionToggle(_ sender: UIButton) {
-        let section = sender.tag
-        self.viewModel.toggleSection(section)
-        
-        // 使用 reloadSections 帶有動畫效果，體驗更好
-        self.tableView.reloadSections(IndexSet(integer: section), with: .automatic)
-    }
-    
-    @objc private func textFieldDidChange(_ textField: UITextField) {
-        self.viewModel.search(keyword: textField.text ?? "")
-    }
-    
-    @objc private func searchButtonTapped() {
-        guard let text = self.searchTextFiled.text, !text.trimmingCharacters(in: .whitespaces).isEmpty else {
-            self.view.showToast(text: "查詢條件未輸入哦")
-            return
-        }
-        
-        let count = self.viewModel.search(keyword: text)
-        if count == 0 {
-            self.view.showToast(text: "找不到相關的旅店哦")
-        }
-        
-        self.searchTextFiled.resignFirstResponder()
-    }
-}
-
-//MARK: - Private
-extension CollectionsViewController {
-    
-    /// 設定 TableView
-    private func setupTableView() {
-        self.tableView.delegate = self
-        self.tableView.dataSource = self
-        
-        let useCells = [CollectionsTableViewCell.self]
-        useCells.forEach {
-            self.tableView.register(UINib(nibName: $0.storyboardIdentifier, bundle: Bundle.messageCoreBundle), forCellReuseIdentifier: $0.storyboardIdentifier)
-        }
-        
-    }
-    
-    /// 設定 searchView
-    private func setupSearchView() {
-        self.searchTextFiled.delegate = self
-        self.searchTextFiled.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
-        
-        // 監聽搜尋按鈕點擊
-        self.searchiconBtn.addTarget(self, action: #selector(searchButtonTapped), for: .touchUpInside)
-    }
-}
-
-//MARK: - TableView
+// MARK: - 資料來源
 extension CollectionsViewController: UITableViewDataSource, UITableViewDelegate {
-    
+
     func numberOfSections(in tableView: UITableView) -> Int {
-        return  self.viewModel.numberOfSections()
+        self.viewModel.numberOfTableSections()
     }
-    
-    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let containerView = UIView()
-        containerView.backgroundColor = .systemGray6
-        
-        let button = UIButton(type: .custom)
-        let cityName = self.viewModel.titleForSection(section)
-        let isCollapsed = self.viewModel.isSectionCollapsed(section)
-        
-        // 設定標題與箭頭狀態
-        let arrow = isCollapsed ? "▶" : "▼"
-        button.setTitle("\(arrow)  \(cityName)", for: .normal)
-        button.setTitleColor(.sageGreen, for: .normal)
-        button.titleLabel?.font = .boldSystemFont(ofSize: 16)
-        button.contentHorizontalAlignment = .left
-        button.tag = section
-        button.addTarget(self, action: #selector(handleSectionToggle), for: .touchUpInside)
-        
-        button.translatesAutoresizingMaskIntoConstraints = false
-        containerView.addSubview(button)
-        
-        NSLayoutConstraint.activate([
-            button.topAnchor.constraint(equalTo: containerView.topAnchor),
-            button.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            button.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: self.spacing),
-            button.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
-        
-        return containerView
-    }
-    
-    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return 44
-    }
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return  self.viewModel.numberOfRows(in: section)
+        self.viewModel.numberOfTableRows(in: section)
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let cell = tableView.dequeueReusableCell(withIdentifier: String(describing: CollectionsTableViewCell.self), for: indexPath) as? CollectionsTableViewCell else {
+        guard let rowModel = self.viewModel.rowModelAtIndexPath(indexPath),
+              let cellType = HMCollectionsViewModelCellType(rawValue: rowModel.cellType) else {
             return UITableViewCell()
         }
-        
-        if let hotel = self.viewModel.hotel(at: indexPath) {
-            cell.configure(with: hotel)
+        switch cellType {
+        case .collection:
+            let cell = tableView.cellAutoIdentifier(CollectionsTableViewCell.self, indexPath: indexPath) as! CollectionsTableViewCell
+            if let cellModel = rowModel.cellModel as? CollectionsTableViewCellModel {
+                cell.configure(with: cellModel)
+            }
             cell.delegate = self
+            return cell
         }
-        
-        return cell
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        let header = self.headerView ?? HMCollectionsHeaderView()
+        header.delegate = self
+        header.configure(filters: self.viewModel.filterOptions)
+        self.headerView = header
+        return header
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        UITableView.automaticDimension
     }
 }
 
-//MARK: - CollectionsViewModelDelegate
-
+// MARK: - 更新與互動
 extension CollectionsViewController: CollectionsViewModelDelegate {
-    
+
+    /// 同步數量、膠囊與空畫面。
     func reloadData() {
+        self.setupHeaderView()
+        self.updateSortMenu()
+        self.actionContainer.isHidden = self.viewModel.items.isEmpty
+        self.emptyLabel.text = self.viewModel.emptyMessage
+        self.emptyLabel.isHidden = !self.viewModel.visibleItems.isEmpty
+        self.summaryLabel.text = self.viewModel.summary
+        self.headerView?.configure(filters: self.viewModel.filterOptions)
+        self.view.setNeedsLayout()
         self.tableView.reloadData()
     }
-    
+
+    /// 顯示讀取錯誤。
     func viewModelDidFail() {
-        self.showAlert(title: "錯誤訊息", message: "資料取得異常")
+        HMCommonAlertManager.showError(title: "無法讀取收藏", message: "請稍後再試。")
     }
 }
 
-//MARK: - UITextFieldDelegate
-extension CollectionsViewController: UITextFieldDelegate {
-    
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        textField.resignFirstResponder() // 收起鍵盤
-        return true
+// MARK: - HeaderView 事件
+extension CollectionsViewController: HMCollectionsHeaderViewDelegate {
+
+    /// 將搜尋字交由 ViewModel 篩選。
+    func onSearchAction(_ keyword: String) {
+        self.viewModel.search(keyword: keyword)
+    }
+
+    /// 開啟目前篩選結果的收藏地圖。
+    func onMapAction() {
+        guard !self.viewModel.visibleHotels.isEmpty else {
+            self.view.showToast(text: "目前沒有符合條件的收藏")
+            return
+        }
+        self.collectionsFlowController.start(hotels: self.viewModel.visibleHotels, from: self)
+    }
+
+    /// 更新膠囊條件。
+    func onFilterAction(_ filter: HMCollectionFilter) {
+        self.viewModel.setFilter(filter)
+    }
+
+    /// 字級變更時重新計算表頭與資料列尺寸。
+    func onHeaderLayoutAction() {
+        self.view.setNeedsLayout()
+        self.tableView.reloadData()
     }
 }
-
 
 // MARK: - CollectionsTableViewCellDelegate
 extension CollectionsViewController: CollectionsTableViewCellDelegate {
-    
-    func didTapEditNote(hotel: Hotel) {
-        //TODO: 待實作筆記頁
-        self.view.showToast(text: "還沒實作")
+    /// 點擊新增筆記。
+    func onEditNoteAction(hotel: Hotel) {
+        self.collectionsFlowController.startNote(hotel: hotel, realmManager: RealmManager.shard, from: self)
     }
-    
-    func didTapMoreInfo(hotel: Hotel) {
+
+    /// 點擊詳細資訊。
+    func onDetailsAction(hotel: Hotel) {
         self.hotelFlowController.start(entrance: .details(hotel), from: self)
     }
-    
-    func didTapDelete(hotel: Hotel) {
-        self.showAlertClosure(title: "確認刪除", message: "確定要將 \(hotel.name) 從收藏中移除嗎？", okBtn: "刪除") {
-            // RealmManager 刪除邏輯
-            RealmManager.shard?.deleteHotelFromRealm(hotel)
-            
-            // 重新載入資料
-            self.viewModel.loadHotels()
+
+    /// 點擊刪除。
+    func onDeleteAction(hotel: Hotel) {
+        HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard,
+                                                        removeOnly: true) { [weak self] in
+            self?.viewModel.loadHotels()
         }
+    }
+}
+
+// MARK: - HMActionBarViewDelegate
+extension CollectionsViewController: HMActionBarViewDelegate {
+    /// 處理操作列回頂端事件。
+    func onActionBarAction(_ actionBar: HMActionBarView, action: HMActionBarAction, sourceView: UIView) {
+        guard action == .scrollToTop else { return }
+        self.view.endEditing(true)
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: true)
+    }
+
+    /// 將選單識別轉回本頁排序規則。
+    func onActionBarMenuAction(_ actionBar: HMActionBarView, action: HMActionBarAction, itemID: String) {
+        guard action == .sort, let index = Int(itemID), HMCollectionSort.allCases.indices.contains(index) else { return }
+        self.viewModel.setSort(HMCollectionSort.allCases[index])
     }
 }

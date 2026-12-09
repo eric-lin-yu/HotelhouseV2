@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CollectionsViewController" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="emptyLabel" destination="OH4-xl-MRo" id="0Wc-FD-mDS" />
+                <outlet property="fixedHeaderStack" destination="fixed-stack" id="outlet-fixedHeaderStack" />
+                <outlet property="segmentedControl" destination="VkT-el-CcL" id="outlet-segmentedControl" />
+                <outlet property="summaryLabel" destination="N7e-KJ-7pc" id="outlet-summaryLabel" />
+                <outlet property="tableView" destination="0GN-yf-ArB" id="iP7-Dh-vyD" />
+                <outlet property="view" destination="iN0-l3-epB" id="in5-Hm-Ged" />
+                <outlet property="actionContainer" destination="side-controls" id="out-actionContainer" />
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <view contentMode="scaleToFill" id="iN0-l3-epB">
+            <rect key="frame" x="0.0" y="0.0" width="393" height="852" />
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+            <subviews>
+                <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="0GN-yf-ArB">
+                    <rect key="frame" x="0.0" y="125" width="393" height="727" />
+                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                    <connections>
+                        <outlet property="dataSource" destination="-1" id="ZRX-Xs-fV3" />
+                        <outlet property="delegate" destination="-1" id="uxe-Tq-uRO" />
+                    </connections>
+                </tableView>
+                <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="OH4-xl-MRo">
+                    <rect key="frame" x="20" y="478.33333333333331" width="353" height="20.333333333333314" />
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody" />
+                    <color key="textColor" systemColor="systemOrangeColor" />
+                    <nil key="highlightedColor" />
+                </label>
+                <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="fixed-stack">
+                    <rect key="frame" x="0.0" y="59" width="393" height="66" />
+                    <subviews>
+                        <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="summary-container">
+                            <rect key="frame" x="0.0" y="0.0" width="393" height="66" />
+                            <subviews>
+                                <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="Wmo-4q-9tK">
+                                    <rect key="frame" x="20" y="8" width="353" height="50" />
+                                    <subviews>
+                                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" text="共 12 間・5 間有筆記" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="N7e-KJ-7pc">
+                                            <rect key="frame" x="0.0" y="15.333333333333327" width="211" height="19.333333333333329" />
+                                            <fontDescription key="fontDescription" type="system" pointSize="16" />
+                                        </label>
+                                        <segmentedControl opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="751" horizontalCompressionResistancePriority="1000" contentHorizontalAlignment="center" contentVerticalAlignment="center" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="VkT-el-CcL">
+                                            <rect key="frame" x="223" y="5" width="130" height="41" />
+                                            <constraints>
+                                                <constraint firstAttribute="width" constant="130" id="qF3-m4-ldd" />
+                                                <constraint firstAttribute="height" constant="40" id="wBA-Hx-DGq" />
+                                            </constraints>
+                                            <segments>
+                                                <segment title="列表" />
+                                                <segment title="地圖" />
+                                            </segments>
+                                            <connections>
+                                                <action selector="modeChanged:" destination="-1" eventType="valueChanged" id="06b-Cc-tH5" />
+                                            </connections>
+                                        </segmentedControl>
+                                    </subviews>
+                                </stackView>
+                            </subviews>
+                            <constraints>
+                                <constraint firstItem="Wmo-4q-9tK" firstAttribute="bottom" secondItem="summary-container" secondAttribute="bottom" constant="-8" id="summary-bottom" />
+                                <constraint firstItem="Wmo-4q-9tK" firstAttribute="leading" secondItem="summary-container" secondAttribute="leading" constant="20" id="summary-leading" />
+                                <constraint firstItem="Wmo-4q-9tK" firstAttribute="top" secondItem="summary-container" secondAttribute="top" constant="8" id="summary-top" />
+                                <constraint firstItem="Wmo-4q-9tK" firstAttribute="trailing" secondItem="summary-container" secondAttribute="trailing" constant="-20" id="summary-trailing" />
+                            </constraints>
+                        </view>
+                    </subviews>
+                </stackView>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="side-controls" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
+                    <rect key="frame" x="321" y="380" width="56" height="116" />
+                </view>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="vUN-kp-3ea" />
+            <color key="backgroundColor" systemColor="systemBackgroundColor" />
+            <constraints>
+                <constraint firstItem="OH4-xl-MRo" firstAttribute="centerX" secondItem="iN0-l3-epB" secondAttribute="centerX" id="BEB-5b-2V4" />
+                <constraint firstItem="OH4-xl-MRo" firstAttribute="centerY" secondItem="0GN-yf-ArB" secondAttribute="centerY" id="Bb0-2A-ESe" />
+                <constraint firstItem="OH4-xl-MRo" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="20" id="empty-leading" />
+                <constraint firstItem="vUN-kp-3ea" firstAttribute="trailing" secondItem="OH4-xl-MRo" secondAttribute="trailing" constant="20" id="empty-trailing" />
+                <constraint firstItem="fixed-stack" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="fixed-leading" />
+                <constraint firstItem="fixed-stack" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" id="fixed-top" />
+                <constraint firstItem="fixed-stack" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="fixed-trailing" />
+                <constraint firstItem="0GN-yf-ArB" firstAttribute="bottom" secondItem="iN0-l3-epB" secondAttribute="bottom" id="table-bottom" />
+                <constraint firstItem="0GN-yf-ArB" firstAttribute="leading" secondItem="iN0-l3-epB" secondAttribute="leading" id="table-leading" />
+                <constraint firstItem="0GN-yf-ArB" firstAttribute="top" secondItem="fixed-stack" secondAttribute="bottom" id="table-top" />
+                <constraint firstItem="0GN-yf-ArB" firstAttribute="trailing" secondItem="iN0-l3-epB" secondAttribute="trailing" id="table-trailing" />
+                <constraint firstItem="side-controls" firstAttribute="width" constant="56" id="side-width" />
+                <constraint firstItem="side-controls" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" constant="-16" id="side-trailing" />
+                <constraint firstItem="side-controls" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="0" id="side-centerY" />
+            </constraints>
+            <point key="canvasLocation" x="-231.29770992366412" y="109.85915492957747" />
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+        </systemColor>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+    </resources>
+</document>

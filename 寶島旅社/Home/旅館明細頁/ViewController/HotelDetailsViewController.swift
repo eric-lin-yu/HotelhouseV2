@@ -8,7 +8,7 @@
 
 import UIKit
 
-class HotelDetailsViewController: UIViewController {
+class HotelDetailsViewController: HMBaseViewController {
     weak var flowDelegate: (any HMFlowControllerDelegate)?
     private let returnsToExplorationMap: Bool
 
@@ -33,20 +33,12 @@ class HotelDetailsViewController: UIViewController {
         navigationItem.title = viewModel.hotelName
         navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "phone.circle"), style: .plain, target: self, action: #selector(callPhoneBtn))
         
-        self.setupUI()
+        self.setBackgroundTheme(.saWhite)
     }
     
+    /// 撥打電話。
     @objc func callPhoneBtn() {
-        self.showAlertClosure(title: "通知", message: "將外撥電話至 \(viewModel.hotelModel.name)", okBtn: "確定") {
-            let phone = self.viewModel.hotelModel.tel
-            if let url = URL(string: "tel:\(phone)") {
-                if UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                } else {
-                    self.showAlert(title: "通知", message: "撥打失敗，請稍後再嘗試")
-                }
-            }
-        }
+        self.callPhoneOnBase(name: self.viewModel.hotelModel.name, phoneNumber: self.viewModel.hotelModel.tel)
     }
     
     /// 將查看旅店網站事件交由 Flow 處理。
@@ -56,26 +48,10 @@ class HotelDetailsViewController: UIViewController {
             vcClass: HotelDetailsViewController.self
         )
     }
-
 }
 
 //MARK: - Private
 extension HotelDetailsViewController {
-    
-    private func setupUI() {
-        // 註冊 Cell
-        let useCells: [UITableViewCell.Type] = [
-            HotelDetailCollectionTableViewCell.self,
-            HotelMapTableViewCell.self,
-            HotelDescriptionTableViewCell.self,
-            HotelExtraDetailsTableViewCell.self,
-            HotelDetailsTableViewCell.self
-        ]
-        
-        useCells.forEach {
-            tableView.register(UINib(nibName: $0.storyboardIdentifier, bundle: Bundle.messageCoreBundle), forCellReuseIdentifier: $0.storyboardIdentifier)
-        }
-    }
     
     /// 將查看位置事件交由 Flow 決定新增或返回地圖。
     private func navigateToMapDetail() {
@@ -84,7 +60,6 @@ extension HotelDetailsViewController {
             vcClass: HotelDetailsViewController.self
         )
     }
-
 }
 
 //MARK: - TableView
@@ -106,7 +81,7 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
         
         switch rowModel.sectionType {
         case .hotelImage:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDetailCollectionTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDetailCollectionTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDetailCollectionTableViewCell.self, indexPath: indexPath) as! HotelDetailCollectionTableViewCell
             
             if let images = rowModel.cellModel.first as? [HotelImage] {
                 cell.configure(with: images)
@@ -114,35 +89,42 @@ extension HotelDetailsViewController: UITableViewDataSource, UITableViewDelegate
             return cell
             
         case .hotelDetails:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDetailsTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDetailsTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDetailsTableViewCell.self, indexPath: indexPath) as! HotelDetailsTableViewCell
             cell.configure(hotel: viewModel.hotelModel, delegate: self)
             return cell
             
         case .hotelDescription:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelDescriptionTableViewCell.storyboardIdentifier, for: indexPath) as! HotelDescriptionTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelDescriptionTableViewCell.self, indexPath: indexPath) as! HotelDescriptionTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
             
         case .hotelExtra:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelExtraDetailsTableViewCell.storyboardIdentifier, for: indexPath) as! HotelExtraDetailsTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelExtraDetailsTableViewCell.self, indexPath: indexPath) as! HotelExtraDetailsTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
             
         case .hotelMap:
-            let cell = tableView.dequeueReusableCell(withIdentifier: HotelMapTableViewCell.storyboardIdentifier, for: indexPath) as! HotelMapTableViewCell
+            let cell = tableView.cellAutoIdentifier(HotelMapTableViewCell.self, indexPath: indexPath) as! HotelMapTableViewCell
             cell.configure(dataModel: viewModel.hotelModel)
             return cell
         }
     }
     
-    /// 顯示地圖入口的操作說明。
+    /// 顯示旅宿資料代碼及地圖入口說明，收藏卡片不再佔用空間呈現代碼。
     /// - Parameters:
     ///   - tableView: 明細列表。
     ///   - section: 目前區段。
     /// - Returns: 地圖操作說明，其他區段不顯示。
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        guard self.viewModel.rowModel(at: section)?.sectionType == .hotelMap else { return nil }
-        return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
+        guard let sectionType = self.viewModel.rowModel(at: section)?.sectionType else { return nil }
+        switch sectionType {
+        case .hotelDetails:
+            return "旅宿資料代碼：\(self.viewModel.hotelModel.id)"
+        case .hotelMap:
+            return self.returnsToExplorationMap ? "返回地圖查看" : "查看旅店位置"
+        default:
+            return nil
+        }
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -160,7 +142,9 @@ extension HotelDetailsViewController: HotelDetailsTableViewCellDelegate {
     
     /// 點擊收藏按鈕
     func didTapFavoriteToggle() {
-        RealmManager.shard?.toggleHotelFavorite(viewModel.hotelModel)
+        HMCollectionsFlowController.requestFavoriteChange(self.viewModel.hotelModel, realmManager: RealmManager.shard) { [weak self] in
+            self?.tableView.reloadData()
+        }
     }
     
     /// 點擊 web

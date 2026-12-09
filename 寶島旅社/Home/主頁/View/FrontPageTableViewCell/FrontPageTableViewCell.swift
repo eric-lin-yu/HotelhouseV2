@@ -18,7 +18,6 @@ protocol FrontPageTableViewCellDelegate: AnyObject {
 }
 
 class FrontPageTableViewCell: UITableViewCell {
-    static let cellIdenifier = "FrontPageIdenifier"
     
     weak var delegate: FrontPageTableViewCellDelegate?
     private var hotel: Hotel?

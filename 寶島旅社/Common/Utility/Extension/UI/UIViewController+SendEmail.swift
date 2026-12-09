@@ -9,47 +9,43 @@
 import Foundation
 import MessageUI
 
-extension UIViewController: MFMailComposeViewControllerDelegate {
+extension UIViewController: @retroactive MFMailComposeViewControllerDelegate {
     
     public func sendEmail(email: String) {
 
-        
         // apple E-mail APP
-        let appleBtn = HMCommonAlertAction(title: "Apple 信箱") {
+        let appleBtn = HMCommonAlertManager.Option(title: "Apple 信箱") {
             if MFMailComposeViewController.canSendMail() {
                 let mailController = MFMailComposeViewController()
                 mailController.mailComposeDelegate = self
                 mailController.setToRecipients([email])
                 self.present(mailController, animated: true, completion: nil)
             } else {
-                self.showAlertClosure(title: "通知", message: "您尚未安裝  信箱App", okBtn: "前往下載") {
+                HMCommonAlertManager.showAlert(title: "通知", message: "您尚未安裝  信箱App", primaryButtonTitle: "前往下載", secondaryButtonTitle: "取消", primaryButtonAction: {
                     guard let url = URL(string: "https://apps.apple.com/tw/app/id1108187098") else { return }
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
+                })
             }
         }
 
-        
         // g-mail APP
         // Info內的LSApplicationQueriesSchemes array內，要先新建URL Scheme
-        let googleBtn = HMCommonAlertAction(title: "Gmail 信箱") {
+        let googleBtn = HMCommonAlertManager.Option(title: "Gmail 信箱") {
             // subject: 標題, body： 內容
             let url = URL(string: "googlegmail:///co?subject=Hello&body=Hi&account=\(email)")
             if UIApplication.shared.canOpenURL(url!) {
                 UIApplication.shared.open(url!)
             } else {
-                self.showAlertClosure(title: "通知", message: "您尚未安裝 Gmail 信箱App", okBtn: "前往下載") {
+                HMCommonAlertManager.showAlert(title: "通知", message: "您尚未安裝 Gmail 信箱App", primaryButtonTitle: "前往下載", secondaryButtonTitle: "取消", primaryButtonAction: {
                     guard let url = URL(string: "https://apps.apple.com/tw/app/id422689480") else { return }
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                }
+                })
             }
         }
 
-        
-        HMCommonAlertViewController.showAlert(message: "請選擇欲使用的信箱APP",
-            actions: [appleBtn, googleBtn, HMCommonAlertAction(title: "取消", style: .cancel)],
-            preferredStyle: .actionSheet, sourceView: self.view)
-
+        HMCommonAlertManager.showAlert(message: "請選擇欲使用的信箱APP",
+                                       actions: [appleBtn, googleBtn, HMCommonAlertManager.Option(title: "取消", style: .cancel)],
+                                       preferredStyle: .actionSheet, sourceView: self.view)
     }
     
     // apple郵件使用處理狀況
@@ -74,13 +70,12 @@ extension UIViewController: MFMailComposeViewControllerDelegate {
     }
     
     func goToAppStoreRate() {
-        self.showAlertClosure(title: "通知", message: "如果您喜歡此APP，期盼您能給予評分支持，謝謝您", okBtn: "好的") {
-            let appID = "1547393444"  //上架後的APP ID
+        HMCommonAlertManager.showAlert(title: "通知", message: "如果您喜歡此APP，期盼您能給予評分支持，謝謝您", primaryButtonTitle: "好的", secondaryButtonTitle: "取消", primaryButtonAction: {
+            let appID = ""  //上架後的APP ID
             let appURL = URL(string: "https://itunes.apple.com/us/app/itunes-u/id\(appID)?action=write-review")!
             UIApplication.shared.open(appURL, options: [:],
                                       completionHandler: { (success) in
             })
-        }
+        })
     }
-    
 }

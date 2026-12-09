@@ -1,155 +1,226 @@
-//
-//  CollectionsViewModel.swift
-//  寶島旅社
-//
-//  Created by Eric Lin on 2024/7/21.
-//  Copyright © 2024 Eric Lin. All rights reserved.
-//
-
 import Foundation
+import RealmSwift
 
+enum HMCollectionsViewModelCellType: Int {
+    case collection
+}
+
+struct HMCollectionsViewModelTableViewRowModel {
+    var cellType: Int = HMCollectionsViewModelCellType.collection.rawValue
+    var cellModel: HMCommonCellModel?
+}
+
+@MainActor
 protocol CollectionsViewModelDelegate: AnyObject {
-    /// 當資料更新時通知 View 刷新介面
     func reloadData()
-    /// 當資料讀取失敗時通知 View 顯示錯誤
     func viewModelDidFail()
 }
 
-class CollectionsViewModel {
-    
+/// 搜尋、膠囊、排序與分組均從同一份收藏快照衍生。
+@MainActor
+final class CollectionsViewModel {
     weak var delegate: CollectionsViewModelDelegate?
+    private let realmManager: RealmManager?
     
-    /// 原始的旅店數據
-    private(set) var allHotels: [Hotel] = []
-    /// 搜尋過濾後的旅店數據
-    private var filteredHotels: [Hotel] = []
-    /// 當前的搜尋狀態
-    private var isSearching = false
+    private(set) var items: [HMCollectionItem] = []
+    private(set) var visibleItems: [HMCollectionItem] = []
+    private(set) var filterOptions: [HMCollectionFilterOption] = []
+    private(set) var selectedFilters = Set<HMCollectionFilter>()
+    private(set) var sort: HMCollectionSort = .recent
     
-    /// 依據城市名稱分組後的資料字典 [城市名稱: [旅店陣列]]
-    private var groupedHotels: [String: [Hotel]] = [:]
-    /// 排序後的城市名稱清單（用於 Section 標題）
-    private var cityNames: [String] = []
-    /// 紀錄目前縮合的 Section 集合（儲存城市名稱）
-    private var collapsedSections = Set<String>()
-    
-    /// 當前應使用的資料源
-    private var dataSource: [Hotel] {
-        self.isSearching ? self.filteredHotels : self.allHotels
+    private var noteToken: NotificationToken?
+
+    private var contents: [[HMCollectionsViewModelTableViewRowModel]] = []
+    private var keyword = ""
+
+    var allHotels: [Hotel] { self.items.map(\.hotel) }
+    var visibleHotels: [Hotel] { self.visibleItems.map(\.hotel) }
+    var summary: String {
+        let total = self.items.count
+        let notes = self.items.filter(\.hasNote).count
+        let prefix = self.selectedFilters.isEmpty && self.keyword.isEmpty ? "" : "顯示 \(self.visibleItems.count) / "
+        return "\(prefix)共 \(total) 間・\(notes) 間有筆記"
     }
-    
-    /// 從 Realm 加載旅店數據並進行初始化分組
+    var emptyMessage: String {
+        self.items.isEmpty ? "還沒有收藏旅宿\n到首頁或地圖，收藏想住的地方吧。" : "沒有符合條件的收藏\n試試其他關鍵字，或點選「全部」清除篩選。"
+    }
+
+    init(realmManager: RealmManager?) {
+        self.realmManager = realmManager
+        self.noteToken = realmManager?.sharedRealmObjecgt.objects(HMHotelNoteObject.self).observe { [weak self] change in
+            if case .update = change { self?.loadHotels() }
+        }
+    }
+
+    /// 重新讀取資料但保留搜尋與篩選；不再存在的標籤／地區會自動移除。
     func loadHotels() {
-        guard let realmData = RealmManager.shard?.getHotelsFromRealm() else {
+        guard let manager = self.realmManager else {
             self.delegate?.viewModelDidFail()
             return
         }
-        self.allHotels = realmData
-        updateUIState()
+        let realm = manager.sharedRealmObjecgt
+        let notes = Dictionary(uniqueKeysWithValues: realm.objects(HMHotelNoteObject.self).map {
+            ($0.hotelID, $0.snapshot())
+        })
+        self.items = manager.getHotelsFromRealm().map { hotel in
+            let collectedAt = realm.object(ofType: RLM_CollectionsHotels.self, forPrimaryKey: hotel.id)?.collectedAt
+            return HMCollectionItem(hotel: hotel, note: notes[hotel.id], collectedAt: collectedAt)
+        }
+        let available = Set(self.availableFilters())
+        self.selectedFilters.formIntersection(available)
+        self.updateState()
     }
-    
-    /// 執行關鍵字搜尋
-    /// - Parameter keyword: 搜尋字串
-    /// - Returns: 搜尋到的總數
+
+    /// 搜尋旅宿及筆記內容，回傳套用全部條件後的數量。
     @discardableResult
     func search(keyword: String) -> Int {
-        let normalizedKeyword = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "台", with: "臺")
-        
-        self.isSearching = !normalizedKeyword.isEmpty
-        
-        if self.isSearching {
-            self.filteredHotels = self.allHotels.filter {
-                $0.matches(keyword: normalizedKeyword)
+        self.keyword = HMCollectionItem.normalized(keyword)
+        self.updateState()
+        return self.visibleItems.count
+    }
+
+    /// 地區單選，智慧條件及標籤交集疊加；全部清除膠囊但保留搜尋字。
+    func setFilter(_ filter: HMCollectionFilter) {
+        switch filter {
+        case .all:
+            self.selectedFilters.removeAll()
+        case .region:
+            let wasSelected = self.selectedFilters.contains(filter)
+            self.selectedFilters = self.selectedFilters.filter {
+                if case .region = $0 { return false }
+                return true
             }
-            self.collapsedSections.removeAll() // 搜尋時自動展開
-        } else {
-            self.filteredHotels = []
+            if !wasSelected { self.selectedFilters.insert(filter) }
+        default:
+            if !self.selectedFilters.insert(filter).inserted { self.selectedFilters.remove(filter) }
         }
-        
-        self.updateUIState()
-        return self.dataSource.count
+        self.updateState()
+    }
+
+    /// 更新排序，舊收藏未知日期排在有日期資料之後，以名稱及 ID 穩定排序。
+    func setSort(_ sort: HMCollectionSort) {
+        self.sort = sort
+        self.updateState()
+    }
+
+}
+
+// MARK: - TableView ViewModel Getter
+extension CollectionsViewModel {
+
+    func numberOfTableSections() -> Int {
+        return self.contents.count
     }
     
-    /// 切換指定 Section 的縮合或展開狀態
-    /// - Parameter section: TableView 的 Section 索引
-    func toggleSection(_ section: Int) {
-        let city = self.cityNames[section]
-        if self.collapsedSections.contains(city) {
-            self.collapsedSections.remove(city)
-        } else {
-            self.collapsedSections.insert(city)
-        }
+    func numberOfTableRows(in section: Int) -> Int {
+        guard self.contents.indices.contains(section) else { return 0 }
+        return self.contents[section].count
+    }
+
+    func rowModelAtIndexPath(_ indexPath: IndexPath) -> HMCollectionsViewModelTableViewRowModel? {
+        guard self.contents.indices.contains(indexPath.section),
+              self.contents[indexPath.section].indices.contains(indexPath.row) else { return nil }
+        return self.contents[indexPath.section][indexPath.row]
     }
 }
 
-// MARK: - TableView Data Provider
-
+// MARK: - CellModel
 extension CollectionsViewModel {
-    
-    /// 取得 Section 數量
-    func numberOfSections() -> Int {
-        self.cityNames.count
+
+    /// 使用單一區段承載篩選表頭與平面清單；搜尋零結果仍保留表頭。
+    private func buildViewModel() {
+        guard !self.items.isEmpty else {
+            self.contents = []
+            return
+        }
+        self.contents = [self.visibleItems.map { self.createViewModel(.collection, item: $0) }]
     }
-    
-    /// 取得指定 Section 的資料列數
-    func numberOfRows(in section: Int) -> Int {
-        if isSectionCollapsed(section) { return 0 }
-        return self.groupedHotels[self.cityNames[section]]?.count ?? 0
-    }
-    
-    /// 取得 Section 標題
-    func titleForSection(_ section: Int) -> String {
-        self.cityNames[section]
-    }
-    
-    /// 檢查特定 Section 是否為縮合狀態
-    func isSectionCollapsed(_ section: Int) -> Bool {
-        self.collapsedSections.contains(self.cityNames[section])
-    }
-    
-    /// 取得指定位置的旅店資料
-    func hotel(at indexPath: IndexPath) -> Hotel? {
-        guard indexPath.section < self.cityNames.count else { return nil }
-        let city = self.cityNames[indexPath.section]
-        return self.groupedHotels[city]?[indexPath.row]
+
+    /// 將收藏快照轉為卡片文案與封面來源。
+    private func createViewModel(_ cellType: HMCollectionsViewModelCellType,
+                                 item: HMCollectionItem) -> HMCollectionsViewModelTableViewRowModel {
+        let model: HMCommonCellModel
+        switch cellType {
+        case .collection:
+            let cellModel = CollectionsTableViewCellModel()
+            cellModel.hotel = item.hotel
+            cellModel.titleText = item.displayName
+            cellModel.subTitleText = "\(item.region)  ·  \(item.typeTitle)"
+            
+            if let rating = item.rating {
+                let value = max(0, min(5, rating))
+                cellModel.ratingText = "我的評分  " + String(repeating: "★", count: value)
+                    + String(repeating: "☆", count: 5 - value)
+                cellModel.ratingAccessibilityLabel = "我的評分，\(value) 顆星，滿分 5 顆星"
+            } else {
+                cellModel.ratingText = "我的評分  尚未評分"
+                cellModel.ratingAccessibilityLabel = "我的評分，尚未評分"
+            }
+            
+            cellModel.previewText = item.note?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            cellModel.tagsText = item.tags.map { "#\($0)" }.joined(separator: "  ")
+            cellModel.noteTitle = item.hasNote ? "編輯筆記" : "＋ 新增筆記"
+            
+            let photoCount = item.note?.photoFileNames.count ?? 0
+            cellModel.noteSubtitle = photoCount > 0 ? "\(photoCount) 張照片 · 查看心得 ›" : "評分・照片・心得"
+            cellModel.noteAccessibilityLabel = "\(cellModel.noteTitle)，\(item.displayName)"
+            cellModel.menuAccessibilityLabel = "\(item.displayName)，收藏選單"
+            
+            if let fileName = item.note?.photoFileNames.first,
+               !fileName.isEmpty, fileName != ".", fileName != "..",
+               !fileName.contains("/"), !fileName.contains("\\") {
+                cellModel.localCoverURL = URL.applicationSupportDirectory
+                    .appendingPathComponent("HotelNotePhotos", isDirectory: true).appendingPathComponent(fileName)
+            }
+            cellModel.remoteCoverURL = item.hotel.images.first(where: { !$0.url.isEmpty })?.url
+            model = cellModel
+        }
+        return HMCollectionsViewModelTableViewRowModel(cellType: cellType.rawValue, cellModel: model)
     }
 }
 
-// MARK: - Private
-
+// MARK: - 篩選及排序
 extension CollectionsViewModel {
-    
-    /// 更新內部分組資料並通知 UI 刷新
-    private func updateUIState() {
-        self.groupAndSortHotelsByCity()
+    /// 列出實際存在的地區與標籤，智慧條件固定保留，方便取消零結果篩選。
+    private func availableFilters() -> [HMCollectionFilter] {
+        let regions = Set(self.items.map(\.region)).sorted(by: Self.regionPrecedes)
+        let tags = Set(self.items.flatMap(\.tags)).sorted()
+        return [.all] + regions.map { .region($0) } + [.hasNote, .unrated] + tags.map { .tag($0) }
+    }
+
+    /// 膠囊數量以搜尋結果為基底，不受其他膠囊影響，避免選取後其他地區消失。
+    private func updateState() {
+        let searched = self.items.filter { $0.matches(keyword: self.keyword) }
+        self.filterOptions = self.availableFilters().map { filter in
+            HMCollectionFilterOption(filter: filter, count: searched.filter { filter.matches($0) }.count,
+                                     isSelected: filter == .all ? self.selectedFilters.isEmpty : self.selectedFilters.contains(filter))
+        }
+        self.visibleItems = searched.filter { item in
+            self.selectedFilters.allSatisfy { $0.matches(item) }
+        }.sorted { lhs, rhs in
+            switch self.sort {
+            case .recent:
+                if lhs.collectedAt != rhs.collectedAt {
+                    return (lhs.collectedAt ?? .distantPast) > (rhs.collectedAt ?? .distantPast)
+                }
+            case .rating:
+                if lhs.rating != rhs.rating { return (lhs.rating ?? 0) > (rhs.rating ?? 0) }
+            case .name: break
+            }
+            let comparison = lhs.displayName.localizedStandardCompare(rhs.displayName)
+            return comparison == .orderedSame ? lhs.hotel.id < rhs.hotel.id : comparison == .orderedAscending
+        }
+        self.buildViewModel()
         self.delegate?.reloadData()
     }
-    
-    /// 處理分組邏輯與地理位置排序（北到南）
-    private func groupAndSortHotelsByCity() {
-        // 分組
-        self.groupedHotels = Dictionary(grouping: self.dataSource, by: { $0.region ?? "其他" })
-        
-        // 定義地理順序權重
-        let cityOrder = self.getCityOrder()
-        
-        // 排序城市名
-        self.cityNames = self.groupedHotels.keys.sorted { (a, b) in
-            let wA = cityOrder[a] ?? 99
-            let wB = cityOrder[b] ?? 99
-            return wA != wB ? wA < wB : a < b
-        }
-    }
-    
-    /// 取得台灣縣市地理位置排序表（北到南）
-    private func getCityOrder() -> [String: Int] {
-        return [
-            "基隆市": 1, "臺北市": 2, "台北市": 3, "新北市": 4, "桃園市": 5,
-            "新竹縣": 6, "新竹市": 7, "苗栗縣": 8, "臺中市": 9, "台中市": 10,
-            "彰化縣": 11, "南投縣": 12, "雲林縣": 13, "嘉義縣": 14, "嘉義市": 15,
-            "臺南市": 16, "台南市": 17, "高雄市": 18, "屏東縣": 19, "宜蘭縣": 20,
-            "花蓮縣": 21, "臺東縣": 22, "台東縣": 23, "澎湖縣": 24, "金門縣": 25, "連江縣": 26
-        ]
+
+    /// 由北到南的地區順序，未知地區排最後。
+    private static func regionPrecedes(_ lhs: String, _ rhs: String) -> Bool {
+        let order = ["基隆市", "臺北市", "新北市", "桃園市", "新竹縣", "新竹市", "苗栗縣", "臺中市",
+                     "彰化縣", "南投縣", "雲林縣", "嘉義縣", "嘉義市", "臺南市", "高雄市", "屏東縣",
+                     "宜蘭縣", "花蓮縣", "臺東縣", "澎湖縣", "金門縣", "連江縣"]
+        let a = order.firstIndex(of: lhs) ?? Int.max
+        let b = order.firstIndex(of: rhs) ?? Int.max
+        return a == b ? lhs < rhs : a < b
     }
 }
