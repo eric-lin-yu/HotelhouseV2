@@ -45,11 +45,7 @@ final class HMHotelNoteStayFieldTableViewCell: UITableViewCell {
         self.valueLabel.textAlignment = .center
         self.averageLabel.textColor = .secondaryLabel
         self.inputField.delegate = self
-        let toolbar = UIToolbar()
-        toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
-                        UIBarButtonItem(title: "完成", style: .done, target: self, action: #selector(self.finishEditing))]
-        toolbar.sizeToFit()
-        self.inputField.inputAccessoryView = toolbar
+        self.inputField.inputAccessoryView = HMKeyboardToolbar.make(target: self, action: #selector(self.finishEditing))
         self.errorLabel.textColor = .systemRed
     }
 
