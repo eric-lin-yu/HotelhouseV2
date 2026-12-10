@@ -48,9 +48,18 @@ final class HMHotelNoteViewController: HMBaseViewController {
         
         self.setBackgroundTheme(.saWhite)
 
-        // 鍵盤出現時縮短可捲動區域，讓表頭與內容由同一張表格管理。
-        self.tableView.bottomAnchor.constraint(lessThanOrEqualTo: self.view.keyboardLayoutGuide.topAnchor).isActive = true
+        self.enableKeyboardAvoidanceOnBase(for: self.tableView, extraBottomInset: 20)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.inputDidBeginEditing),
+            name: UITextField.textDidBeginEditingNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.inputDidBeginEditing),
+            name: UITextView.textDidBeginEditingNotification, object: nil)
         self.loadStoredPhotos()
+    }
+
+    /// 鍵盤已開啟時切換輸入欄位，也要同步捲動。
+    @objc private func inputDidBeginEditing(_ notification: Notification) {
+        guard let input = notification.object as? UIView, input.isDescendant(of: self.tableView) else { return }
+        self.refreshKeyboardAvoidanceOnBase()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -158,9 +167,7 @@ extension HMHotelNoteViewController: HMHotelNoteRatingTableViewCellDelegate, HMH
             self.tableView.performBatchUpdates(nil)
             self.tableView.layoutIfNeeded()
         }
-        if let rect = cell.caretRect(in: self.tableView) {
-            self.tableView.scrollRectToVisible(rect.insetBy(dx: 0, dy: -16), animated: false)
-        }
+        self.refreshKeyboardAvoidanceOnBase()
     }
 }
 
