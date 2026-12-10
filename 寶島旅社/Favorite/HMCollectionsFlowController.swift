@@ -2,6 +2,8 @@ import UIKit
 
 enum HMCollectionsMapEntrance {
     case close
+    case note(Hotel)
+    case details(Hotel)
 
     static let description = "HMCollectionsMapEntrance"
 }
@@ -11,12 +13,13 @@ enum HMCollectionsMapEntrance {
 final class HMCollectionsFlowController: HMBaseFlowController {
     private weak var mapViewController: CollectionsMapViewController?
     private var isClosing = false
+    private let hotelFlowController = HMHotelFlowController()
 
     /// 使用當下收藏快照開啟地圖，避免重複呈現或疊在其他 modal 上。
     /// - Parameters:
-    ///   - hotels: 目前收藏旅店。
+    ///   - collections: 目前列表資料與篩選狀態。
     ///   - source: 開啟地圖的收藏頁面。
-    func start(hotels: [Hotel], from source: UIViewController) {
+    func start(collections: CollectionsViewModel, from source: UIViewController) {
         guard self.mapViewController == nil, !self.isClosing,
               source.viewIfLoaded?.window != nil,
               source.presentedViewController == nil,
@@ -24,14 +27,15 @@ final class HMCollectionsFlowController: HMBaseFlowController {
               source.tabBarController?.presentedViewController == nil,
               !source.isBeingDismissed else { return }
         self.startWithViewController(vc: source)
-        let controller = CollectionsMapViewController(viewModel: CollectionsMapViewModel(hotels: hotels))
+        let controller = CollectionsMapViewController(viewModel: CollectionsMapViewModel(collections: collections))
         controller.flowDelegate = self
-        controller.modalPresentationStyle = .fullScreen
+        let navigation = UINavigationController(rootViewController: controller)
+        navigation.modalPresentationStyle = .fullScreen
         self.mapViewController = controller
-        source.present(controller, animated: true)
+        source.present(navigation, animated: true)
     }
 
-    /// 讀取既有筆記或空白草稿後推入筆記頁；本階段僅提供 UI 編輯，不寫入資料庫。
+    /// 讀取既有筆記或空白草稿後推入筆記頁，沿用筆記自動儲存流程。
     /// - Parameters:
     ///   - hotel: 使用者選取的收藏旅宿。
     ///   - realmManager: 收藏資料來源；無法開啟時顯示錯誤。
@@ -65,10 +69,10 @@ final class HMCollectionsFlowController: HMBaseFlowController {
     /// 僅關閉此流程建立的地圖，保留收藏頁與原本的 Tab Bar 狀態。
     private func closeMap() {
         guard !self.isClosing, let controller = self.mapViewController,
-              controller.presentingViewController != nil,
+              let navigation = controller.navigationController, navigation.presentingViewController != nil,
               !controller.isBeingPresented, !controller.isBeingDismissed else { return }
         self.isClosing = true
-        controller.dismiss(animated: true) { [weak self] in
+        navigation.dismiss(animated: true) { [weak self] in
             guard let self else { return }
             self.mapViewController = nil
             self.stViewController = nil
@@ -89,6 +93,12 @@ extension HMCollectionsFlowController: HMFlowControllerDelegate {
               let entrance = requestData[HMCollectionsMapEntrance.description] as? HMCollectionsMapEntrance else { return }
         switch entrance {
         case .close: self.closeMap()
+        case .note(let hotel):
+            guard let controller = self.mapViewController else { return }
+            self.startNote(hotel: hotel, realmManager: RealmManager.shard, from: controller)
+        case .details(let hotel):
+            guard let controller = self.mapViewController else { return }
+            self.hotelFlowController.start(entrance: .details(hotel), from: controller)
         }
     }
 

@@ -307,7 +307,14 @@ extension HMBaseViewController {
         guard let firstResponder = self.view.firstResponderOnBase,
               firstResponder.isDescendant(of: scrollView) else { return }
         
-        let responderFrame = firstResponder.convert(firstResponder.bounds, to: self.view)
+        // 多行筆記可能高於可視區域，應以游標而非整個 TextView 底部避讓。
+        let responderRect: CGRect
+        if let textView = firstResponder as? UITextView, let selection = textView.selectedTextRange {
+            responderRect = textView.caretRect(for: selection.end)
+        } else {
+            responderRect = firstResponder.bounds
+        }
+        let responderFrame = firstResponder.convert(responderRect, to: self.view)
         let visibleMaxY = keyboardFrame.minY - self.keyboardAvoidanceExtraBottomInset
         guard responderFrame.maxY > visibleMaxY else { return }
         

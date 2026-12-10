@@ -166,7 +166,7 @@ extension CollectionsViewController: HMCollectionsHeaderViewDelegate {
             self.view.showToast(text: "目前沒有符合條件的收藏")
             return
         }
-        self.collectionsFlowController.start(hotels: self.viewModel.visibleHotels, from: self)
+        self.collectionsFlowController.start(collections: self.viewModel, from: self)
     }
 
     /// 更新膠囊條件。
