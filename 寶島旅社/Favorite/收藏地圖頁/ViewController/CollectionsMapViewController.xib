@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
         <capability name="Map view configurations" minToolsVersion="14.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
@@ -12,8 +11,13 @@
     <objects>
         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="CollectionsMapViewController" customModule="寶島旅社" customModuleProvider="target">
             <connections>
+                <outlet property="actionBar" destination="actions" id="out-actionBar"/>
+                <outlet property="closeButton" destination="A3M-ep-8WH" id="out-closeButton"/>
                 <outlet property="collectionView" destination="R1m-NL-Biz" id="TMx-Jw-XIm"/>
+                <outlet property="emptyLabel" destination="empty" id="out-emptyLabel"/>
+                <outlet property="filtersView" destination="filters" id="out-filtersView"/>
                 <outlet property="mapView" destination="ybs-bw-q10" id="9Ci-1n-OAh"/>
+                <outlet property="positionLabel" destination="position" id="out-positionLabel"/>
                 <outlet property="view" destination="iN0-l3-epB" id="UaL-x4-g0d"/>
             </connections>
         </placeholder>
@@ -30,25 +34,45 @@
                         <outlet property="delegate" destination="-1" id="KSN-yZ-chR"/>
                     </connections>
                 </mapView>
-                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="A3M-ep-8WH">
-                    <rect key="frame" x="20" y="118" width="36" height="36"/>
+                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="A3M-ep-8WH">
+                    <rect key="frame" x="20" y="59" width="44" height="44"/>
                     <constraints>
-                        <constraint firstAttribute="width" constant="36" id="MeZ-QE-HKg"/>
-                        <constraint firstAttribute="height" constant="36" id="eqJ-Y6-Zfq"/>
+                        <constraint firstAttribute="width" constant="44" id="MeZ-QE-HKg"/>
+                        <constraint firstAttribute="height" constant="44" id="eqJ-Y6-Zfq"/>
                     </constraints>
-                    <state key="normal" title="Button"/>
-                    <buttonConfiguration key="configuration" style="plain" image="iconClosed(R)"/>
+                    <state key="normal">
+                        <color key="titleColor" systemColor="labelColor"/>
+                    </state>
                     <connections>
                         <action selector="closeTapped" destination="-1" eventType="touchUpInside" id="vph-aK-cgf"/>
                     </connections>
                 </button>
-                <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="R1m-NL-Biz">
-                    <rect key="frame" x="0.0" y="634" width="393" height="150"/>
+                <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="filters" customClass="HMCollectionFilterView" customModule="寶島旅社" customModuleProvider="target">
+                    <rect key="frame" x="0.0" y="108" width="393" height="40"/>
+                </view>
+                <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="actions" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
+                    <rect key="frame" x="317" y="187" width="56" height="40"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="56" id="eKT-3l-SuL"/>
+                    </constraints>
+                </view>
+                <label opaque="NO" contentMode="scaleToFill" text="0 / 0" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="position">
+                    <rect key="frame" x="309" y="554" width="64" height="26"/>
+                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                </label>
+                <label opaque="NO" contentMode="scaleToFill" text="沒有符合條件的收藏" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="empty">
+                    <rect key="frame" x="24" y="428.33333333333331" width="345" height="20.333333333333314"/>
+                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                </label>
+                <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="R1m-NL-Biz">
+                    <rect key="frame" x="0.0" y="588" width="393" height="200"/>
                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                     <constraints>
-                        <constraint firstAttribute="height" constant="150" id="Ygu-wD-uLj"/>
+                        <constraint firstAttribute="height" constant="200" id="Z14-aC-7Lx"/>
                     </constraints>
-                    <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="chS-zx-MVh">
+                    <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="10" minimumInteritemSpacing="10" id="chS-zx-MVh">
                         <size key="itemSize" width="128" height="128"/>
                         <size key="headerReferenceSize" width="0.0" height="0.0"/>
                         <size key="footerReferenceSize" width="0.0" height="0.0"/>
@@ -64,25 +88,40 @@
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
             <constraints>
                 <constraint firstItem="A3M-ep-8WH" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" id="CwN-2c-8iD"/>
+                <constraint firstItem="actions" firstAttribute="top" secondItem="filters" secondAttribute="bottom" constant="10" id="D2U-p1-Ef4"/>
                 <constraint firstItem="R1m-NL-Biz" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="FGN-4b-0DK"/>
-                <constraint firstItem="R1m-NL-Biz" firstAttribute="bottom" secondItem="vUN-kp-3ea" secondAttribute="bottom" id="Hqy-WH-AWX"/>
+                <constraint firstItem="filters" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="Gwn-o1-hj3"/>
                 <constraint firstAttribute="bottom" secondItem="ybs-bw-q10" secondAttribute="bottom" id="QMW-t2-3HS"/>
                 <constraint firstItem="A3M-ep-8WH" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="20" id="YWX-oe-LxK"/>
+                <constraint firstItem="vUN-kp-3ea" firstAttribute="bottom" secondItem="R1m-NL-Biz" secondAttribute="bottom" constant="30" id="YXM-XO-ISA"/>
                 <constraint firstItem="R1m-NL-Biz" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="aGC-x3-7u6"/>
                 <constraint firstItem="ybs-bw-q10" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="eAw-i7-rgO"/>
                 <constraint firstItem="ybs-bw-q10" firstAttribute="top" secondItem="iN0-l3-epB" secondAttribute="top" id="fLj-mq-fjD"/>
+                <constraint firstItem="filters" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="g4d-gM-h6e"/>
+                <constraint firstItem="position" firstAttribute="bottom" secondItem="R1m-NL-Biz" secondAttribute="top" constant="-8" id="hm-c-18"/>
+                <constraint firstItem="position" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" constant="-20" id="hm-c-19"/>
+                <constraint firstItem="position" firstAttribute="width" constant="64" id="hm-c-20"/>
+                <constraint firstItem="position" firstAttribute="height" constant="26" id="hm-c-21"/>
+                <constraint firstItem="empty" firstAttribute="centerX" secondItem="vUN-kp-3ea" secondAttribute="centerX" id="hm-c-22"/>
+                <constraint firstItem="empty" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" id="hm-c-23"/>
+                <constraint firstItem="empty" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="24" id="hm-c-24"/>
+                <constraint firstItem="empty" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" constant="-24" id="hm-c-25"/>
+                <constraint firstItem="vUN-kp-3ea" firstAttribute="trailing" secondItem="actions" secondAttribute="trailing" constant="20" id="q4B-Pn-zHY"/>
+                <constraint firstItem="filters" firstAttribute="top" secondItem="A3M-ep-8WH" secondAttribute="bottom" constant="5" id="wBa-3f-CuP"/>
                 <constraint firstItem="ybs-bw-q10" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="y77-2r-hsM"/>
             </constraints>
             <point key="canvasLocation" x="96.946564885496173" y="126.7605633802817"/>
         </view>
     </objects>
     <resources>
-        <image name="iconClosed(R)" width="24" height="24"/>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemOrangeColor">
-            <color red="1" green="0.55294117647058827" blue="0.15686274509803921" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
