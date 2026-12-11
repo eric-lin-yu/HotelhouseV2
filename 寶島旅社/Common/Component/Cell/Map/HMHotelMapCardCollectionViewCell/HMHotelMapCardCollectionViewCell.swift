@@ -7,7 +7,7 @@ protocol HMHotelMapCellDelegate: AnyObject {
     func onMapDetailsAction(hotel: Hotel)
 }
 
-final class HotelMapCollectionViewCell: UICollectionViewCell {
+final class HMHotelMapCardCollectionViewCell: UICollectionViewCell {
     @IBOutlet private weak var containerView: UIView!
     @IBOutlet private weak var hotelImageView: UIImageView!
     @IBOutlet private weak var nameLabel: UILabel!
@@ -20,6 +20,10 @@ final class HotelMapCollectionViewCell: UICollectionViewCell {
     
     weak var delegate: HMHotelMapCellDelegate?
     
+    @IBOutlet private weak var navigationButton: UIButton!
+    @IBOutlet private weak var detailsButton: UIButton!
+    @IBOutlet private weak var previewStack: UIStackView!
+    private var isSearchResult = false
     private var hotel: Hotel?
     private var imageTask: Task<Void, Never>?
     private var requestID = UUID()
@@ -45,7 +49,12 @@ final class HotelMapCollectionViewCell: UICollectionViewCell {
     deinit { self.imageTask?.cancel() }
 
     /// 呈現 ViewModel 已整理的個人收藏資料，圖片載入以識別碼防止重用錯置。
-    func configure(with model: HMHotelMapCellModel) {
+    func configure(with model: HMHotelMapCellModel, isSearchResult: Bool = false) {
+        self.isSearchResult = isSearchResult
+        self.detailsButton.isEnabled = true
+        self.navigationButton.isHidden = !isSearchResult
+        self.previewStack.isHidden = isSearchResult
+        self.ratingLabel.isHidden = isSearchResult
         self.hotel = model.hotel
         self.nameLabel.text = model.titleText
         self.addressLabel.text = model.subTitleText
@@ -54,6 +63,27 @@ final class HotelMapCollectionViewCell: UICollectionViewCell {
         self.previewLabel.text = model.previewText
         self.photoCountLabel.text = model.photoCountText
         self.noteButton.setTitle(model.noteTitle, for: .normal)
+        
+        var primary = UIButton.Configuration.filled()
+        primary.title = model.noteTitle
+        primary.image = UIImage(systemName: isSearchResult && model.noteTitle == "收藏" ? "heart" : "pencil")
+        primary.imagePadding = 6
+        primary.baseBackgroundColor = isSearchResult ? .secondarySystemBackground : .label
+        primary.baseForegroundColor = isSearchResult ? .label : .systemBackground
+        primary.cornerStyle = .medium
+        self.noteButton.configuration = primary
+        
+        var secondary = UIButton.Configuration.filled()
+        secondary.title = isSearchResult ? "路線規劃" : "詳細資料 ›"
+        secondary.baseBackgroundColor = isSearchResult ? .label : .secondarySystemBackground
+        secondary.baseForegroundColor = isSearchResult ? .systemBackground : .label
+        secondary.cornerStyle = .medium
+        
+        self.detailsButton.configuration = secondary
+        self.detailsButton.setTitle(isSearchResult ? "路線規劃" : "詳細資料 ›", for: .normal)
+        self.navigationButton.setTitle("", for: .normal)
+        self.navigationButton.setImage(UIImage(systemName: "location"), for: .normal)
+        self.navigationButton.accessibilityLabel = "導航"
         self.imageTask?.cancel()
         let id = UUID()
         self.requestID = id
@@ -64,6 +94,14 @@ final class HotelMapCollectionViewCell: UICollectionViewCell {
             guard !Task.isCancelled, let self, self.requestID == id else { return }
             self.hotelImageView.image = image
         }
+    }
+
+    /// 只更新路線按鈕，不重載封面或替換互動中的卡片。
+    func updateRoute(isLoading: Bool, hasRoute: Bool) {
+        guard self.isSearchResult else { return }
+        self.detailsButton.configuration?.title = hasRoute ? "清除路線" : "路線規劃"
+        self.detailsButton.configuration?.showsActivityIndicator = isLoading
+        self.detailsButton.isEnabled = !isLoading
     }
 
     /// 定位回報只刷新距離，不重新載入封面與卡片內容。

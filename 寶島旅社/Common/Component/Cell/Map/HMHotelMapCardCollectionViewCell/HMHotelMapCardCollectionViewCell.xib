@@ -77,19 +77,10 @@
                                             </label>
                                         </subviews>
                                     </stackView>
-                                    <stackView contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="buttons">
+                                    <stackView contentMode="scaleToFill" distribution="fill" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="buttons">
                                         <rect key="frame" x="0.0" y="194" width="308" height="44" />
                                         <subviews>
-                                            <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="navigate">
-                                                <rect key="frame" x="0.0" y="0.0" width="98.666666666666671" height="44" />
-                                                <fontDescription key="fontDescription" type="system" pointSize="13" />
-                                                <state key="normal" title="導航">
-                                                    <color key="titleColor" systemColor="systemOrangeColor" />
-                                                </state>
-                                                <connections>
-                                                    <action selector="navigate:" destination="gTV-IL-0wX" eventType="touchUpInside" id="act-navigate" />
-                                                </connections>
-                                            </button>
+                                            
                                             <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="note">
                                                 <rect key="frame" x="104.66666666666666" y="0.0" width="98.666666666666657" height="44" />
                                                 <fontDescription key="fontDescription" type="system" pointSize="13" />
@@ -110,9 +101,21 @@
                                                     <action selector="details:" destination="gTV-IL-0wX" eventType="touchUpInside" id="act-details" />
                                                 </connections>
                                             </button>
+<button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="navigate">
+                                                <rect key="frame" x="0.0" y="0.0" width="98.666666666666671" height="44" />
+                                                <fontDescription key="fontDescription" type="system" pointSize="13" />
+                                                <state key="normal" title="導航">
+                                                    <color key="titleColor" systemColor="systemOrangeColor" />
+                                                </state>
+                                                <connections>
+                                                    <action selector="navigate:" destination="gTV-IL-0wX" eventType="touchUpInside" id="act-navigate" />
+                                                </connections>
+                                            </button>
                                         </subviews>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="44" id="hm-c-3" />
+                                            <constraint firstItem="note" firstAttribute="width" secondItem="details" secondAttribute="width" id="action-equal-width" />
+                                            <constraint firstItem="navigate" firstAttribute="width" constant="44" priority="999" id="navigation-width" />
                                         </constraints>
                                     </stackView>
                                 </subviews>
@@ -137,6 +140,9 @@
             </constraints>
             <size key="customSize" width="340" height="270" />
             <connections>
+                <outlet property="navigationButton" destination="navigate" id="out-navigationButton" />
+                <outlet property="detailsButton" destination="details" id="out-detailsButton" />
+                <outlet property="previewStack" destination="preview-stack" id="out-previewStack" />
                 <outlet property="addressLabel" destination="address" id="out-addressLabel" />
                 <outlet property="containerView" destination="card" id="out-containerView" />
                 <outlet property="distanceLabel" destination="distance" id="out-distanceLabel" />
