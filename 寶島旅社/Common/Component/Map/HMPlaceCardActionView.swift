@@ -41,10 +41,12 @@ enum HMPlaceCardAction: Equatable {
 struct HMPlaceCardActionModel {
     let action: HMPlaceCardAction
     let title: String
+    let isSelected: Bool
 
-    init(action: HMPlaceCardAction, title: String? = nil) {
+    init(action: HMPlaceCardAction, title: String? = nil, isSelected: Bool = false) {
         self.action = action
         self.title = title ?? action.title
+        self.isSelected = isSelected
     }
 }
 
@@ -71,7 +73,7 @@ final class HMPlaceCardActionView: UIStackView {
             let action = self.actions[index]
             button.tag = index
             button.configuration?.title = action.title
-            button.configuration?.image = UIImage(systemName: action.action.symbol)
+            button.configuration?.image = UIImage(systemName: action.action == .favorite && action.isSelected ? "heart.fill" : action.action.symbol)
             // 位置決定視覺層級；兩顆按鈕時仍維持白、綠。
             let isEmphasized = index == 1
             button.configuration?.baseBackgroundColor = isEmphasized ? .sageGreen : .white
@@ -80,7 +82,10 @@ final class HMPlaceCardActionView: UIStackView {
             button.configuration?.showsActivityIndicator = false
             button.isEnabled = true
             button.accessibilityLabel = action.action == .note ? action.title : action.action.accessibilityTitle
-            button.accessibilityValue = nil
+            if action.action == .favorite {
+                button.accessibilityLabel = action.isSelected ? "取消收藏" : "收藏"
+            }
+            button.accessibilityValue = action.isSelected ? "已收藏" : nil
             button.addTarget(self, action: #selector(self.onButtonAction(_:)), for: .touchUpInside)
         }
         self.isHidden = self.actions.isEmpty
