@@ -128,7 +128,7 @@ extension HMMapSettingsViewModel {
         switch cellType {
         case .searchRadius:
             let cellModel = HMSettingTableViewCellModel()
-            cellModel.titleText = "搜尋範圍"
+            cellModel.titleText = "預設搜尋範圍"
             cellModel.rightText = self.mapPreferences.radius.title
             cellModel.cellStyle = .arrow
             model = cellModel

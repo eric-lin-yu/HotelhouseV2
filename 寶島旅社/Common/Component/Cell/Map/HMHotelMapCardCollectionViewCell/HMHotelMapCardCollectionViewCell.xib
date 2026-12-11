@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<device id="retina6_12" orientation="portrait" appearance="light"/>
+<dependencies>
+<plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+<capability name="System colors in document resources" minToolsVersion="11.0"/>
+<capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+</dependencies><objects>
+<placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+<placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+<collectionViewCell clipsSubviews="YES" reuseIdentifier="HMHotelMapCardCollectionViewCell" id="cell" customClass="HMHotelMapCardCollectionViewCell" customModule="寶島旅社" customModuleProvider="target">
+    <rect key="frame" x="0" y="0" width="340" height="200"/>
+    <view key="contentView" clipsSubviews="YES" contentMode="center">
+        <rect key="frame" x="0" y="0" width="340" height="200"/>
+        <autoresizingMask key="autoresizingMask"/>
+        <subviews>
+            <view translatesAutoresizingMaskIntoConstraints="NO" id="card" customClass="HMPlaceCardView" customModule="寶島旅社" customModuleProvider="target">
+                <rect key="frame" x="4" y="4" width="332" height="192"/>
+            </view>
+        </subviews>
+    </view>
+    <constraints>
+        <constraint firstItem="card" firstAttribute="leading" secondItem="cell" secondAttribute="leading" constant="4" id="left"/>
+        <constraint firstItem="card" firstAttribute="trailing" secondItem="cell" secondAttribute="trailing" constant="-4" id="right"/>
+        <constraint firstItem="card" firstAttribute="top" secondItem="cell" secondAttribute="top" constant="4" id="top"/>
+        <constraint firstItem="card" firstAttribute="bottom" secondItem="cell" secondAttribute="bottom" constant="-4" id="bottom"/>
+    </constraints>
+    <connections><outlet property="cardView" destination="card" id="out-card"/></connections>
+</collectionViewCell>
+</objects></document>

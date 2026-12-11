@@ -23,11 +23,7 @@ final class HMHotelNoteTextTableViewCell: UITableViewCell {
         self.textView.textContainer.lineFragmentPadding = 0
         self.textView.accessibilityLabel = "住宿筆記"
         
-        let toolbar = UIToolbar()
-        toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace),
-                        UIBarButtonItem(title: "完成", style: .done, target: self, action: #selector(self.finishEditing))]
-        toolbar.sizeToFit()
-        self.textView.inputAccessoryView = toolbar
+        self.textView.inputAccessoryView = HMKeyboardToolbar.make(target: self, action: #selector(self.finishEditing))
     }
 
     override func layoutSubviews() {
