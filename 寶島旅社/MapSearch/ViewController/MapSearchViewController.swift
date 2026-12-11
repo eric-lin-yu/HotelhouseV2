@@ -3,12 +3,16 @@ import MapKit
 
 final class MapSearchViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
+    
     @IBOutlet private weak var mapView: MKMapView!
     @IBOutlet private weak var radiusButton: UIButton!
     @IBOutlet private weak var collectionView: UICollectionView!
-    private let collectionsFlowController = HMCollectionsFlowController()
-    private var cardWidth: CGFloat = 0
+    @IBOutlet private weak var positionLabel: UILabel!
     @IBOutlet private weak var actionBar: HMActionBarView!
+    
+    private var cardWidth: CGFloat = 0
+    private var isPanningMap = false
+   
     private let locationManager = CLLocationManager()
     private let viewModel: MapSearchViewModel
     private var circleOverlay: MKCircle?
@@ -60,6 +64,11 @@ final class MapSearchViewController: HMBaseViewController {
         self.locationManager.delegate = self
         self.locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         self.actionBar.delegate = self
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(self.onMapPanAction(_:)))
+        pan.cancelsTouchesInView = false
+        pan.delegate = self
+        self.mapView.addGestureRecognizer(pan)
+        self.mapView.insetsLayoutMarginsFromSafeArea = false
         self.collectionView.decelerationRate = .fast
         self.collectionView.contentInsetAdjustmentBehavior = .never
         self.radiusButton.accessibilityLabel = "搜尋半徑與結果筆數"
@@ -95,7 +104,6 @@ final class MapSearchViewController: HMBaseViewController {
             layout.sectionInset = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
             layout.invalidateLayout()
         }
-        self.mapView.layoutMargins = UIEdgeInsets(top: 64, left: 24, bottom: 180, right: 88)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -128,6 +136,7 @@ final class MapSearchViewController: HMBaseViewController {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationBarHidden(false, animated: animated)
         
+        self.isPanningMap = false
         self.refreshTask?.cancel()
         self.dataTask?.cancel()
         self.cancelPlanning()
@@ -156,6 +165,7 @@ final class MapSearchViewController: HMBaseViewController {
     }
 
     private func refreshAnnotations() {
+        guard !self.isPanningMap else { return }
         // 路線預覽期間保留目的地與路線，不因自動縮放重新搜尋或移除標記。
         guard self.routeOverlay == nil else {
             self.updateResults()
@@ -281,10 +291,7 @@ final class MapSearchViewController: HMBaseViewController {
                 self.circleOverlay = nil
                 self.routeOverlay = route.polyline
                 self.mapView.addOverlay(route.polyline, level: .aboveRoads)
-                self.mapView.setVisibleMapRect(route.polyline.boundingMapRect,
-                                               edgePadding: UIEdgeInsets(top: view.safeAreaInsets.top + 70, left: 40,
-                                                                         bottom: view.safeAreaInsets.bottom + 190, right: 100),
-                                               animated: true)
+                self.fitRoute(route.polyline)
             } catch {
                 guard !Task.isCancelled else { return }
                 view.showToast(text: "路徑規劃失敗，請稍後重試")
@@ -292,6 +299,26 @@ final class MapSearchViewController: HMBaseViewController {
             self.isPlanningRoute = false
             self.updateActions()
         }
+    }
+
+    /// 依實際卡片與工具列邊界只留必要空間，避免與 layoutMargins 重複放大。
+    private func fitRoute(_ polyline: MKPolyline) {
+        self.view.layoutIfNeeded()
+        let bounds = self.mapView.bounds
+        let radiusFrame = self.radiusButton.convert(self.radiusButton.bounds, to: self.mapView)
+        let cardsFrame = self.positionLabel.convert(self.positionLabel.bounds, to: self.mapView)
+        let toolbarFrame = self.actionBar.convert(self.actionBar.bounds, to: self.mapView)
+        let padding = UIEdgeInsets(
+            top: self.radiusButton.isHidden ? self.view.safeAreaInsets.top + 12 : radiusFrame.maxY + 12,
+            left: 16,
+            bottom: self.collectionView.isHidden ? self.view.safeAreaInsets.bottom + 12 : bounds.maxY - cardsFrame.minY + 12,
+            right: bounds.maxX - toolbarFrame.minX + 12
+        )
+        let camera = self.mapView.camera
+        camera.pitch = 0
+        camera.heading = 0
+        self.mapView.setCamera(camera, animated: false)
+        self.mapView.setVisibleMapRect(polyline.boundingMapRect, edgePadding: padding, animated: true)
     }
 
     private func cancelPlanning() {
@@ -497,9 +524,19 @@ extension MapSearchViewController: UICollectionViewDataSource, UICollectionViewD
             }
         })
         self.radiusButton.showsMenuAsPrimaryAction = true
+        let isEmpty = self.viewModel.filteredHotels.isEmpty
+        self.collectionView.isHidden = isEmpty
+        self.positionLabel.isHidden = isEmpty
         self.collectionView.reloadData()
+        self.collectionView.layoutIfNeeded()
         if let index = self.viewModel.filteredHotels.firstIndex(where: { $0.id == self.viewModel.selectedHotel?.id }) {
             self.collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .centeredHorizontally, animated: false)
+        }
+        self.updatePositionLabel()
+        if let pin = self.mapView.annotations.compactMap({ $0 as? HotelAnnotation })
+            .first(where: { $0.hotelID == self.viewModel.selectedHotel?.id }),
+           !self.mapView.selectedAnnotations.contains(where: { $0 === pin }) {
+            self.mapView.selectAnnotation(pin, animated: false)
         }
         for pin in self.mapView.annotations.compactMap({ $0 as? HotelAnnotation }) {
             if let marker = self.mapView.view(for: pin) as? HMHotelMapAnnotationView { self.style(marker, for: pin) }
@@ -534,6 +571,20 @@ extension MapSearchViewController: UICollectionViewDataSource, UICollectionViewD
         self.selectResult(hotel)
     }
 
+    /// 以目前顯示的卡片更新頁碼，不把頁碼變更當成圖針選取。
+    private func updatePositionLabel() {
+        let count = self.viewModel.filteredHotels.count
+        self.positionLabel.isHidden = count == 0
+        let step = max(1, self.cardWidth + 12)
+        let index = min(max(0, count - 1), max(0, Int((self.collectionView.contentOffset.x / step).rounded())))
+        self.positionLabel.text = "\(count == 0 ? 0 : index + 1) / \(count)"
+        self.positionLabel.accessibilityLabel = "第 \(count == 0 ? 0 : index + 1) 間，共 \(count) 間旅宿"
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        self.updatePositionLabel()
+    }
+
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { self.finishResultScroll() }
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         if !decelerate { self.finishResultScroll() }
@@ -561,8 +612,10 @@ extension MapSearchViewController: UICollectionViewDataSource, UICollectionViewD
     /// 依明確操作導向對應流程，不再將路線操作當成詳細資料事件。
     func onMapCardAction(_ action: HMPlaceCardAction, hotel: Hotel, sourceView: UIView) {
         switch action {
-        case .favorite, .note:
-            self.onMapNoteAction(hotel: hotel)
+        case .favorite:
+            self.onMapFavoriteAction(hotel: hotel)
+        case .note:
+            break
         case .route:
             self.onMapRouteAction(hotel: hotel)
         case .navigation:
@@ -572,15 +625,10 @@ extension MapSearchViewController: UICollectionViewDataSource, UICollectionViewD
         }
     }
 
-    /// 已收藏開啟筆記，未收藏沿用統一儲存入口。
-    func onMapNoteAction(hotel: Hotel) {
-        self.selectResult(hotel)
-        if RealmManager.shard?.isHotelFavorited(id: hotel.id) == true {
-            self.collectionsFlowController.startNote(hotel: hotel, realmManager: RealmManager.shard, from: self)
-        } else {
-            HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard) { [weak self] in
-                self?.updateResults()
-            }
+    /// 搜尋頁直接切換收藏；取消沿用既有的筆記資料刪除確認。
+    private func onMapFavoriteAction(hotel: Hotel) {
+        HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard) { [weak self] in
+            self?.updateResults()
         }
     }
 
@@ -594,5 +642,38 @@ extension MapSearchViewController: UICollectionViewDataSource, UICollectionViewD
     func onMapNavigationAction(hotel: Hotel, sourceView: UIView) {
         self.selectResult(hotel)
         self.showNavigation(from: sourceView)
+    }
+}
+
+// MARK: - 手動地圖操作
+extension MapSearchViewController: UIGestureRecognizerDelegate {
+    /// 觀察手動平移；程式縮放路線不會觸發此手勢。
+    @objc private func onMapPanAction(_ gesture: UIPanGestureRecognizer) {
+        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
+            self.isPanningMap = false
+            self.mapView(self.mapView, regionDidChangeAnimated: false)
+            return
+        }
+        guard gesture.state == .began else { return }
+        self.isPanningMap = true
+        self.refreshTask?.cancel()
+        self.cancelPlanning()
+        self.finishLocationRequest()
+        self.clearRoute()
+        self.viewModel.setSelectionCleared()
+        for annotation in self.mapView.selectedAnnotations {
+            self.mapView.deselectAnnotation(annotation, animated: false)
+        }
+        for pin in self.mapView.annotations.compactMap({ $0 as? HotelAnnotation }) {
+            if let marker = self.mapView.view(for: pin) as? HMHotelMapAnnotationView {
+                self.style(marker, for: pin)
+            }
+        }
+    }
+
+    /// 觀察手勢與 MapKit 內建平移同時執行，不攔截地圖互動。
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
     }
 }
