@@ -92,7 +92,7 @@ final class CollectionsMapViewModel: CollectionsViewModelDelegate {
             model.isFavorited = true
             model.actions = [.init(action: .note), .init(action: .details)]
             model.hasNote = item.hasNote
-            model.pinSummary = "我的 \(item.rating.map { String(format: "%.1f", Double($0)) } ?? "未評分")・\(item.hasNote ? "有筆記" : "無筆記")"
+            model.pinSummary = "\(item.rating.map { String(format: "%.1f", Double($0)) } ?? "未評分")・\(item.hasNote ? "有筆記" : "無筆記")"
             model.localCoverURL = card.localCoverURL
             model.remoteCoverURL = card.remoteCoverURL
             if let location = self.location {

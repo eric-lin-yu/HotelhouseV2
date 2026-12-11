@@ -29,7 +29,7 @@
                     <fontDescription key="fontDescription" type="system" pointSize="16"/>
                 </label>
             </subviews>
-            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+            <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <constraints>
                 <constraint firstAttribute="bottom" secondItem="meta" secondAttribute="bottom" constant="8" id="GaO-VY-dNM"/>
                 <constraint firstItem="name" firstAttribute="leading" secondItem="root" secondAttribute="leading" constant="20" id="exb-8C-Tg4"/>
