@@ -13,7 +13,8 @@
             <connections>
                 <outlet property="view" destination="iN0-l3-epB" id="out-view" />
                 <outlet property="mapView" destination="5Sj-rC-WdH" id="out-mapView" />
-                <outlet property="mapSegmentedControl" destination="map-type" id="out-mapSegmentedControl" />
+                <outlet property="radiusButton" destination="map-type" id="out-radius" />
+                <outlet property="collectionView" destination="results" id="out-results" />
                 <outlet property="actionBar" destination="action-bar" id="out-actionBar" />
             </connections>
         </placeholder>
@@ -29,33 +30,46 @@
                         <outlet property="delegate" destination="-1" id="map-delegate" />
                     </connections>
                 </mapView>
-                <segmentedControl selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="map-type">
-                    <rect key="frame" x="106.5" y="74" width="180" height="40" />
-                    <color key="backgroundColor" systemColor="secondarySystemBackgroundColor" />
-                    <segments>
-                        <segment title="標準" />
-                        <segment title="混合" />
-                    </segments>
-                    <connections>
-                        <action selector="mapTypeChanged:" destination="-1" eventType="valueChanged" id="map-type-action" />
-                    </connections>
-                </segmentedControl>
+                <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="map-type">
+                    <rect key="frame" x="16" y="74" width="180" height="44" />
+                    <state key="normal" title="1 公里內 0 間 ▾" />
+                </button>
                 <view translatesAutoresizingMaskIntoConstraints="NO" id="action-bar" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
                     <rect key="frame" x="321" y="350" width="56" height="168" />
                 </view>
+<collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="results">
+                    <rect key="frame" x="0.0" y="588" width="393" height="200"/>
+                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="160" id="Z14-aC-7Lx"/>
+                    </constraints>
+                    <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="10" minimumInteritemSpacing="10" id="chS-zx-MVh">
+                        <size key="itemSize" width="128" height="128"/>
+                        <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                        <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                        <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                    </collectionViewFlowLayout>
+                    <connections>
+                        <outlet property="dataSource" destination="-1" id="3Cb-5i-NNg"/>
+                        <outlet property="delegate" destination="-1" id="i6S-ma-0HF"/>
+                    </connections>
+                </collectionView>
             </subviews>
             <viewLayoutGuide key="safeArea" id="vUN-kp-3ea" />
             <color key="backgroundColor" systemColor="systemBackgroundColor" />
             <constraints>
+                <constraint firstItem="results" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="results-left" />
+                <constraint firstItem="results" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="results-right" />
+                <constraint firstItem="results" firstAttribute="bottom" secondItem="vUN-kp-3ea" secondAttribute="bottom" constant="-8" id="results-bottom" />
                 <constraint firstItem="5Sj-rC-WdH" firstAttribute="leading" secondItem="iN0-l3-epB" secondAttribute="leading" id="9rp-va-qOg" />
                 <constraint firstItem="5Sj-rC-WdH" firstAttribute="trailing" secondItem="iN0-l3-epB" secondAttribute="trailing" id="roh-Za-Spx" />
                 <constraint firstAttribute="bottom" secondItem="5Sj-rC-WdH" secondAttribute="bottom" id="seT-rY-MPH" />
                 <constraint firstItem="5Sj-rC-WdH" firstAttribute="top" secondItem="iN0-l3-epB" secondAttribute="top" id="t20-1r-MYo" />
                 <constraint firstItem="map-type" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" constant="12" id="map-typetop" />
-                <constraint firstItem="map-type" firstAttribute="centerX" secondItem="vUN-kp-3ea" secondAttribute="centerX" constant="0" id="map-typecenterX" />
+                <constraint firstItem="map-type" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="16" id="map-typecenterX" />
                 <constraint firstItem="action-bar" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" constant="-16" id="action-bartrailing" />
-                <constraint firstItem="action-bar" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="0" id="action-barcenterY" />
-                <constraint firstItem="map-type" firstAttribute="width" constant="180" id="map-typewidth" />
+                <constraint firstItem="action-bar" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="-60" id="action-barcenterY" />
+                
                 <constraint firstItem="map-type" firstAttribute="height" constant="40" id="map-typeheight" />
                 <constraint firstItem="action-bar" firstAttribute="width" constant="56" id="action-barwidth" />
             </constraints>

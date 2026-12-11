@@ -5,7 +5,9 @@ final class HMHotelMapCellModel: HMCommonCellModel {
     var ratingText = ""
     var previewText = ""
     var photoCountText = ""
-    var noteTitle = "＋ 新增筆記"
+    var actions: [HMPlaceCardActionModel] = [.init(action: .note), .init(action: .details)]
+    var showsPersonalSummary = true
+    var isFavorited = false
     var distanceText = "距離 —"
     var pinSummary = ""
     var hasNote = false

@@ -71,6 +71,13 @@ final class CollectionsMapViewModel: CollectionsViewModelDelegate {
         self.models.indices.contains(index) ? self.models[index] : nil
     }
 
+    /// 建立圖針專用呈現模型，不讓 View 依賴卡片模型。
+    func annotationModel(for hotelID: String) -> HMHotelMapAnnotationModel? {
+        guard let model = self.models.first(where: { $0.hotel?.id == hotelID }) else { return nil }
+        return HMHotelMapAnnotationModel(title: model.titleText, summary: model.pinSummary,
+            status: model.hasNote ? .noted : .favorite, isSelected: hotelID == self.selectedID)
+    }
+
     /// 重建卡片顯示資料並保留仍存在的標記物件。
     private func buildViewModel() {
         self.models = self.collections.visibleItems.enumerated().compactMap { index, item in
@@ -82,7 +89,8 @@ final class CollectionsMapViewModel: CollectionsViewModelDelegate {
             model.ratingText = card.ratingText
             model.previewText = card.previewText.isEmpty ? (item.hasNote ? "已記錄住宿資訊" : "記下這次住宿的心得") : card.previewText
             model.photoCountText = "\(item.note?.photoFileNames.count ?? 0) 張照片"
-            model.noteTitle = item.hasNote ? "筆記" : "＋ 新增筆記"
+            model.isFavorited = true
+            model.actions = [.init(action: .note), .init(action: .details)]
             model.hasNote = item.hasNote
             model.pinSummary = "我的 \(item.rating.map { String(format: "%.1f", Double($0)) } ?? "未評分")・\(item.hasNote ? "有筆記" : "無筆記")"
             model.localCoverURL = card.localCoverURL

@@ -1,8 +1,15 @@
-//
-//  HMHotelMapAnnotationModel.swift
-//  寶島旅社
-//
-//  Created by App開發部-林則佑[Eric.Lin] on 2026/12/11.
-//  Copyright © 2026 Eric Lin. All rights reserved.
-//
+import Foundation
 
+/// 圖針專用呈現資料，不依賴卡片或 MapKit 的 annotation 物件。
+struct HMHotelMapAnnotationModel {
+    enum Status {
+        case standard
+        case favorite
+        case noted
+    }
+
+    let title: String
+    let summary: String
+    let status: Status
+    let isSelected: Bool
+}

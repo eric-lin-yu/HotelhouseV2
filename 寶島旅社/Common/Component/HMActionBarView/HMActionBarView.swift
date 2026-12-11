@@ -1,4 +1,5 @@
 import UIKit
+import MapKit
 
 /// 操作列可觸發的動作類型，支援 `Hashable`
 enum HMActionBarAction: Hashable {
@@ -127,6 +128,34 @@ final class HMActionBarView: CustomView {
         }
         self.isHidden = items.isEmpty
         self.invalidateIntrinsicContentSize()
+    }
+
+    /// 地圖頁共用定位與圖層操作
+    func configureMap(mapType: MKMapType, showsAllFavorites: Bool = false, hasFavorites: Bool = true) {
+        var items = [
+            HMActionBarItem(action: .userLocation,
+                            symbol: "location.viewfinder",
+                            title: "我的位置"),
+            HMActionBarItem(action: .custom("layers"),
+                            symbol: "square.3.layers.3d",
+                            title: "圖層",
+                            menuItems: [HMActionBarMenuItem(id: "standard",
+                                                            title: "標準",
+                                                            isSelected: mapType == .standard),
+                                        
+                                        HMActionBarMenuItem(id: "hybrid",
+                                                            title: "混合",
+                                                            isSelected: mapType == .hybrid)
+                                       ])
+        ]
+        if showsAllFavorites {
+            // 收藏地圖顯示
+            items.append(HMActionBarItem(action: .custom("fit"),
+                                         symbol: "arrow.up.left.and.arrow.down.right",
+                                         title: "顯示全部收藏",
+                                         isEnabled: hasFavorites))
+        }
+        self.configure(with: items)
     }
 
     /// 回報一般按鈕操作及呈現 popover 所需的來源 view。

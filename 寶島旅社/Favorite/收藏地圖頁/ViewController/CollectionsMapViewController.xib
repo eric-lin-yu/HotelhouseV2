@@ -37,7 +37,7 @@
                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="A3M-ep-8WH">
                     <rect key="frame" x="20" y="59" width="44" height="44"/>
                     <constraints>
-                        <constraint firstAttribute="width" constant="44" id="MeZ-QE-HKg"/>
+                        <constraint firstAttribute="width" constant="84" id="MeZ-QE-HKg"/>
                         <constraint firstAttribute="height" constant="44" id="eqJ-Y6-Zfq"/>
                     </constraints>
                     <state key="normal">
@@ -88,7 +88,7 @@
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
             <constraints>
                 <constraint firstItem="A3M-ep-8WH" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" id="CwN-2c-8iD"/>
-                <constraint firstItem="actions" firstAttribute="top" secondItem="filters" secondAttribute="bottom" constant="10" id="D2U-p1-Ef4"/>
+                <constraint firstItem="actions" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="-60" id="D2U-p1-Ef4"/>
                 <constraint firstItem="R1m-NL-Biz" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="FGN-4b-0DK"/>
                 <constraint firstItem="filters" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="Gwn-o1-hj3"/>
                 <constraint firstAttribute="bottom" secondItem="ybs-bw-q10" secondAttribute="bottom" id="QMW-t2-3HS"/>

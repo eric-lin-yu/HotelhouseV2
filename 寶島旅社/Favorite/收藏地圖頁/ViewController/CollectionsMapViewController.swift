@@ -45,7 +45,7 @@ final class CollectionsMapViewController: HMBaseViewController {
         self.locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         self.mapView.showsUserLocation = true
         self.mapView.pointOfInterestFilter = MKPointOfInterestFilter(including: [.publicTransport, .parking])
-        self.mapView.register(HMCollectionAnnotationView.self, forAnnotationViewWithReuseIdentifier: "favorite")
+        self.mapView.register(HMHotelMapAnnotationView.self, forAnnotationViewWithReuseIdentifier: "favorite")
         self.collectionView.decelerationRate = .fast
         self.collectionView.contentInsetAdjustmentBehavior = .never
         var close: UIButton.Configuration
@@ -100,14 +100,7 @@ final class CollectionsMapViewController: HMBaseViewController {
 
     /// 配置圖層選單與共用工具列。
     private func configureActions() {
-        self.actionBar.configure(with: [
-            HMActionBarItem(action: .userLocation, symbol: "location.viewfinder", title: "我的位置"),
-            HMActionBarItem(action: .custom("fit"), symbol: "arrow.up.left.and.arrow.down.right", title: "顯示全部收藏", isEnabled: !self.viewModel.annotations.isEmpty),
-            HMActionBarItem(action: .custom("layers"), symbol: "square.3.layers.3d", title: "圖層", menuItems: [
-                HMActionBarMenuItem(id: "standard", title: "標準", isSelected: self.mapView.mapType == .standard),
-                HMActionBarMenuItem(id: "hybrid", title: "混合", isSelected: self.mapView.mapType == .hybrid)
-            ])
-        ])
+        self.actionBar.configureMap(mapType: self.mapView.mapType, showsAllFavorites: true, hasFavorites: !self.viewModel.annotations.isEmpty)
     }
 
     /// 以目前篩選結果縮放，不將已排除旅宿重新加入地圖。
@@ -138,15 +131,14 @@ final class CollectionsMapViewController: HMBaseViewController {
         self.collectionView.scrollToItem(at: IndexPath(item: index, section: 0), at: .centeredHorizontally, animated: animated)
     }
 
-    /// 更新位置指示與可見針；封面照片只在街區尺度使用。
+    /// 更新位置指示與可見圖針的選取狀態。
     private func updateSelectionUI() {
         let count = self.viewModel.models.count
         self.positionLabel.text = "\(self.viewModel.selectedIndex().map { $0 + 1 } ?? 0) / \(count)"
-        let showsPhoto = self.mapView.region.span.latitudeDelta < 0.015
         for pin in self.viewModel.annotations {
-            guard let view = self.mapView.view(for: pin) as? HMCollectionAnnotationView,
-                  let model = self.viewModel.models.first(where: { $0.hotel?.id == pin.hotelID }) else { continue }
-            view.configure(with: model, selected: pin.hotelID == self.viewModel.selectedID, showsPhoto: showsPhoto)
+            guard let view = self.mapView.view(for: pin) as? HMHotelMapAnnotationView,
+                  let model = self.viewModel.annotationModel(for: pin.hotelID) else { continue }
+            view.configure(with: model)
         }
     }
 
@@ -207,7 +199,7 @@ extension CollectionsMapViewController: HMCollectionsMapViewModelDelegate, HMCol
     /// 定位只更新可見卡片距離，不重載、不移動目前卡片。
     func didUpdateDistances() {
         for indexPath in self.collectionView.indexPathsForVisibleItems {
-            guard let cell = self.collectionView.cellForItem(at: indexPath) as? HotelMapCollectionViewCell,
+            guard let cell = self.collectionView.cellForItem(at: indexPath) as? HMHotelMapCardCollectionViewCell,
                   let model = self.viewModel.model(at: indexPath.item) else { continue }
             cell.updateDistance(model.distanceText)
         }
@@ -224,22 +216,36 @@ extension CollectionsMapViewController: HMCollectionsMapViewModelDelegate, HMCol
 
 // MARK: - 地圖與卡片同步
 extension CollectionsMapViewController: MKMapViewDelegate, UICollectionViewDataSource, UICollectionViewDelegate {
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { self.viewModel.models.count }
+    
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { self.viewModel.models.count
+    }
+    
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.cellAutoIdentifier(HotelMapCollectionViewCell.self, indexPath: indexPath) as! HotelMapCollectionViewCell
+        let cell = collectionView.cellAutoIdentifier(HMHotelMapCardCollectionViewCell.self, indexPath: indexPath) as! HMHotelMapCardCollectionViewCell
         if let model = self.viewModel.model(at: indexPath.item) { cell.configure(with: model) }
         cell.delegate = self
         return cell
     }
+    
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         self.isScrollingFromPin = false
         self.dragStartIndex = self.centeredCardIndex() ?? 0
     }
-    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { self.finishCardScroll() }
-    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-        if !decelerate { self.finishCardScroll() }
+    
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        self.finishCardScroll()
     }
-    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) { self.isScrollingFromPin = false }
+    
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate {
+            self.finishCardScroll()
+        }
+    }
+    
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        self.isScrollingFromPin = false
+    }
+    
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         guard !self.viewModel.models.isEmpty else { return }
         let step = self.cardWidth + 12
@@ -261,11 +267,13 @@ extension CollectionsMapViewController: MKMapViewDelegate, UICollectionViewDataS
             return view
         }
         guard let pin = annotation as? HMCollectionMapAnnotation,
-              let model = self.viewModel.models.first(where: { $0.hotel?.id == pin.hotelID }) else { return nil }
-        let view = mapView.dequeueReusableAnnotationView(withIdentifier: "favorite", for: pin) as! HMCollectionAnnotationView
-        view.configure(with: model, selected: pin.hotelID == self.viewModel.selectedID, showsPhoto: mapView.region.span.latitudeDelta < 0.015)
+              let model = self.viewModel.annotationModel(for: pin.hotelID) else { return nil }
+        let view = mapView.dequeueReusableAnnotationView(withIdentifier: "favorite", for: pin) as! HMHotelMapAnnotationView
+        view.clusteringIdentifier = "HMFavorite"
+        view.configure(with: model)
         return view
     }
+    
     func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
         if let cluster = view.annotation as? MKClusterAnnotation {
             self.mapView.showAnnotations(cluster.memberAnnotations, animated: true)
@@ -276,7 +284,10 @@ extension CollectionsMapViewController: MKMapViewDelegate, UICollectionViewDataS
         self.scrollToSelection(animated: true)
         self.updateSelectionUI()
     }
-    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { self.updateSelectionUI() }
+    
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        self.updateSelectionUI()
+    }
 }
 
 // MARK: - 工具列與定位
@@ -329,6 +340,16 @@ extension CollectionsMapViewController: HMActionBarViewDelegate, CLLocationManag
 
 // MARK: - 卡片操作
 extension CollectionsMapViewController: HMHotelMapCellDelegate {
+    /// 收藏卡片只提供筆記與詳細資料；導頁仍由既有流程管理。
+    func onMapCardAction(_ action: HMPlaceCardAction, hotel: Hotel, sourceView: UIView) {
+        switch action {
+        case .note: self.onMapNoteAction(hotel: hotel)
+        case .details: self.onMapDetailsAction(hotel: hotel)
+        case .navigation: self.onMapNavigationAction(hotel: hotel, sourceView: sourceView)
+        case .favorite, .route: break
+        }
+    }
+
     func onMapNavigationAction(hotel: Hotel, sourceView: UIView) {
         let apple = HMCommonAlertManager.Option(title: "Apple 地圖") { [weak self] in
             if !MapSearchViewModel.mapItem(for: hotel).openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving]) {
