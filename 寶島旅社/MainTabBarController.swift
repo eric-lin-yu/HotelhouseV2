@@ -56,8 +56,8 @@ class MainTabBarController: UITabBarController {
     // 初始化 TabBar
     private func setUpChildViewControllers() {
         // 首頁
-        let frontPageViewModel = FrontPageViewModel()
-        let firstViewController = FrontPageViewController(viewModel: frontPageViewModel)
+        let frontPageViewModel = HMExploreViewModel()
+        let firstViewController = HMExploreViewController(viewModel: frontPageViewModel)
         self.addChildViewController(childController: firstViewController,
                                     title: "首頁",
                                     image: "briefcase.fill",

@@ -1,5 +1,5 @@
 //
-//  ViewController.swift
+//  HMExploreViewController.swift
 //  寶島旅社
 //
 //  Created by Eric Lin. on 2022/10/12.
@@ -9,7 +9,7 @@ import UIKit
 import MessageUI
 import SkeletonView
 
-class FrontPageViewController: HMBaseViewController {
+class HMExploreViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
     @IBOutlet weak var tableView: UITableView!
     
@@ -22,17 +22,17 @@ class FrontPageViewController: HMBaseViewController {
         return view
     }()
     
-    private var viewModel: FrontPageViewModel
+    private var viewModel: HMExploreViewModel
 
-    private var frontPageViewStatus: FrontPageViewStatus = .searchView {
+    private var frontPageViewStatus: HMExploreViewStatus = .searchView {
         didSet {
             self.updateSearchViewState()
         }
     }
     
-    init(viewModel: FrontPageViewModel) {
+    init(viewModel: HMExploreViewModel) {
         self.viewModel = viewModel
-        super.init(nibName: FrontPageViewController.className, bundle: nil)
+        super.init(nibName: HMExploreViewController.className, bundle: nil)
     }
     
     required init?(coder: NSCoder) {
@@ -73,8 +73,7 @@ class FrontPageViewController: HMBaseViewController {
 }
 
 // MARK: - Private
-
-extension FrontPageViewController {
+extension HMExploreViewController {
     
     /// 設定 Search View
     private func setupSearchView() {
@@ -173,10 +172,10 @@ extension FrontPageViewController {
 
 //MARK: - TableView
 // SkeletonTableViewDataSource change UITableViewDataSource
-extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDelegate {
+extension HMExploreViewController: SkeletonTableViewDataSource, UITableViewDelegate {
     // skeletonView
     func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
-        return skeletonView.registerCellAutoIdentifier(FrontPageTableViewCell.self)
+        return skeletonView.registerCellAutoIdentifier(HMExploreTableViewCell.self)
     }
     
     // show skeletonView
@@ -189,7 +188,7 @@ extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDeleg
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.cellAutoIdentifier(FrontPageTableViewCell.self, indexPath: indexPath) as! FrontPageTableViewCell
+        let cell = tableView.cellAutoIdentifier(HMExploreTableViewCell.self, indexPath: indexPath) as! HMExploreTableViewCell
         
         let hotel = viewModel.hotel(at: indexPath.row)
         cell.configure(with: hotel)
@@ -206,9 +205,8 @@ extension FrontPageViewController: SkeletonTableViewDataSource, UITableViewDeleg
     }
 }
 
-// MARK: - FrontPageViewModelDelegate
-
-extension FrontPageViewController: FrontPageViewModelDelegate {
+// MARK: - HMExploreViewModelDelegate
+extension HMExploreViewController: HMExploreViewModelDelegate {
 
     func reloadData() {
         self.tableView.reloadData()
@@ -236,9 +234,8 @@ extension FrontPageViewController: FrontPageViewModelDelegate {
     }
 }
 
-//MARK: - FrontPageTableViewCellDelegate
-
-extension FrontPageViewController: FrontPageTableViewCellDelegate {
+//MARK: - HMExploreTableViewCellDelegate
+extension HMExploreViewController: HMExploreTableViewCellDelegate {
 
     /// 撥打電話。
     func cellDidTapPhone(_ hotel: Hotel) {
@@ -258,8 +255,7 @@ extension FrontPageViewController: FrontPageTableViewCellDelegate {
 }
 
 // MARK: - HotelSearchViewDelegate
-
-extension FrontPageViewController: HotelSearchViewDelegate {
+extension HMExploreViewController: HotelSearchViewDelegate {
     
     func hotelSearchViewDidTapSearch(_ view: HotelSearchView, keyword: String) {
         // 執行搜尋並取得是否有結果

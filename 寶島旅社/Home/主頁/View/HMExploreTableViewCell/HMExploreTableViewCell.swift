@@ -1,5 +1,5 @@
 //
-//  FrontPageTableViewCell.swift
+//  HMExploreTableViewCell.swift
 //  寶島旅社
 //
 //  Created by Eric Lin on 2022/11/15.
@@ -8,7 +8,7 @@
 
 import UIKit
 
-protocol FrontPageTableViewCellDelegate: AnyObject {
+protocol HMExploreTableViewCellDelegate: AnyObject {
     /// 點擊電話按鈕
     func cellDidTapPhone(_ hotel: Hotel)
     /// 點擊 web 按鈕
@@ -17,9 +17,9 @@ protocol FrontPageTableViewCellDelegate: AnyObject {
     func cellDidTapFavorite(_ hotel: Hotel)
 }
 
-class FrontPageTableViewCell: UITableViewCell {
+class HMExploreTableViewCell: UITableViewCell {
     
-    weak var delegate: FrontPageTableViewCellDelegate?
+    weak var delegate: HMExploreTableViewCellDelegate?
     private var hotel: Hotel?
     
     @IBOutlet weak var hotelimageView: UIImageView!
@@ -102,7 +102,7 @@ class FrontPageTableViewCell: UITableViewCell {
 }
 
 //MARK: - Action
-extension FrontPageTableViewCell {
+extension HMExploreTableViewCell {
     
     @IBAction func phoneTapped() {
         guard let hotel else { return }

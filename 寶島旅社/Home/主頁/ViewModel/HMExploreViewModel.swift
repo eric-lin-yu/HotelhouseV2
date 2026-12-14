@@ -1,5 +1,5 @@
 //
-//  FrontPageViewModel.swift
+//  HMExploreViewModel.swift
 //  寶島旅社
 //
 //  Created by wistronits on 2025/12/18.
@@ -9,14 +9,14 @@
 import Foundation
 
 @MainActor
-protocol FrontPageViewModelDelegate: AnyObject {
+protocol HMExploreViewModelDelegate: AnyObject {
     func reloadData()
     func viewModelDidFail(_ error: Error)
     func presentUpdateSuggestion(serverTime: String)
 }
 
 @MainActor
-class FrontPageViewModel {
+class HMExploreViewModel {
     
     private var dataChangesTask: Task<Void, Never>?
 
@@ -39,7 +39,7 @@ class FrontPageViewModel {
         self.delegate?.reloadData()
     }
 
-    weak var delegate: FrontPageViewModelDelegate?
+    weak var delegate: HMExploreViewModelDelegate?
     
     private(set) var allHotels: [Hotel] = []
     private(set) var filteredHotels: [Hotel] = []
