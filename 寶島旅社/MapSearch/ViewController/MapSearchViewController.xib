@@ -13,8 +13,8 @@
             <connections>
                 <outlet property="actionBar" destination="action-bar" id="out-actionBar"/>
                 <outlet property="collectionView" destination="results" id="out-results"/>
-                <outlet property="positionLabel" destination="z2H-De-5NZ" id="out-positionLabel"/>
                 <outlet property="mapView" destination="5Sj-rC-WdH" id="out-mapView"/>
+                <outlet property="positionLabel" destination="z2H-De-5NZ" id="out-positionLabel"/>
                 <outlet property="radiusButton" destination="map-type" id="out-radius"/>
                 <outlet property="view" destination="iN0-l3-epB" id="out-view"/>
             </connections>
@@ -36,7 +36,10 @@
                     <state key="normal" title="1 公里內 0 間 ▾"/>
                 </button>
                 <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="action-bar" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
-                    <rect key="frame" x="321" y="350" width="56" height="168"/>
+                    <rect key="frame" x="327" y="350" width="50" height="168"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="50" id="4bv-2y-L6k"/>
+                    </constraints>
                 </view>
                 <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="results">
                     <rect key="frame" x="0.0" y="628" width="393" height="160"/>
@@ -72,7 +75,6 @@
                 <constraint firstItem="vUN-kp-3ea" firstAttribute="trailing" secondItem="z2H-De-5NZ" secondAttribute="trailing" constant="20" id="Wn7-cS-W53"/>
                 <constraint firstItem="action-bar" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="-60" id="action-barcenterY"/>
                 <constraint firstItem="action-bar" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" constant="-16" id="action-bartrailing"/>
-                <constraint firstItem="action-bar" firstAttribute="width" constant="56" id="action-barwidth"/>
                 <constraint firstItem="map-type" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="16" id="map-typecenterX"/>
                 <constraint firstItem="map-type" firstAttribute="height" constant="40" id="map-typeheight"/>
                 <constraint firstItem="map-type" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" constant="12" id="map-typetop"/>

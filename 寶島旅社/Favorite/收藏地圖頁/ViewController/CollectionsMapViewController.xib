@@ -35,7 +35,7 @@
                     </connections>
                 </mapView>
                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="A3M-ep-8WH">
-                    <rect key="frame" x="20" y="59" width="44" height="44"/>
+                    <rect key="frame" x="20" y="59" width="84" height="44"/>
                     <constraints>
                         <constraint firstAttribute="width" constant="84" id="MeZ-QE-HKg"/>
                         <constraint firstAttribute="height" constant="44" id="eqJ-Y6-Zfq"/>
@@ -49,12 +49,6 @@
                 </button>
                 <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="filters" customClass="HMCollectionFilterView" customModule="寶島旅社" customModuleProvider="target">
                     <rect key="frame" x="0.0" y="108" width="393" height="40"/>
-                </view>
-                <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="actions" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
-                    <rect key="frame" x="317" y="187" width="56" height="40"/>
-                    <constraints>
-                        <constraint firstAttribute="width" constant="56" id="eKT-3l-SuL"/>
-                    </constraints>
                 </view>
                 <label opaque="NO" contentMode="scaleToFill" text="0 / 0" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="position">
                     <rect key="frame" x="309" y="554" width="64" height="26"/>
@@ -83,12 +77,18 @@
                         <outlet property="delegate" destination="-1" id="i6S-ma-0HF"/>
                     </connections>
                 </collectionView>
+                <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="actions" customClass="HMActionBarView" customModule="寶島旅社" customModuleProvider="target">
+                    <rect key="frame" x="323" y="406" width="50" height="40"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="50" id="eKT-3l-SuL"/>
+                    </constraints>
+                </view>
             </subviews>
             <viewLayoutGuide key="safeArea" id="vUN-kp-3ea"/>
             <color key="backgroundColor" systemColor="systemBackgroundColor"/>
             <constraints>
+                <constraint firstItem="actions" firstAttribute="centerY" secondItem="iN0-l3-epB" secondAttribute="centerY" id="4jS-W0-tSb"/>
                 <constraint firstItem="A3M-ep-8WH" firstAttribute="top" secondItem="vUN-kp-3ea" secondAttribute="top" id="CwN-2c-8iD"/>
-                <constraint firstItem="actions" firstAttribute="centerY" secondItem="vUN-kp-3ea" secondAttribute="centerY" constant="-60" id="D2U-p1-Ef4"/>
                 <constraint firstItem="R1m-NL-Biz" firstAttribute="trailing" secondItem="vUN-kp-3ea" secondAttribute="trailing" id="FGN-4b-0DK"/>
                 <constraint firstItem="filters" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" id="Gwn-o1-hj3"/>
                 <constraint firstAttribute="bottom" secondItem="ybs-bw-q10" secondAttribute="bottom" id="QMW-t2-3HS"/>
