@@ -79,9 +79,9 @@ class HMExploreTableViewCell: UITableViewCell {
             self.hotelimageView.image = image ?? UIImage(named: "iconError")
         }
         
-        // 星級
-        self.gradeLabel.isHidden = hotel.hotelClass == .unknown
-        self.gradeLabel.text = hotel.hotelClass.starDescription
+        // API 類別不代表星級；類型由 hotleCalssLabel 呈現。
+        self.gradeLabel.isHidden = true
+        self.gradeLabel.text = nil
         
         // 價格
         self.priceLabel.text = "：\(hotel.priceDisplayText)"

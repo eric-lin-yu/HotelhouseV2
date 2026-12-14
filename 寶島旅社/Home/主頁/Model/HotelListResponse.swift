@@ -242,9 +242,29 @@ struct Hotel: Codable {
                        zipCode: zipcode)
     }
     
-    /// 價格顯示邏輯：若高低價相同則顯示單一價，不同則顯示區間
+    /// 有效參考價格；零或負值代表未提供，不參與價格篩選與排序。
+    var referencePriceRange: ClosedRange<Int>? {
+        let prices = [self.lowestPrice, self.ceilingPrice].filter { $0 > 0 }
+        guard let lower = prices.min(), let upper = prices.max() else { return nil }
+        return lower...upper
+    }
+
+    /// 顯示有效價格與參考提示；單邊缺值不補成零元。
     var priceDisplayText: String {
-        return lowestPrice != ceilingPrice ? "\(lowestPrice) ~ \(ceilingPrice)" : "\(ceilingPrice)"
+        guard let range = self.referencePriceRange else { return "未提供" }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        let lower = formatter.string(from: NSNumber(value: range.lowerBound)) ?? String(range.lowerBound)
+        let upper = formatter.string(from: NSNumber(value: range.upperBound)) ?? String(range.upperBound)
+        let amount: String
+        if self.lowestPrice > 0 && self.ceilingPrice <= 0 {
+            amount = "\(lower) 起"
+        } else if self.lowestPrice <= 0 && self.ceilingPrice > 0 {
+            amount = "最高 \(upper)"
+        } else {
+            amount = range.lowerBound == range.upperBound ? lower : "\(lower)–\(upper)"
+        }
+        return "NT$ \(amount)（僅供參考）"
     }
 
     /// 完整的地址字串 
@@ -326,19 +346,4 @@ enum HotelClass: String, Codable  {
         }
     }
     
-    /// 星級顯示格式
-    var starDescription: String {
-        switch self {
-        case .international:  
-            return "★☆☆☆"
-        case .generalTourist:
-            return "★★☆☆"
-        case .generalHotel:
-            return "★★★☆"
-        case .homestay:
-            return "★★★★"
-        case .unknown:
-            return ""
-        }
-    }
 }
