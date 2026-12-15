@@ -20,7 +20,8 @@ class HMExploreViewModel {
     
     private var dataChangesTask: Task<Void, Never>?
 
-    init() {
+    init(hotels: [Hotel] = []) {
+        self.allHotels = hotels
         self.dataChangesTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
                 guard !Task.isCancelled else { return }
@@ -34,9 +35,7 @@ class HMExploreViewModel {
     /// 使用新的實際資料重新套用目前搜尋條件，不發出網路請求。
     private func setHotelDataChanged() {
         self.allHotels = HotelDataManager.shared.allHotels
-        self.filteredHotels = self.currentKeyword.isEmpty ? [] :
-            self.allHotels.filter { $0.matches(keyword: self.currentKeyword) }
-        self.delegate?.reloadData()
+        self.applySearchCriteria()
     }
 
     weak var delegate: HMExploreViewModelDelegate?
@@ -52,20 +51,35 @@ class HMExploreViewModel {
         filteredHotels[index]
     }
     
-    private var isLoading = false
-    private var currentKeyword = ""
+    private(set) var isLoading = false
+    private(set) var loadErrorMessage: String?
+    private(set) var searchCriteria: HMExploreSearchCriteria?
 
+    var hasSearched: Bool { self.searchCriteria != nil }
+    var searchSummary: String { self.searchCriteria?.summary ?? "" }
+
+    /// 以目前資料重新計算結果；未查詢時保持空列表。
+    private func applySearchCriteria() {
+        self.filteredHotels = self.searchCriteria?.results(in: self.allHotels) ?? []
+        self.delegate?.reloadData()
+    }
+
+    /// 載入旅宿資料並回報等待與失敗狀態，避免查詢期間誤顯示零結果。
     func fetchDataIfNeeded() {
         guard !isLoading else { return }
-        isLoading = true
+        self.isLoading = true
+        self.loadErrorMessage = nil
+        self.delegate?.reloadData()
         Task {
-            defer { isLoading = false }
+            defer {
+                self.isLoading = false
+                self.delegate?.reloadData()
+            }
             let manager = HotelDataManager.shared
             do {
                 try await manager.loadData()
                 allHotels = manager.allHotels
-                filteredHotels = currentKeyword.isEmpty ? [] : allHotels.filter { $0.matches(keyword: currentKeyword) }
-                delegate?.reloadData()
+                self.applySearchCriteria()
                 if manager.usesOfflineData && !manager.isUpdatedToday {
                     manager.checkVersion { result in
                         if case .needUpdate(let serverTime) = result {
@@ -74,32 +88,28 @@ class HMExploreViewModel {
                     }
                 }
             } catch {
-                delegate?.viewModelDidFail(error)
+                self.loadErrorMessage = "資料讀取失敗，請重新搜尋或稍後再試"
+                self.delegate?.viewModelDidFail(error)
             }
         }
     }
 
-    /// 執行搜尋並回傳是否有結果
-    func search(keyword: String) -> Bool {
-        let normalizedKeyword = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "台", with: "臺")
-        
-        currentKeyword = normalizedKeyword
-        if normalizedKeyword.isEmpty {
-            self.filteredHotels = []
-            return false
-        }
-        
-        // 執行過濾
-        let results = allHotels.filter { $0.matches(keyword: normalizedKeyword) }
-        
-        if results.isEmpty {
-            return false
-        } else {
-            self.filteredHotels = results
-            self.delegate?.reloadData()
-            return true
-        }
+    /// 提交完整查詢條件，零結果也更新資料並通知畫面。
+    func setSearchCriteria(_ criteria: HMExploreSearchCriteria) {
+        self.searchCriteria = criteria
+        self.applySearchCriteria()
     }
-    
+
+    /// 相容現有搜尋入口；空白輸入清空結果，非空白輸入支援多詞搜尋。
+    /// - Returns: 本次查詢是否有符合條件的旅宿。
+    func search(keyword: String) -> Bool {
+        let criteria = HMExploreSearchCriteria(keyword: keyword)
+        guard !criteria.keywords.isEmpty else {
+            self.searchCriteria = nil
+            self.applySearchCriteria()
+            return false
+        }
+        self.setSearchCriteria(criteria)
+        return !self.filteredHotels.isEmpty
+    }
 }

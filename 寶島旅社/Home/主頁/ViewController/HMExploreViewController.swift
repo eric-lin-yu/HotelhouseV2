@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import CoreLocation
 import MessageUI
 import SkeletonView
 
@@ -15,21 +16,11 @@ class HMExploreViewController: HMBaseViewController {
     
     @IBOutlet private weak var showSearchButton: UIButton!
     
-    private lazy var searchView: HotelSearchView = {
-        let view = HotelSearchView()
-        view.delegate = self
-        view.isHidden = true
-        return view
-    }()
-    
+    @IBOutlet private weak var searchContainer: UIView!
+    @IBOutlet private weak var emptyLabel: UILabel!
+    private var searchController: HMExploreSearchViewController?
     private var viewModel: HMExploreViewModel
 
-    private var frontPageViewStatus: HMExploreViewStatus = .searchView {
-        didSet {
-            self.updateSearchViewState()
-        }
-    }
-    
     init(viewModel: HMExploreViewModel) {
         self.viewModel = viewModel
         super.init(nibName: HMExploreViewController.className, bundle: nil)
@@ -75,98 +66,52 @@ class HMExploreViewController: HMBaseViewController {
 // MARK: - Private
 extension HMExploreViewController {
     
-    /// 設定 Search View
+    /// 首次進入嵌入正式搜尋頁；結果頁沿用現有列表。
     private func setupSearchView() {
         self.configureSearchButton()
-        
-        view.addSubview(searchView)
-        self.searchView.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            self.searchView.topAnchor.constraint(equalTo: view.topAnchor),
-            self.searchView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            self.searchView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            self.searchView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
-        
-        self.updateSearchViewState()
-    }
-    
-    /// 更新 UI 狀態
-    private func updateSearchViewState() {
-        switch self.frontPageViewStatus {
-        case .searchView:
-            // viewModel.numberOfRows == 0 代表沒資料
-            let hasData = viewModel.numberOfRows > 0
-            self.searchView.show(canCancel: hasData)
-            
-        case .resultTableView:
-            self.searchView.hide(force: true)
-            self.startLoadingSkeleton()
+        guard !self.viewModel.hasSearched else {
+            self.searchContainer.isHidden = true
+            return
         }
+        let controller = self.makeSearchController()
+        self.searchController = controller
+        self.addChild(controller)
+        controller.view.frame = self.searchContainer.bounds
+        controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        self.searchContainer.addSubview(controller.view)
+        controller.didMove(toParent: self)
+        self.showSearchButton.isHidden = true
+        self.tableView.isHidden = true
     }
-    
-    /// 執行 Skeleton 動畫邏輯
-    private func startLoadingSkeleton() {
-        // 顯示動畫
-        self.tableView.showAnimatedGradientSkeleton()
-        
-        // 1 秒後關閉
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-            guard let self = self else { return }
-            
-            self.tableView.stopSkeletonAnimation()
-            self.view.hideSkeleton(reloadDataAfter: true, transition: .crossDissolve(0.25))
-            
-            // 滾動回頂部，確保使用者從第一筆看起
-            if self.viewModel.numberOfRows > 0 {
-                self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
-            }
-        }
+
+    /// 每次建立獨立草稿；取消 sheet 不會修改結果頁的條件。
+    private func makeSearchController() -> HMExploreSearchViewController {
+        let model = HMExploreSearchViewModel(criteria: self.viewModel.searchCriteria,
+                                             defaults: .standard, locationManager: CLLocationManager(),
+                                             radius: HMMapPreferences.shared.radius)
+        let controller = HMExploreSearchViewController(viewModel: model)
+        controller.delegate = self
+        return controller
     }
-    
-    /// 套用搜尋膠囊的系統玻璃效果與舊版替代樣式。
+
+    /// 使用摘要按鈕重新搜尋；篩選膠囊於下一階段整合。
     private func configureSearchButton() {
-        var configuration: UIButton.Configuration
-        if #available(iOS 26.0, *) {
-            configuration = .glass()
-        } else {
-            configuration = .tinted()
-            configuration.baseBackgroundColor = .sageGreen
-        }
-        configuration.cornerStyle = .capsule
-        configuration.image = self.makeSearchButtonImage()
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
+        var configuration = self.showSearchButton.configuration
+        configuration?.title = self.viewModel.hasSearched
+            ? "\(self.viewModel.searchSummary)　\(self.viewModel.numberOfRows) 間 ›" : "搜尋旅宿"
         self.showSearchButton.configuration = configuration
-        self.showSearchButton.accessibilityLabel = "搜尋旅宿"
+        self.showSearchButton.accessibilityLabel = configuration?.title
         self.showSearchButton.accessibilityHint = "開啟旅宿搜尋畫面"
-        self.showSearchButton.accessibilityIdentifier = "home.search"
     }
 
-    /// 將搜尋圖示與角色圖片合成原生按鈕圖片，避免自訂子視圖干擾系統內容層級。
-    /// - Returns: 保留原始配色、依螢幕解析度繪製的搜尋入口圖片。
-    private func makeSearchButtonImage() -> UIImage {
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 136, height: 44))
-        return renderer.image { _ in
-            let items: [(UIImage?, CGRect)] = [
-                (UIImage(systemName: "magnifyingglass")?.withTintColor(.systemOrange, renderingMode: .alwaysOriginal),
-                 CGRect(x: 0, y: 6, width: 32, height: 32)),
-                (UIImage(named: "粉紅兔兔"), CGRect(x: 32, y: 0, width: 52, height: 44)),
-                (UIImage(named: "P助"), CGRect(x: 84, y: 0, width: 52, height: 44))
-            ]
-            for (image, bounds) in items {
-                guard let image, image.size.width > 0, image.size.height > 0 else { continue }
-                let scale = min(bounds.width / image.size.width, bounds.height / image.size.height)
-                let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-                image.draw(in: CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
-                                      width: size.width, height: size.height))
-            }
-        }.withRenderingMode(.alwaysOriginal)
-    }
-
-    /// 點擊搜尋膠囊，開啟既有旅宿搜尋畫面。
+    /// 開啟可取消的重新搜尋 sheet。
     @IBAction private func toggleSearchViewVisibility() {
-        self.searchView.show()
+        guard self.presentedViewController == nil else { return }
+        let controller = self.makeSearchController()
+        controller.modalPresentationStyle = .pageSheet
+        controller.sheetPresentationController?.detents = [.large()]
+        controller.sheetPresentationController?.prefersGrabberVisible = true
+        self.present(controller, animated: true)
     }
 }
 
@@ -210,6 +155,10 @@ extension HMExploreViewController: HMExploreViewModelDelegate {
 
     func reloadData() {
         self.tableView.reloadData()
+        self.configureSearchButton()
+        self.emptyLabel.text = self.viewModel.isLoading ? "正在載入旅宿資料…"
+            : (self.viewModel.loadErrorMessage ?? "沒有符合條件的旅宿，請重新搜尋")
+        self.emptyLabel.isHidden = !self.viewModel.hasSearched || self.viewModel.numberOfRows > 0
     }
 
     func viewModelDidFail(_ error: Error) {
@@ -254,30 +203,24 @@ extension HMExploreViewController: HMExploreTableViewCellDelegate {
     }
 }
 
-// MARK: - HotelSearchViewDelegate
-extension HMExploreViewController: HotelSearchViewDelegate {
-    
-    func hotelSearchViewDidTapSearch(_ view: HotelSearchView, keyword: String) {
-        // 執行搜尋並取得是否有結果
-        let hasResults = self.viewModel.search(keyword: keyword)
-        
-        if hasResults {
-            // 有資料
-            self.frontPageViewStatus = .resultTableView
+// MARK: - 搜尋入口
+extension HMExploreViewController: HMExploreSearchViewControllerDelegate {
+    /// 接受已提交的條件；零結果仍回到結果頁，取消 sheet 則不會呼叫此方法。
+    func onSearchAction(_ controller: HMExploreSearchViewController, criteria: HMExploreSearchCriteria) {
+        self.viewModel.setSearchCriteria(criteria)
+        if self.viewModel.loadErrorMessage != nil { self.viewModel.fetchDataIfNeeded() }
+        if controller.parent === self {
+            controller.willMove(toParent: nil)
+            controller.view.removeFromSuperview()
+            controller.removeFromParent()
+            self.searchController = nil
         } else {
-            // 無資料
-            self.view.showToast(text: "搜尋失敗，查無相關旅宿哦！")
-             view.shake()
+            controller.dismiss(animated: true)
         }
-    }
-    
-    func hotelSearchViewDidTapCancel(_ view: HotelSearchView) {
-        // 如果目前畫面上本來就有資料（之前搜尋過），才允許回到 TableView
-        if self.viewModel.numberOfRows > 0 {
-            self.frontPageViewStatus = .resultTableView
-        } else {
-            // 如果連一次搜尋都還沒成功過，不允許取消顯示空狀態
-            self.view.showToast(text: "請先輸入關鍵字搜尋")
-        }
+        self.searchContainer.isHidden = true
+        self.showSearchButton.isHidden = false
+        self.tableView.isHidden = false
+        self.view.layoutIfNeeded()
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: false)
     }
 }

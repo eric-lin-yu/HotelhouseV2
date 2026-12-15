@@ -141,7 +141,14 @@
 		8A1F9D9330C655C6000C3272 /* HMHotelNotePhotoCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A1F9D9130C655C6000C3272 /* HMHotelNotePhotoCollectionViewCell.xib */; };
 		8A1F9D9730C6579D000C3272 /* HMPhotoPreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1F9D9530C6579D000C3272 /* HMPhotoPreviewViewController.swift */; };
 		8A1F9D9830C6579D000C3272 /* HMPhotoPreviewViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A1F9D9630C6579D000C3272 /* HMPhotoPreviewViewController.xib */; };
+		8A31399F30CFCBE60081624A /* HMExploreSearchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A31399E30CFCBE40081624A /* HMExploreSearchViewController.swift */; };
+		8A3139A130CFCBEF0081624A /* HMExploreSearchViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A3139A030CFCBEF0081624A /* HMExploreSearchViewController.xib */; };
+		8A3139A530CFCC1C0081624A /* HMExploreSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3139A430CFCC150081624A /* HMExploreSearchViewModel.swift */; };
 		8A3139A730CFD2F60081624A /* HMExploreSearchCriteria.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3139A630CFD2F60081624A /* HMExploreSearchCriteria.swift */; };
+		8A3139B930D0C9A80081624A /* HMExplorePopularRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3139B830D0C9A80081624A /* HMExplorePopularRegion.swift */; };
+		8A3139BE30D0C9DB0081624A /* HMSearchCapsuleButton.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A3139BD30D0C9DB0081624A /* HMSearchCapsuleButton.xib */; };
+		8A3139C830D0CA990081624A /* HMSearchCapsuleGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3139C530D0CA990081624A /* HMSearchCapsuleGroupView.swift */; };
+		8A3139C930D0CA990081624A /* HMSearchCapsuleGroupView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A3139C630D0CA990081624A /* HMSearchCapsuleGroupView.xib */; };
 		8A47CF3630C1495B005066C4 /* HMMapPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */; };
 		8AC7202930BFAE02006B0C9A /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 8993C08C2A7393940046AD84 /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */ = {isa = PBXBuildFile; fileRef = 8AC7202B30BFB22A006B0C9A /* HotelList.json */; };
@@ -350,7 +357,14 @@
 		8A1F9D9130C655C6000C3272 /* HMHotelNotePhotoCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMHotelNotePhotoCollectionViewCell.xib; sourceTree = "<group>"; };
 		8A1F9D9530C6579D000C3272 /* HMPhotoPreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMPhotoPreviewViewController.swift; sourceTree = "<group>"; };
 		8A1F9D9630C6579D000C3272 /* HMPhotoPreviewViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMPhotoPreviewViewController.xib; sourceTree = "<group>"; };
-		8A3139A630CFD2F60081624A /* HMExploreSearchCriteria.swift */ = {isa = PBXFileReference; path = HMExploreSearchCriteria.swift; sourceTree = "<group>"; };
+		8A31399E30CFCBE40081624A /* HMExploreSearchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMExploreSearchViewController.swift; sourceTree = "<group>"; };
+		8A3139A030CFCBEF0081624A /* HMExploreSearchViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMExploreSearchViewController.xib; sourceTree = "<group>"; };
+		8A3139A430CFCC150081624A /* HMExploreSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMExploreSearchViewModel.swift; sourceTree = "<group>"; };
+		8A3139A630CFD2F60081624A /* HMExploreSearchCriteria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMExploreSearchCriteria.swift; sourceTree = "<group>"; };
+		8A3139B830D0C9A80081624A /* HMExplorePopularRegion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMExplorePopularRegion.swift; sourceTree = "<group>"; };
+		8A3139BD30D0C9DB0081624A /* HMSearchCapsuleButton.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMSearchCapsuleButton.xib; sourceTree = "<group>"; };
+		8A3139C530D0CA990081624A /* HMSearchCapsuleGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMSearchCapsuleGroupView.swift; sourceTree = "<group>"; };
+		8A3139C630D0CA990081624A /* HMSearchCapsuleGroupView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = HMSearchCapsuleGroupView.xib; sourceTree = "<group>"; };
 		8A47CF3530C1495B005066C4 /* HMMapPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HMMapPreferences.swift; sourceTree = "<group>"; };
 		8AC7202B30BFB22A006B0C9A /* HotelList.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = HotelList.json; sourceTree = "<group>"; };
 		8AC7202D30BFB91B006B0C9A /* HotelDownloadService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotelDownloadService.swift; sourceTree = "<group>"; };
@@ -528,6 +542,7 @@
 			isa = PBXGroup;
 			children = (
 				8AC7204D30C11B78006B0C9A /* HMHotelFlowController.swift */,
+				8A31399D30CFCBD80081624A /* 搜尋主頁 */,
 				89BE852D2EF38F8900E4A8E7 /* 主頁 */,
 				89BE85612EFA611500E4A8E7 /* 旅館明細頁 */,
 			);
@@ -1211,6 +1226,52 @@
 			path = HMPhotoPreviewViewController;
 			sourceTree = "<group>";
 		};
+		8A31399D30CFCBD80081624A /* 搜尋主頁 */ = {
+			isa = PBXGroup;
+			children = (
+				8A3139C130D0CA7C0081624A /* View */,
+				8A3139A330CFCC100081624A /* ViewModel */,
+				8A3139A230CFCBF70081624A /* ViewController */,
+			);
+			path = "搜尋主頁";
+			sourceTree = "<group>";
+		};
+		8A3139A230CFCBF70081624A /* ViewController */ = {
+			isa = PBXGroup;
+			children = (
+				8A31399E30CFCBE40081624A /* HMExploreSearchViewController.swift */,
+				8A3139A030CFCBEF0081624A /* HMExploreSearchViewController.xib */,
+			);
+			path = ViewController;
+			sourceTree = "<group>";
+		};
+		8A3139A330CFCC100081624A /* ViewModel */ = {
+			isa = PBXGroup;
+			children = (
+				8A3139A430CFCC150081624A /* HMExploreSearchViewModel.swift */,
+				8A3139B830D0C9A80081624A /* HMExplorePopularRegion.swift */,
+			);
+			path = ViewModel;
+			sourceTree = "<group>";
+		};
+		8A3139C130D0CA7C0081624A /* View */ = {
+			isa = PBXGroup;
+			children = (
+				8A3139CA30D0CAB10081624A /* HMSearchCapsuleGroupView */,
+				8A3139BD30D0C9DB0081624A /* HMSearchCapsuleButton.xib */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		8A3139CA30D0CAB10081624A /* HMSearchCapsuleGroupView */ = {
+			isa = PBXGroup;
+			children = (
+				8A3139C530D0CA990081624A /* HMSearchCapsuleGroupView.swift */,
+				8A3139C630D0CA990081624A /* HMSearchCapsuleGroupView.xib */,
+			);
+			path = HMSearchCapsuleGroupView;
+			sourceTree = "<group>";
+		};
 		8AC7205730C138D7006B0C9A /* Library */ = {
 			isa = PBXGroup;
 			children = (
@@ -1564,6 +1625,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8A3139A130CFCBEF0081624A /* HMExploreSearchViewController.xib in Resources */,
 				8A1F9D0030C15EDB000C3272 /* HMMapSettingsViewController.xib in Resources */,
 				8A1F9D7E30C65517000C3272 /* HMHotelNoteTagsTableViewCell.xib in Resources */,
 				8AC7202C30BFB22A006B0C9A /* HotelList.json in Resources */,
@@ -1574,6 +1636,7 @@
 				8A1F9CEF30C14F69000C3272 /* HMSettingTableViewCell.xib in Resources */,
 				89DF98BC29248F5F00B049BA /* HotelDetailsTableViewCell.xib in Resources */,
 				89CCE52D28FFCEF3009681A7 /* 棒棒兔兔.gif in Resources */,
+				8A3139BE30D0C9DB0081624A /* HMSearchCapsuleButton.xib in Resources */,
 				9F2DE74E2F0E1E8300F5B184 /* HMExploreViewController.xib in Resources */,
 				896EEAFC291CC7C2005296CC /* 鼓掌兔兔.gif in Resources */,
 				9FB829CE2F04FE42000094D2 /* HMHotelMapCardCollectionViewCell.xib in Resources */,
@@ -1590,6 +1653,7 @@
 				9FB829CA2F04F0EF000094D2 /* CollectionsMapViewController.xib in Resources */,
 				8A1F9D7430C654F0000C3272 /* HMHotelNotePhotosTableViewCell.xib in Resources */,
 				8A1F9D4C30C29431000C3272 /* HMCollectionsHeaderView.xib in Resources */,
+				8A3139C930D0CA990081624A /* HMSearchCapsuleGroupView.xib in Resources */,
 				8A1F9D4E30C29767000C3272 /* CollectionsViewController.xib in Resources */,
 				8A1F9D6930C653F7000C3272 /* HMHotelNoteHeaderView.xib in Resources */,
 				8990938D2EFA678F006002D9 /* HotelDetailsViewController.xib in Resources */,
@@ -1638,6 +1702,7 @@
 				8A1F9D0530C15EF0000C3272 /* HMDownloadSettingsViewController.swift in Sources */,
 				8A1A66F630CA72120071613A /* HMHotelMapCellModel.swift in Sources */,
 				8AC7202E30BFB91B006B0C9A /* HotelDownloadService.swift in Sources */,
+				8A3139B930D0C9A80081624A /* HMExplorePopularRegion.swift in Sources */,
 				891E4F9C2AB1A73800C48624 /* GifImageNames.swift in Sources */,
 				89BE85652EFA618B00E4A8E7 /* HotelDetailsViewModel.swift in Sources */,
 				891E4F9A2AB193F000C48624 /* String+Extension.swift in Sources */,
@@ -1662,6 +1727,7 @@
 				8A1F9CEB30C14F69000C3272 /* HMSettingTableViewCell.swift in Sources */,
 				8A1F9CEC30C14F69000C3272 /* HMSettingTableViewCellModel.swift in Sources */,
 				8A1F9CED30C14F69000C3272 /* HMSectionTitleView.swift in Sources */,
+				8A3139A530CFCC1C0081624A /* HMExploreSearchViewModel.swift in Sources */,
 				8A1A66A530C794310071613A /* HMHotelNoteTextCellModel.swift in Sources */,
 				9FD39A582C4CDDDF0069B67F /* CollectionsViewModel.swift in Sources */,
 				8A1F9D3130C28435000C3272 /* HMNotePhotoStore.swift in Sources */,
@@ -1704,6 +1770,7 @@
 				8A1A66AD30C7B38F0071613A /* HMHotelNotePhoto.swift in Sources */,
 				89BF61FD28F65DDB00418305 /* AppDelegate.swift in Sources */,
 				8A1F9D0130C15EDB000C3272 /* HMMapSettingsViewController.swift in Sources */,
+				8A3139C830D0CA990081624A /* HMSearchCapsuleGroupView.swift in Sources */,
 				8A1F9D6730C653EA000C3272 /* HMHotelNoteHeaderView.swift in Sources */,
 				8AC7204C30C10E0D006B0C9A /* HMBaseFlowController.swift in Sources */,
 				8A1F9D2C30C28413000C3272 /* HMCollectionFilter.swift in Sources */,
@@ -1717,6 +1784,7 @@
 				8A1F9D3330C28443000C3272 /* HMCollectionFilterView.swift in Sources */,
 				891E4F982AB1933100C48624 /* Data+Extension.swift in Sources */,
 				89BE854A2EF3DF9700E4A8E7 /* HotelSearchView.swift in Sources */,
+				8A31399F30CFCBE60081624A /* HMExploreSearchViewController.swift in Sources */,
 				8AC7206530C138FD006B0C9A /* HMCommonAlertViewController.swift in Sources */,
 				8A1F9D2A30C2840A000C3272 /* HMCollectionItem.swift in Sources */,
 				8A1F9D6E30C65428000C3272 /* HMHotelNoteRatingTableViewCell.swift in Sources */,
