@@ -18,7 +18,7 @@
                     <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                 </backgroundConfiguration>
                 <fontDescription key="titleFontDescription" type="system" pointSize="15"/>
-                <directionalEdgeInsets key="contentInsets" top="10" leading="14" bottom="10" trailing="14"/>
+                <directionalEdgeInsets key="contentInsets" top="10" leading="10" bottom="10" trailing="10"/>
                 <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                 <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
             </buttonConfiguration>

@@ -55,7 +55,7 @@ final class HMExploreSearchViewController: HMBaseViewController {
         self.viewModel.cancelLocation()
     }
 
-    /// 兩個區塊共用膠囊外觀，只提供資料與排列方式。
+    /// 最近五筆依新到舊單列水平捲動；熱門地區維持固定欄數填滿。
     private func configureSuggestions() {
         let entries = self.viewModel.recentSearches
         self.recentSection.isHidden = entries.isEmpty
