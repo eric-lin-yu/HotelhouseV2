@@ -54,7 +54,7 @@ final class HMExploreSearchViewModel: NSObject {
         self.keyword = keyword
     }
 
-    /// 提交文字搜尋；保留既有價格／類型條件，改變文字時清除舊定位及地區。
+    /// 提交文字搜尋；更換搜尋範圍時重設篩選，排序交由結果頁保留。
     func submitSearch() {
         self.cancelLocation()
         let keyword = self.keyword.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
@@ -63,7 +63,7 @@ final class HMExploreSearchViewModel: NSObject {
             return
         }
         var criteria = self.originalCriteria ?? HMExploreSearchCriteria()
-        if keyword != self.originalCriteria?.keyword { criteria.region = nil }
+        if keyword != self.originalCriteria?.keyword || criteria.nearby != nil { criteria.filters = HMExploreFilterState() }
         criteria.keyword = keyword
         criteria.nearby = nil
         self.saveRecentSearch(keyword)
@@ -139,7 +139,7 @@ extension HMExploreSearchViewModel: CLLocationManagerDelegate {
         self.cancelLocation()
         var criteria = self.originalCriteria ?? HMExploreSearchCriteria()
         criteria.keyword = ""
-        criteria.region = nil
+        criteria.filters = HMExploreFilterState()
         criteria.nearby = .init(latitude: location.coordinate.latitude,
                                 longitude: location.coordinate.longitude, radius: self.radius)
         self.delegate?.searchEntryDidSubmit(criteria)

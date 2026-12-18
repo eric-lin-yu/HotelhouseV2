@@ -12,7 +12,6 @@
             <connections>
                 <outlet property="searchContainer" destination="entry-container" id="out-entry" />
                 <outlet property="emptyLabel" destination="empty-label" id="out-empty" />
-                <outlet property="showSearchButton" destination="search-button" id="kQ0-Kk-HKj" />
                 <outlet property="tableView" destination="nld-U9-QVS" id="Xyh-ci-J0R" />
                 <outlet property="view" destination="LNl-Se-VuL" id="mWU-2e-nxb" />
             </connections>
@@ -30,22 +29,6 @@
                         <outlet property="delegate" destination="-1" id="ELm-gX-Jue" />
                     </connections>
                 </tableView>
-                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="search-button" userLabel="Search Button">
-                    <rect key="frame" x="16" y="67" width="168" height="60" />
-                    <constraints>
-                        <constraint firstAttribute="height" constant="48" id="capsule-height" />
-                    </constraints>
-                    <connections>
-                        <action selector="toggleSearchViewVisibility" destination="-1" eventType="touchUpInside" id="search-action" />
-                    </connections>
-                    <buttonConfiguration key="configuration" style="filled" title="搜尋旅宿" image="magnifyingglass" imagePadding="8" cornerStyle="capsule">
-                        <color key="baseBackgroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                        <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                        <backgroundConfiguration key="background" strokeWidth="0.5">
-                            <color key="strokeColor" red="0.8352941176470589" green="0.8352941176470589" blue="0.8156862745098039" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
-                        </backgroundConfiguration>
-                    </buttonConfiguration>
-                </button>
                 <label hidden="YES" opaque="NO" userInteractionEnabled="NO" text="沒有符合條件的旅宿，請重新搜尋" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="empty-label">
                     <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
                     <fontDescription key="fontDescription" type="system" pointSize="17" />
@@ -65,12 +48,9 @@
                 <constraint firstItem="empty-label" firstAttribute="centerY" secondItem="xik-ph-77F" secondAttribute="centerY" id="empty-y" />
                 <constraint firstItem="empty-label" firstAttribute="leading" secondItem="xik-ph-77F" secondAttribute="leading" constant="24" id="empty-l" />
                 <constraint firstItem="xik-ph-77F" firstAttribute="trailing" secondItem="empty-label" secondAttribute="trailing" constant="24" id="empty-r" />
-                <constraint firstItem="xik-ph-77F" firstAttribute="trailing" secondItem="search-button" secondAttribute="trailing" constant="16" id="summary-r" />
                 <constraint firstAttribute="bottom" secondItem="nld-U9-QVS" secondAttribute="bottom" id="Aa0-lU-PhR" />
-                <constraint firstItem="search-button" firstAttribute="top" secondItem="xik-ph-77F" secondAttribute="top" constant="8" id="GT3-el-ikV" />
                 <constraint firstItem="nld-U9-QVS" firstAttribute="leading" secondItem="xik-ph-77F" secondAttribute="leading" id="Y5q-wl-CQ7" />
                 <constraint firstItem="nld-U9-QVS" firstAttribute="trailing" secondItem="xik-ph-77F" secondAttribute="trailing" id="vEf-Ge-u5p" />
-                <constraint firstItem="search-button" firstAttribute="leading" secondItem="xik-ph-77F" secondAttribute="leading" constant="16" id="xYS-bS-md0" />
                 <constraint firstItem="nld-U9-QVS" firstAttribute="top" secondItem="LNl-Se-VuL" secondAttribute="top" id="xsZ-6c-RVI" />
             </constraints>
             <point key="canvasLocation" x="-121.37404580152672" y="274.64788732394368" />

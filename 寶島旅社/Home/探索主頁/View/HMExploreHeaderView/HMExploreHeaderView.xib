@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" customClass="HMExploreHeaderView" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="filterButton" destination="filter" id="out-filter" />
+                <outlet property="priceButton" destination="price" id="out-price" />
+                <outlet property="sortButton" destination="sort" id="out-sort" />
+                <outlet property="summaryButton" destination="summary" id="out-summary" />
+                <outlet property="priceNoticeLabel" destination="price-notice" id="out-price-notice" />
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <view contentMode="scaleToFill" ambiguous="YES" id="root">
+            <rect key="frame" x="0.0" y="0.0" width="448" height="311" />
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+            <subviews>
+                <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="summary" userLabel="Search Button">
+                    <rect key="frame" x="16" y="8" width="416" height="48" />
+                    <constraints>
+                        <constraint firstAttribute="height" constant="48" id="summary-capsule-height" />
+                    </constraints>
+                    <buttonConfiguration key="configuration" style="filled" image="magnifyingglass" title="搜尋旅宿" imagePadding="8" cornerStyle="capsule">
+                        <backgroundConfiguration key="background" strokeWidth="0.5">
+                            <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                        </backgroundConfiguration>
+                        <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                        <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                    </buttonConfiguration>
+                    <connections>
+                        <action selector="searchTapped" destination="-1" eventType="touchUpInside" id="summary-action" />
+                    </connections>
+                </button>
+                <stackView axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="lower-stack">
+                    <subviews>
+                        <scrollView clipsSubviews="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="scroll">
+                            <rect key="frame" x="16" y="64" width="416" height="44" />
+                            <subviews>
+                                <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="chips">
+                                    <rect key="frame" x="0.0" y="0.0" width="568" height="44" />
+                                    <subviews>
+                                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="filter">
+                                            <rect key="frame" x="0.0" y="0.0" width="184" height="44" />
+                                            <constraints>
+                                                <constraint firstAttribute="height" constant="44" id="filter-recent-0-popular-0-height" />
+                                            </constraints>
+                                            <state key="normal" title="篩選" />
+                                            <buttonConfiguration key="configuration" style="filled" image="line.3.horizontal.decrease" imagePlacement="leading" title="篩選" imagePadding="6" cornerStyle="capsule">
+                                                <backgroundConfiguration key="background" strokeWidth="0.5">
+                                                    <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                </backgroundConfiguration>
+                                                <fontDescription key="titleFontDescription" type="system" pointSize="15" />
+                                                <directionalEdgeInsets key="contentInsets" top="10" leading="10" bottom="10" trailing="10" />
+                                                <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                            </buttonConfiguration>
+                                            <connections>
+                                                <action selector="filterTapped" destination="-1" eventType="touchUpInside" id="filter-action" />
+                                            </connections>
+                                        </button>
+                                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="price">
+                                            <rect key="frame" x="192" y="0.0" width="184" height="44" />
+                                            <constraints>
+                                                <constraint firstAttribute="height" constant="44" id="price-recent-0-popular-0-height" />
+                                            </constraints>
+                                            <state key="normal" title="價格" />
+                                            <buttonConfiguration key="configuration" style="filled" image="chevron.down" imagePlacement="trailing" title="價格" imagePadding="6" cornerStyle="capsule">
+                                                <backgroundConfiguration key="background" strokeWidth="0.5">
+                                                    <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                </backgroundConfiguration>
+                                                <fontDescription key="titleFontDescription" type="system" pointSize="15" />
+                                                <directionalEdgeInsets key="contentInsets" top="10" leading="10" bottom="10" trailing="10" />
+                                                <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                            </buttonConfiguration>
+                                            <connections>
+                                                <action selector="priceTapped" destination="-1" eventType="touchUpInside" id="price-action" />
+                                            </connections>
+                                        </button>
+                                        <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="sort">
+                                            <rect key="frame" x="384" y="0.0" width="184" height="44" />
+                                            <constraints>
+                                                <constraint firstAttribute="height" constant="44" id="sort-recent-0-popular-0-height" />
+                                            </constraints>
+                                            <state key="normal" title="排序" />
+                                            <buttonConfiguration key="configuration" style="filled" image="chevron.down" imagePlacement="trailing" title="排序" imagePadding="6" cornerStyle="capsule">
+                                                <backgroundConfiguration key="background" strokeWidth="0.5">
+                                                    <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                </backgroundConfiguration>
+                                                <fontDescription key="titleFontDescription" type="system" pointSize="15" />
+                                                <directionalEdgeInsets key="contentInsets" top="10" leading="10" bottom="10" trailing="10" />
+                                                <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                                <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                                            </buttonConfiguration>
+                                        </button>
+                                    </subviews>
+                                </stackView>
+                            </subviews>
+                            <constraints>
+                                <constraint firstItem="chips" firstAttribute="bottom" secondItem="scroll" secondAttribute="bottom" id="chips-bottom" />
+                                <constraint firstItem="chips" firstAttribute="height" secondItem="scroll" secondAttribute="height" id="chips-height" />
+                                <constraint firstItem="chips" firstAttribute="leading" secondItem="scroll" secondAttribute="leading" id="chips-leading" />
+                                <constraint firstItem="chips" firstAttribute="top" secondItem="scroll" secondAttribute="top" id="chips-top" />
+                                <constraint firstItem="chips" firstAttribute="trailing" secondItem="scroll" secondAttribute="trailing" id="chips-trailing" />
+                                <constraint firstAttribute="height" constant="44" id="scroll-height" />
+                            </constraints>
+                        </scrollView>
+                        <label opaque="NO" text="價格提示" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="price-notice">
+                            <fontDescription key="fontDescription" type="system" pointSize="13" />
+                            <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                            <color key="textColor" white="0.4" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                        </label>
+                    </subviews>
+                </stackView>
+            </subviews>
+            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+            <constraints>
+                <constraint firstAttribute="bottom" secondItem="lower-stack" secondAttribute="bottom" constant="12" id="scroll-bottom" />
+                <constraint firstItem="lower-stack" firstAttribute="leading" secondItem="root" secondAttribute="leading" constant="16" id="scroll-leading" />
+                <constraint firstItem="lower-stack" firstAttribute="top" secondItem="summary" secondAttribute="bottom" constant="8" id="scroll-top" />
+                <constraint firstAttribute="trailing" secondItem="lower-stack" secondAttribute="trailing" constant="16" id="scroll-trailing" />
+                <constraint firstItem="summary" firstAttribute="leading" secondItem="root" secondAttribute="leading" constant="16" id="summary-leading" />
+                <constraint firstItem="summary" firstAttribute="top" secondItem="root" secondAttribute="top" constant="8" id="summary-top" />
+                <constraint firstAttribute="trailing" secondItem="summary" secondAttribute="trailing" constant="16" id="summary-trailing" />
+            </constraints>
+            <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics" />
+            <point key="canvasLocation" x="181.67938931297709" y="-36.971830985915496" />
+        </view>
+    </objects>
+    <resources>
+        <image name="chevron.down" width="128" height="128" />
+        <image name="magnifyingglass" width="128" height="128" />
+        <image name="line.3.horizontal.decrease" catalog="system" width="128" height="90" />
+    </resources>
+</document>

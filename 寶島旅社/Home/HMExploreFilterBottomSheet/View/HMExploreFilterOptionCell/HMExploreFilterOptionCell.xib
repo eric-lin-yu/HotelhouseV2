@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
+<dependencies><plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/><capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/></dependencies>
+<objects>
+<placeholder placeholderIdentifier="IBFilesOwner" id="-1"/><placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+<tableViewCell contentMode="scaleToFill" selectionStyle="none" reuseIdentifier="HMExploreFilterOptionCell" rowHeight="52" id="cell" customClass="HMExploreFilterOptionCell" customModule="寶島旅社" customModuleProvider="target">
+<rect key="frame" x="0" y="0" width="393" height="52"/>
+<tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="cell" id="content">
+<rect key="frame" x="0" y="0" width="393" height="52"/>
+<autoresizingMask key="autoresizingMask"/>
+<subviews><button userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" id="option">
+            <rect key="frame" x="0.0" y="0.0" width="100" height="44"/>
+            
+            <constraints>
+                <constraint firstAttribute="height" constant="44" id="recent-0-popular-0-height"/>
+            </constraints>
+            <state key="normal" title="膠囊"/>
+            <buttonConfiguration key="configuration" style="filled" title="膠囊" cornerStyle="capsule">
+                <backgroundConfiguration key="background" strokeWidth="0.5">
+                    <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                </backgroundConfiguration>
+                <fontDescription key="titleFontDescription" type="system" pointSize="15"/>
+                <directionalEdgeInsets key="contentInsets" top="10" leading="10" bottom="10" trailing="10"/>
+                <color key="baseForegroundColor" red="0.25098039215686274" green="0.25098039215686274" blue="0.25098039215686274" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                <color key="baseBackgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            </buttonConfiguration>
+            
+        </button></subviews>
+<constraints>
+<constraint firstItem="option" firstAttribute="top" secondItem="content" secondAttribute="top" constant="4" id="opt-top"/>
+<constraint firstItem="option" firstAttribute="leading" secondItem="content" secondAttribute="leading" constant="20" id="opt-leading"/>
+<constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="option" secondAttribute="trailing" constant="20" id="opt-trailing"/>
+<constraint firstAttribute="bottom" secondItem="option" secondAttribute="bottom" constant="4" id="opt-bottom"/>
+</constraints>
+</tableViewCellContentView>
+<color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+<connections><outlet property="optionButton" destination="option" id="out-option"/></connections>
+</tableViewCell>
+</objects></document>

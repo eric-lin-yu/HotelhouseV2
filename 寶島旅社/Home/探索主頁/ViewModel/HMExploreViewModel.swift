@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import CoreLocation
 
 @MainActor
 protocol HMExploreViewModelDelegate: AnyObject {
@@ -18,9 +19,14 @@ protocol HMExploreViewModelDelegate: AnyObject {
 @MainActor
 class HMExploreViewModel {
     
+    private let realmManager: RealmManager?
+    private(set) var currentLocation: CLLocation?
+    private(set) var canSortNearest = false
+
     private var dataChangesTask: Task<Void, Never>?
 
-    init(hotels: [Hotel] = []) {
+    init(hotels: [Hotel] = [], realmManager: RealmManager? = .shard) {
+        self.realmManager = realmManager
         self.allHotels = hotels
         self.dataChangesTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
@@ -60,7 +66,7 @@ class HMExploreViewModel {
 
     /// 以目前資料重新計算結果；未查詢時保持空列表。
     private func applySearchCriteria() {
-        self.filteredHotels = self.searchCriteria?.results(in: self.allHotels) ?? []
+        self.filteredHotels = self.searchCriteria?.results(in: self.allHotels, savedIDs: self.savedIDs, location: self.currentLocation) ?? []
         self.delegate?.reloadData()
     }
 
@@ -96,7 +102,17 @@ class HMExploreViewModel {
 
     /// 提交完整查詢條件，零結果也更新資料並通知畫面。
     func setSearchCriteria(_ criteria: HMExploreSearchCriteria) {
-        self.searchCriteria = criteria
+        var submitted = criteria
+        if let previous = self.searchCriteria {
+            submitted.sort = previous.sort
+            if previous.keywords != criteria.keywords || previous.nearby?.latitude != criteria.nearby?.latitude
+                || previous.nearby?.longitude != criteria.nearby?.longitude
+                || previous.nearby?.radius != criteria.nearby?.radius {
+                submitted.filters = HMExploreFilterState()
+            }
+        }
+        if submitted.sort == .nearest && !self.canSortNearest { submitted.sort = .recommended }
+        self.searchCriteria = submitted
         self.applySearchCriteria()
     }
 
@@ -111,5 +127,56 @@ class HMExploreViewModel {
         }
         self.setSearchCriteria(criteria)
         return !self.filteredHotels.isEmpty
+    }
+}
+
+
+// MARK: - 表頭與篩選
+extension HMExploreViewModel {
+    private var savedIDs: Set<String> {
+        Set(self.realmManager?.objects(RLM_CollectionsHotels.self).map(\.id) ?? [])
+    }
+
+    var filterOptions: HMExploreHeaderModel {
+        let criteria = self.searchCriteria ?? HMExploreSearchCriteria()
+        let scope = criteria.searchScope(in: self.allHotels)
+        let withoutPrice = criteria.filters.excluding(.price).results(in: scope, savedIDs: self.savedIDs)
+        return HMExploreHeaderModel(summary: self.searchSummary, resultCount: self.numberOfRows,
+                                    criteria: criteria, canSortNearest: self.canSortNearest,
+                                    missingPriceCount: criteria.filters.priceBucket == nil ? 0
+                                        : withoutPrice.filter { $0.referencePriceRange == nil }.count)
+    }
+
+    /// 由目前搜尋範圍及收藏快照建立獨立草稿，不重抓旅宿資料。
+    func makeFilterViewModel() -> HMExploreFilterViewModel {
+        let criteria = self.searchCriteria ?? HMExploreSearchCriteria()
+        let scope = criteria.searchScope(in: self.allHotels)
+        return HMExploreFilterViewModel(hotels: scope, savedIDs: self.savedIDs,
+                                        filters: criteria.filters, allowsRegions: criteria.allowsRegionFilter(in: scope))
+    }
+
+    /// 明確提交草稿後才改變結果。
+    func setFilters(_ filters: HMExploreFilterState) {
+        self.searchCriteria?.filters = filters
+        self.applySearchCriteria()
+    }
+
+    /// 排序不改變搜尋範圍與篩選；定位權限不足時回到推薦。
+    func setSort(_ sort: HMExploreSearchCriteria.Sort) {
+        self.searchCriteria?.sort = sort == .nearest && !self.canSortNearest ? .recommended : sort
+        self.applySearchCriteria()
+    }
+
+    /// 同步定位權限與有效位置；撤銷授權後移除座標並取消距離排序。
+    func setLocation(_ location: CLLocation?, authorized: Bool) {
+        self.canSortNearest = authorized
+        self.currentLocation = authorized ? location : nil
+        if !authorized && self.searchCriteria?.sort == .nearest { self.searchCriteria?.sort = .recommended }
+        self.applySearchCriteria()
+    }
+
+    /// 收藏頁或卡片異動後重新套用隱藏已收藏條件。
+    func setSavedHotelsChanged() {
+        self.applySearchCriteria()
     }
 }

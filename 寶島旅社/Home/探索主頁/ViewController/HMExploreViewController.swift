@@ -14,14 +14,16 @@ class HMExploreViewController: HMBaseViewController {
     private let hotelFlowController = HMHotelFlowController()
     @IBOutlet weak var tableView: UITableView!
     
-    @IBOutlet private weak var showSearchButton: UIButton!
+    private var headerView: HMExploreHeaderView?
     
     @IBOutlet private weak var searchContainer: UIView!
     @IBOutlet private weak var emptyLabel: UILabel!
     private var searchController: HMExploreSearchViewController?
     private var viewModel: HMExploreViewModel
+    private let locationManager: CLLocationManager
 
-    init(viewModel: HMExploreViewModel) {
+    init(viewModel: HMExploreViewModel, locationManager: CLLocationManager = CLLocationManager()) {
+        self.locationManager = locationManager
         self.viewModel = viewModel
         super.init(nibName: HMExploreViewController.className, bundle: nil)
     }
@@ -34,27 +36,21 @@ class HMExploreViewController: HMBaseViewController {
         super.viewDidLoad()
         
         self.viewModel.delegate = self
+        self.locationManager.delegate = self
+        self.locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         
         self.setupSearchView()
         self.tableView.isSkeletonable = true
+        self.tableView.sectionHeaderTopPadding = 0
         self.setBackgroundTheme(.saWhite)
     }
     
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        // 列表延伸至玻璃下方；起始內容仍避開按鈕，捲動時可穿過背景。
-        let topInset = max(0, self.showSearchButton.frame.maxY + 8 - self.view.safeAreaInsets.top)
-        if self.tableView.contentInset.top != topInset {
-            self.tableView.contentInset.top = topInset
-            self.tableView.verticalScrollIndicatorInsets.top = topInset
-        }
-    }
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
         
-        viewModel.fetchDataIfNeeded()
+        self.refreshLocation()
+        self.viewModel.fetchDataIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -68,7 +64,6 @@ extension HMExploreViewController {
     
     /// 首次進入嵌入正式搜尋頁；結果頁沿用現有列表。
     private func setupSearchView() {
-        self.configureSearchButton()
         guard !self.viewModel.hasSearched else {
             self.searchContainer.isHidden = true
             return
@@ -80,7 +75,6 @@ extension HMExploreViewController {
         controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         self.searchContainer.addSubview(controller.view)
         controller.didMove(toParent: self)
-        self.showSearchButton.isHidden = true
         self.tableView.isHidden = true
     }
 
@@ -94,18 +88,8 @@ extension HMExploreViewController {
         return controller
     }
 
-    /// 使用摘要按鈕重新搜尋；篩選膠囊於下一階段整合。
-    private func configureSearchButton() {
-        var configuration = self.showSearchButton.configuration
-        configuration?.title = self.viewModel.hasSearched
-            ? "\(self.viewModel.searchSummary)　\(self.viewModel.numberOfRows) 間 ›" : "搜尋旅宿"
-        self.showSearchButton.configuration = configuration
-        self.showSearchButton.accessibilityLabel = configuration?.title
-        self.showSearchButton.accessibilityHint = "開啟旅宿搜尋畫面"
-    }
-
     /// 開啟可取消的重新搜尋 sheet。
-    @IBAction private func toggleSearchViewVisibility() {
+    private func presentSearch() {
         guard self.presentedViewController == nil else { return }
         let controller = self.makeSearchController()
         controller.modalPresentationStyle = .pageSheet
@@ -118,6 +102,23 @@ extension HMExploreViewController {
 //MARK: - TableView
 // SkeletonTableViewDataSource change UITableViewDataSource
 extension HMExploreViewController: SkeletonTableViewDataSource, UITableViewDelegate {
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard self.viewModel.hasSearched else { return nil }
+        let header = self.headerView ?? HMExploreHeaderView()
+        header.delegate = self
+        header.configure(filters: self.viewModel.filterOptions)
+        self.headerView = header
+        return header
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return self.viewModel.hasSearched ? UITableView.automaticDimension : .leastNormalMagnitude
+    }
+
+    func tableView(_ tableView: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
+        return self.viewModel.hasSearched ? 120 : .leastNormalMagnitude
+    }
+
     // skeletonView
     func collectionSkeletonView(_ skeletonView: UITableView, cellIdentifierForRowAt indexPath: IndexPath) -> ReusableCellIdentifier {
         return skeletonView.registerCellAutoIdentifier(HMExploreTableViewCell.self)
@@ -155,7 +156,6 @@ extension HMExploreViewController: HMExploreViewModelDelegate {
 
     func reloadData() {
         self.tableView.reloadData()
-        self.configureSearchButton()
         self.emptyLabel.text = self.viewModel.isLoading ? "正在載入旅宿資料…"
             : (self.viewModel.loadErrorMessage ?? "沒有符合條件的旅宿，請重新搜尋")
         self.emptyLabel.isHidden = !self.viewModel.hasSearched || self.viewModel.numberOfRows > 0
@@ -198,7 +198,7 @@ extension HMExploreViewController: HMExploreTableViewCellDelegate {
     /// 收藏異動提交成功後更新按鈕；取消收藏先經共同確認流程。
     func cellDidTapFavorite(_ hotel: Hotel) {
         HMCollectionsFlowController.requestFavoriteChange(hotel, realmManager: RealmManager.shard) { [weak self] in
-            self?.tableView.reloadData()
+            self?.viewModel.setSavedHotelsChanged()
         }
     }
 }
@@ -218,9 +218,84 @@ extension HMExploreViewController: HMExploreSearchViewControllerDelegate {
             controller.dismiss(animated: true)
         }
         self.searchContainer.isHidden = true
-        self.showSearchButton.isHidden = false
         self.tableView.isHidden = false
         self.view.layoutIfNeeded()
         self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: false)
+    }
+}
+
+// MARK: - HMExploreHeaderViewDelegate
+extension HMExploreViewController: HMExploreHeaderViewDelegate {
+    /// 點擊搜尋摘要時開啟搜尋條件草稿。
+    func onSearchAction() {
+        self.presentSearch()
+    }
+
+    /// 套用篩選或排序並回到結果列表起點。
+    func onFilterAction(_ action: HMExploreFilterAction) {
+        switch action {
+        case .showFilters, .showPrice:
+            guard self.presentedViewController == nil else { return }
+            let controller = HMExploreFilterViewController(viewModel: self.viewModel.makeFilterViewModel(),
+                                                            initialDimension: action.isPrice ? .price : nil)
+            controller.delegate = self
+            controller.modalPresentationStyle = .pageSheet
+            controller.sheetPresentationController?.detents = [.medium(), .large()]
+            controller.sheetPresentationController?.prefersGrabberVisible = true
+            self.present(controller, animated: true)
+            return
+        case .sort(let sort):
+            self.viewModel.setSort(sort)
+            if sort == .nearest { self.refreshLocation() }
+        }
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: false)
+    }
+}
+
+// MARK: - 篩選提交
+extension HMExploreViewController: HMExploreFilterViewControllerDelegate {
+    /// 接受草稿後重新顯示結果，取消 sheet 不會觸發此方法。
+    func onApplyFiltersAction(_ controller: HMExploreFilterViewController, filters: HMExploreFilterState) {
+        self.viewModel.setFilters(filters)
+        controller.dismiss(animated: true)
+        self.tableView.setContentOffset(CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top), animated: false)
+    }
+}
+
+// MARK: - 距離排序
+extension HMExploreViewController: CLLocationManagerDelegate {
+    /// 只在已有授權時取得位置，不為排序主動要求授權。
+    private func refreshLocation() {
+        let status = self.locationManager.authorizationStatus
+        let authorized = status == .authorizedAlways || status == .authorizedWhenInUse
+        let location = self.locationManager.location.flatMap { location -> CLLocation? in
+            guard location.horizontalAccuracy >= 0, abs(location.timestamp.timeIntervalSinceNow) < 300 else { return nil }
+            return location
+        }
+        self.viewModel.setLocation(location, authorized: authorized)
+        if authorized { self.locationManager.requestLocation() }
+    }
+
+    /// 包含從設定返回後的授權變更；撤銷時立即退回推薦排序。
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        guard self.isViewLoaded else { return }
+        self.refreshLocation()
+    }
+
+    /// 更新有效位置並重算距離排序。
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        let status = manager.authorizationStatus
+        guard status == .authorizedAlways || status == .authorizedWhenInUse,
+              let location = locations.last, location.horizontalAccuracy >= 0,
+              abs(location.timestamp.timeIntervalSinceNow) < 300,
+              CLLocationCoordinate2DIsValid(location.coordinate) else { return }
+        self.viewModel.setLocation(location, authorized: true)
+    }
+
+    /// 定位失敗且無有效位置時回到推薦，避免呈現無意義的距離排序。
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        guard self.viewModel.currentLocation == nil, self.viewModel.searchCriteria?.sort == .nearest else { return }
+        self.viewModel.setSort(.recommended)
+        self.view.showToast(text: "無法取得目前位置，已改為推薦排序")
     }
 }
