@@ -29,6 +29,8 @@ final class HMExploreHeaderView: CustomView {
     private let accent = UIColor.hexColor("3F5D4B")
 
     var isTypeMenuVisible: Bool { self.typeButton.isHeld }
+    
+    private var contentSizeTraitRegistration: UITraitChangeRegistration?
 
     override var intrinsicContentSize: CGSize {
         guard let content = self.subviews.first else { return super.intrinsicContentSize }
@@ -46,78 +48,92 @@ final class HMExploreHeaderView: CustomView {
             self.invalidateIntrinsicContentSize()
         }
     }
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        // Initialization code
+        self.setupTraitObservers()
+    }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != self.traitCollection.preferredContentSizeCategory,
-           let model = self.displayModel {
+    private func setupTraitObservers() {
+        // 僅在 Dynamic Type 字級變更時重新套用篩選條件顯示
+        self.contentSizeTraitRegistration = self.registerForTraitChanges(
+            [UITraitPreferredContentSizeCategory.self]
+        ) { [weak self] (view: Self, previousTraitCollection: UITraitCollection) in
+            guard let self,
+                  previousTraitCollection.preferredContentSizeCategory != view.traitCollection.preferredContentSizeCategory,
+                  let model = self.displayModel else {
+                return
+            }
             self.configure(filters: model)
         }
     }
 
-    /// 由已套用狀態更新膠囊與 facet，保持類型選單可連續勾選。
+    /// 套用上層提供的顯示資料；View 只建立 UIKit 控制與回報操作。
     func configure(filters model: HMExploreHeaderModel) {
         self.displayModel = model
-        self.summaryButton.configuration?.title = "\(model.summary)　\(model.resultCount) 間 ›"
-        self.summaryButton.accessibilityLabel = "\(model.summary)，\(model.resultCount) 間，重新搜尋"
-        self.filterButton.configuration?.title = "篩選"
-        self.filterButton.configuration?.contentInsets.trailing = model.filterCount > 0 ? 38 : 10
-        self.filterButton.accessibilityLabel = model.filterCount > 0 ? "篩選，已套用 \(model.filterCount) 個維度" : "篩選"
-        self.countLabel.text = "\(model.filterCount)"
-        self.countLabel.isHidden = model.filterCount == 0
+        
+        self.summaryButton.configuration?.title = model.summaryTitle
+        self.summaryButton.configuration?.image = UIImage(systemName: "magnifyingglass")
+        self.summaryButton.accessibilityLabel = model.summaryAccessibilityLabel
+        
+        self.apply(model.filter, to: self.filterButton)
+        self.apply(model.price, to: self.priceButton)
+        self.apply(model.type, to: self.typeButton)
+        self.apply(model.sort, to: self.sortButton)
+        
+        self.filterButton.configuration?.contentInsets.trailing = model.badgeText == nil ? 10 : 38
+        
+        self.countLabel.text = model.badgeText
+        self.countLabel.isHidden = model.badgeText == nil
         self.countLabel.isAccessibilityElement = false
-        self.priceButton.configuration?.title = model.priceTitle
-        self.typeButton.configuration?.title = model.typeTitle
-        self.sortButton.configuration?.title = model.criteria.sort.shortTitle
-        self.sortButton.accessibilityLabel = "排序，\(model.criteria.sort.title)，選單"
-        self.clearButton.isHidden = model.filterCount == 0
+        
+        self.clearButton.isHidden = !model.showsClearButton
+        self.clearButton.configuration?.image = UIImage(systemName: "xmark")
         self.clearButton.accessibilityLabel = "清除全部篩選"
-        let priceSelection = model.criteria.filters.priceBucket.map { "已選 " + $0.title.replacingOccurrences(of: "–", with: " 到 ") } ?? "未選"
-        self.priceButton.accessibilityLabel = "價格，\(priceSelection)，選單"
-        self.typeButton.accessibilityLabel = "旅宿類型，\(model.criteria.filters.types.isEmpty ? "未選" : model.typeTitle)，多選選單"
-        self.setStyle(self.filterButton, selected: model.filterCount > 0, filled: false)
-        self.setStyle(self.priceButton, selected: model.criteria.filters.priceBucket != nil, filled: true)
-        self.setStyle(self.typeButton, selected: !model.criteria.filters.types.isEmpty, filled: true)
-        self.setStyle(self.sortButton, selected: model.criteria.sort != .recommended, filled: false)
-        for button in [self.summaryButton, self.filterButton, self.priceButton, self.typeButton, self.sortButton, self.clearButton].compactMap({ $0 }) {
-            self.configureFont(button)
-        }
+        
+        self.configureFont(self.summaryButton)
+        self.configureFont(self.clearButton)
+        
         self.priceNoticeLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
         self.priceNoticeLabel.adjustsFontForContentSizeCategory = true
-        self.priceNoticeLabel.text = model.missingPriceCount > 0 ? "已隱藏 \(model.missingPriceCount) 間未提供價格" : nil
-        self.priceNoticeLabel.isHidden = model.missingPriceCount == 0
-
-        self.priceButton.showsMenuAsPrimaryAction = true
-        self.priceButton.menu = UIMenu(title: "每晚起價（僅供參考）", children: model.priceOptions.map { row in
-            guard case .price(let bucket) = row.option else { return UIMenu() }
-            return self.makeAction(title: row.title, subtitle: "\(row.count) 間",
-                                   selected: row.isSelected, enabled: row.isEnabled,
-                                   action: .price(bucket))
-        })
-        self.typeButton.showsMenuAsPrimaryAction = true
-        let typeMenu = UIMenu(title: "旅宿類型（可複選）", children: model.typeOptions.map { row in
-            guard case .type(let type) = row.option else { return UIMenu() }
-            return self.makeAction(title: row.title, subtitle: "\(row.count) 間",
-                                   selected: row.isSelected, enabled: row.isEnabled,
-                                   keepsPresented: true, action: .type(type))
-        })
-        self.typeButton.menu = typeMenu
-        self.typeButton.contextMenuInteraction?.updateVisibleMenu { _ in typeMenu }
-        var sorts: [HMExploreSearchCriteria.Sort] = [.recommended, .priceAscending, .priceDescending]
-        if model.canSortNearest { sorts.append(.nearest) }
-        self.sortButton.showsMenuAsPrimaryAction = true
-        self.sortButton.menu = UIMenu(children: sorts.map { sort in
-            self.makeAction(title: sort.title, selected: model.criteria.sort == sort, action: .sort(sort))
-        })
+        self.priceNoticeLabel.text = model.priceNotice
+        self.priceNoticeLabel.isHidden = model.priceNotice == nil
         self.invalidateIntrinsicContentSize()
     }
 
-    /// 描邊入口與填色快捷條件採不同選取樣式。
-    private func setStyle(_ button: UIButton, selected: Bool, filled: Bool) {
-        button.configuration?.baseBackgroundColor = selected && filled ? self.accent : .white
-        button.configuration?.baseForegroundColor = selected ? (filled ? .white : self.accent) : .label
-        button.configuration?.background.strokeColor = selected ? self.accent : .lightGray
-        button.accessibilityTraits = selected ? [.button, .selected] : .button
+    /// 依顯示模型呈現文字、SF Symbol、強調樣式及選單，不判斷篩選規則。
+    private func apply(_ model: HMExploreHeaderModel.Button, to button: UIButton) {
+        guard var configuration = button.configuration else { return }
+        configuration.title = model.title
+        configuration.image = UIImage(systemName: model.symbolName)
+        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+        configuration.imagePlacement = .trailing
+        configuration.imagePadding = 6
+        switch model.emphasis {
+        case .normal:
+            configuration.baseBackgroundColor = .white
+            configuration.baseForegroundColor = .label
+            configuration.background.strokeColor = .lightGray
+        case .outlined:
+            configuration.baseBackgroundColor = .white
+            configuration.baseForegroundColor = self.accent
+            configuration.background.strokeColor = self.accent
+        case .filled:
+            configuration.baseBackgroundColor = self.accent
+            configuration.baseForegroundColor = .white
+            configuration.background.strokeColor = self.accent
+        }
+        button.configuration = configuration
+        button.accessibilityLabel = model.accessibilityLabel
+        button.accessibilityTraits = model.emphasis == .normal ? .button : [.button, .selected]
+        self.configureFont(button)
+        let menu = model.menuItems.isEmpty ? nil : UIMenu(title: model.menuTitle, children: model.menuItems.map(self.makeAction))
+        button.showsMenuAsPrimaryAction = menu != nil
+        button.menu = menu
+        if let menu {
+            button.contextMenuInteraction?.updateVisibleMenu { _ in menu }
+        }
     }
 
     /// 跟隨 Dynamic Type；固定排序保留簡稱，過長膠囊以尾端省略呈現。
@@ -131,15 +147,13 @@ final class HMExploreHeaderView: CustomView {
         button.configuration?.titleLineBreakMode = .byTruncatingTail
     }
 
-    /// 選單只回報型別化操作；類型選取後維持顯示並更新勾選。
-    private func makeAction(title: String, subtitle: String? = nil, selected: Bool = false,
-                            enabled: Bool = true, keepsPresented: Bool = false,
-                            action: HMExploreFilterAction) -> UIAction {
-        var attributes: UIMenuElement.Attributes = enabled ? [] : [.disabled]
-        if keepsPresented { attributes.insert(.keepsMenuPresented) }
-        return UIAction(title: title, subtitle: subtitle, attributes: attributes, state: selected ? .on : .off) { [weak self] item in
-            if keepsPresented { item.state = item.state == .on ? .off : .on }
-            self?.delegate?.onFilterAction(action)
+    /// 將顯示模型轉為選單項目；選取狀態由上層重新傳入，不在 View 內切換。
+    private func makeAction(_ model: HMExploreHeaderModel.MenuItem) -> UIAction {
+        var attributes: UIMenuElement.Attributes = model.isEnabled ? [] : [.disabled]
+        if model.keepsPresented { attributes.insert(.keepsMenuPresented) }
+        return UIAction(title: model.title, subtitle: model.subtitle, attributes: attributes,
+                        state: model.isSelected ? .on : .off) { [weak self] _ in
+            self?.delegate?.onFilterAction(model.action)
         }
     }
 

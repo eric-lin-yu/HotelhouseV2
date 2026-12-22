@@ -19,7 +19,7 @@
             </connections>
         </placeholder>
         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
-        <view contentMode="scaleToFill" id="root">
+        <view opaque="NO" contentMode="scaleToFill" id="root">
             <rect key="frame" x="0.0" y="0.0" width="393" height="120"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
@@ -61,7 +61,7 @@
                                                                 <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="filter-recent-0-popular-0-height"/>
                                                             </constraints>
                                                             <state key="normal" title="篩選"/>
-                                                            <buttonConfiguration key="configuration" style="filled" image="line.3.horizontal.decrease" imagePlacement="leading" title="篩選" imagePadding="6" cornerStyle="capsule">
+                                                            <buttonConfiguration key="configuration" style="filled" image="line.3.horizontal.decrease" imagePlacement="trailing" title="篩選" imagePadding="6" cornerStyle="capsule">
                                                                 <backgroundConfiguration key="background" strokeWidth="0.5">
                                                                     <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                 </backgroundConfiguration>
@@ -167,7 +167,7 @@
                                         <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="sort-recent-0-popular-0-height"/>
                                     </constraints>
                                     <state key="normal" title="排序"/>
-                                    <buttonConfiguration key="configuration" style="filled" image="arrow.up.arrow.down" imagePlacement="leading" title="推薦" imagePadding="6" cornerStyle="capsule">
+                                    <buttonConfiguration key="configuration" style="filled" image="arrow.up.arrow.down" imagePlacement="trailing" title="推薦" imagePadding="6" cornerStyle="capsule">
                                         <backgroundConfiguration key="background" strokeWidth="0.5">
                                             <color key="strokeColor" red="0.83529411764705885" green="0.83529411764705885" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         </backgroundConfiguration>
