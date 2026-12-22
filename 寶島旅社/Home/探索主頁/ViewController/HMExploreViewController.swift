@@ -18,6 +18,7 @@ class HMExploreViewController: HMBaseViewController {
     
     @IBOutlet private weak var searchContainer: UIView!
     @IBOutlet private weak var emptyLabel: UILabel!
+    @IBOutlet private weak var clearFiltersButton: UIButton!
     private var searchController: HMExploreSearchViewController?
     private var viewModel: HMExploreViewModel
     private let locationManager: CLLocationManager
@@ -155,10 +156,30 @@ extension HMExploreViewController: SkeletonTableViewDataSource, UITableViewDeleg
 extension HMExploreViewController: HMExploreViewModelDelegate {
 
     func reloadData() {
-        self.tableView.reloadData()
+        // 類型選單開啟時只更新列，保留表頭與選單錨點，讓使用者能連續勾選。
+        if self.headerView?.isTypeMenuVisible == true {
+            let oldCount = self.tableView.numberOfRows(inSection: 0)
+            let newCount = self.viewModel.numberOfRows
+            self.headerView?.configure(filters: self.viewModel.filterOptions)
+            UIView.performWithoutAnimation {
+                self.tableView.performBatchUpdates {
+                    let commonCount = min(oldCount, newCount)
+                    self.tableView.reloadRows(at: (0..<commonCount).map { IndexPath(row: $0, section: 0) }, with: .none)
+                    if oldCount > newCount {
+                        self.tableView.deleteRows(at: (newCount..<oldCount).map { IndexPath(row: $0, section: 0) }, with: .none)
+                    } else if newCount > oldCount {
+                        self.tableView.insertRows(at: (oldCount..<newCount).map { IndexPath(row: $0, section: 0) }, with: .none)
+                    }
+                }
+            }
+        } else {
+            self.tableView.reloadData()
+        }
         self.emptyLabel.text = self.viewModel.isLoading ? "正在載入旅宿資料…"
             : (self.viewModel.loadErrorMessage ?? "沒有符合條件的旅宿，請重新搜尋")
         self.emptyLabel.isHidden = !self.viewModel.hasSearched || self.viewModel.numberOfRows > 0
+        self.clearFiltersButton.isHidden = self.emptyLabel.isHidden || self.viewModel.isLoading
+            || self.viewModel.loadErrorMessage != nil || (self.viewModel.searchCriteria?.filters.activeCount ?? 0) == 0
     }
 
     func viewModelDidFail(_ error: Error) {
@@ -207,7 +228,7 @@ extension HMExploreViewController: HMExploreTableViewCellDelegate {
 extension HMExploreViewController: HMExploreSearchViewControllerDelegate {
     /// 接受已提交的條件；零結果仍回到結果頁，取消 sheet 則不會呼叫此方法。
     func onSearchAction(_ controller: HMExploreSearchViewController, criteria: HMExploreSearchCriteria) {
-        self.viewModel.setSearchCriteria(criteria)
+        let didClearFilters = self.viewModel.setSearchCriteria(criteria)
         if self.viewModel.loadErrorMessage != nil { self.viewModel.fetchDataIfNeeded() }
         if controller.parent === self {
             controller.willMove(toParent: nil)
@@ -215,7 +236,9 @@ extension HMExploreViewController: HMExploreSearchViewControllerDelegate {
             controller.removeFromParent()
             self.searchController = nil
         } else {
-            controller.dismiss(animated: true)
+            controller.dismiss(animated: true) { [weak self] in
+                if didClearFilters { self?.view.showToast(text: "已清除篩選") }
+            }
         }
         self.searchContainer.isHidden = true
         self.tableView.isHidden = false
@@ -234,16 +257,17 @@ extension HMExploreViewController: HMExploreHeaderViewDelegate {
     /// 套用篩選或排序並回到結果列表起點。
     func onFilterAction(_ action: HMExploreFilterAction) {
         switch action {
-        case .showFilters, .showPrice:
+        case .showFilters:
             guard self.presentedViewController == nil else { return }
-            let controller = HMExploreFilterViewController(viewModel: self.viewModel.makeFilterViewModel(),
-                                                            initialDimension: action.isPrice ? .price : nil)
+            let controller = HMExploreFilterViewController(viewModel: self.viewModel.makeFilterViewModel())
             controller.delegate = self
             controller.modalPresentationStyle = .pageSheet
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
+            controller.sheetPresentationController?.detents = [.large()]
             controller.sheetPresentationController?.prefersGrabberVisible = true
             self.present(controller, animated: true)
             return
+        case .price, .type, .clear:
+            self.viewModel.setQuickFilter(action)
         case .sort(let sort):
             self.viewModel.setSort(sort)
             if sort == .nearest { self.refreshLocation() }
@@ -297,5 +321,12 @@ extension HMExploreViewController: CLLocationManagerDelegate {
         guard self.viewModel.currentLocation == nil, self.viewModel.searchCriteria?.sort == .nearest else { return }
         self.viewModel.setSort(.recommended)
         self.view.showToast(text: "無法取得目前位置，已改為推薦排序")
+    }
+}
+
+extension HMExploreViewController {
+    /// 空結果提供直接復原篩選的入口，保留搜尋範圍與排序。
+    @IBAction private func clearFiltersTapped() {
+        self.onFilterAction(.clear)
     }
 }

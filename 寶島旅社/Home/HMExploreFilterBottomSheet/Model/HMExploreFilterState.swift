@@ -41,7 +41,7 @@ struct HMExploreFilterState: Equatable {
                 && (self.regions.isEmpty || self.regions.contains(HMExploreSearchCriteria.normalized(hotel.addressInfo.city)))
                 && (!self.hideSaved || !savedIDs.contains(hotel.id))
                 && (self.priceBucket.map { bucket in
-                    hotel.referencePriceRange.map { $0.overlaps(bucket.range) } ?? false
+                    bucket.matches(hotel)
                 } ?? true)
                 && self.facilities.allSatisfy { $0.matches(hotel) }
         }
@@ -54,7 +54,7 @@ enum HMExploreFilterDimension: CaseIterable {
     var title: String {
         switch self {
         case .types: return "旅宿類型（可複選）"
-        case .price: return "參考價格"
+        case .price: return "每晚起價（僅供參考）"
         case .saved: return "收藏狀態"
         case .facilities: return "設施（須全部符合）"
         case .regions: return "地區（可複選）"
@@ -74,12 +74,18 @@ enum HMExplorePriceBucket: String, CaseIterable {
         }
     }
 
-    var range: ClosedRange<Int> {
+    /// 每間旅宿以有效價格區間最低價歸入唯一區間。
+    func matches(_ hotel: Hotel) -> Bool {
+        guard let price = hotel.referencePriceRange?.lowerBound else { return false }
+        return self.range.contains(price)
+    }
+
+    private var range: ClosedRange<Int> {
         switch self {
         case .under1500: return 1...1500
-        case .from1500To3000: return 1500...3000
-        case .from3000To5000: return 3000...5000
-        case .over5000: return 5000...Int.max
+        case .from1500To3000: return 1501...3000
+        case .from3000To5000: return 3001...5000
+        case .over5000: return 5001...Int.max
         }
     }
 }

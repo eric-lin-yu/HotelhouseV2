@@ -92,12 +92,12 @@ final class HMExploreFilterViewModel {
             title = bucket?.title ?? "不限價格"
             selected = self.filters.priceBucket == bucket
             matching = candidates.filter { hotel in
-                bucket.map { bucket in hotel.referencePriceRange.map { $0.overlaps(bucket.range) } ?? false } ?? true
+                bucket.map { $0.matches(hotel) } ?? true
             }
         case .hideSaved:
             title = "隱藏已收藏"
             selected = self.filters.hideSaved
-            matching = candidates.filter { !self.savedIDs.contains($0.id) }
+            matching = candidates.filter { self.savedIDs.contains($0.id) }
         case .facility(let facility):
             title = facility.title
             selected = self.filters.facilities.contains(facility)

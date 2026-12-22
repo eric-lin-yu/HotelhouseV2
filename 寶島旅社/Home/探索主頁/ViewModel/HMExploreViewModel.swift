@@ -101,19 +101,23 @@ class HMExploreViewModel {
     }
 
     /// 提交完整查詢條件，零結果也更新資料並通知畫面。
-    func setSearchCriteria(_ criteria: HMExploreSearchCriteria) {
+    @discardableResult
+    func setSearchCriteria(_ criteria: HMExploreSearchCriteria) -> Bool {
+        var didClearFilters = false
         var submitted = criteria
         if let previous = self.searchCriteria {
             submitted.sort = previous.sort
             if previous.keywords != criteria.keywords || previous.nearby?.latitude != criteria.nearby?.latitude
                 || previous.nearby?.longitude != criteria.nearby?.longitude
                 || previous.nearby?.radius != criteria.nearby?.radius {
+                didClearFilters = previous.filters.activeCount > 0
                 submitted.filters = HMExploreFilterState()
             }
         }
         if submitted.sort == .nearest && !self.canSortNearest { submitted.sort = .recommended }
         self.searchCriteria = submitted
         self.applySearchCriteria()
+        return didClearFilters
     }
 
     /// 相容現有搜尋入口；空白輸入清空結果，非空白輸入支援多詞搜尋。
@@ -140,11 +144,13 @@ extension HMExploreViewModel {
     var filterOptions: HMExploreHeaderModel {
         let criteria = self.searchCriteria ?? HMExploreSearchCriteria()
         let scope = criteria.searchScope(in: self.allHotels)
-        let withoutPrice = criteria.filters.excluding(.price).results(in: scope, savedIDs: self.savedIDs)
+        let facets = HMExploreFilterViewModel(hotels: scope, savedIDs: self.savedIDs,
+                                              filters: criteria.filters, allowsRegions: false)
         return HMExploreHeaderModel(summary: self.searchSummary, resultCount: self.numberOfRows,
                                     criteria: criteria, canSortNearest: self.canSortNearest,
-                                    missingPriceCount: criteria.filters.priceBucket == nil ? 0
-                                        : withoutPrice.filter { $0.referencePriceRange == nil }.count)
+                                    missingPriceCount: facets.missingPriceCount,
+                                    priceOptions: facets.contents.first { $0.dimension == .price }?.rows ?? [],
+                                    typeOptions: facets.contents.first { $0.dimension == .types }?.rows ?? [])
     }
 
     /// 由目前搜尋範圍及收藏快照建立獨立草稿，不重抓旅宿資料。
@@ -159,6 +165,19 @@ extension HMExploreViewModel {
     func setFilters(_ filters: HMExploreFilterState) {
         self.searchCriteria?.filters = filters
         self.applySearchCriteria()
+    }
+
+    /// 快捷選單直接修改已套用狀態，與面板共用同一份篩選。
+    func setQuickFilter(_ action: HMExploreFilterAction) {
+        guard var filters = self.searchCriteria?.filters else { return }
+        switch action {
+        case .price(let bucket): filters.priceBucket = bucket
+        case .type(let type):
+            if !filters.types.insert(type).inserted { filters.types.remove(type) }
+        case .clear: filters = HMExploreFilterState()
+        default: return
+        }
+        self.setFilters(filters)
     }
 
     /// 排序不改變搜尋範圍與篩選；定位權限不足時回到推薦。
