@@ -240,6 +240,11 @@ extension HMExploreViewModel {
         self.applySearchCriteria()
     }
 
+    /// 提供卡片收藏狀態，避免 Cell 直接存取服務。
+    func isHotelSaved(_ hotel: Hotel) -> Bool {
+        self.realmManager?.isHotelFavorited(id: hotel.id) ?? false
+    }
+
     /// 收藏頁或卡片異動後重新套用隱藏已收藏條件。
     func setSavedHotelsChanged() {
         self.applySearchCriteria()

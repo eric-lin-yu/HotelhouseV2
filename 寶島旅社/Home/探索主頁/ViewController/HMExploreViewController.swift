@@ -42,16 +42,26 @@ class HMExploreViewController: HMBaseViewController {
         
         self.setupSearchView()
         self.tableView.isSkeletonable = true
+        self.tableView.backgroundColor = .saWhiteBackground
         self.tableView.sectionHeaderTopPadding = 0
         self.setBackgroundTheme(.saWhite)
     }
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: animated)
         
         self.refreshLocation()
         self.viewModel.fetchDataIfNeeded()
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        self.restoreExplorationChrome()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        self.restoreExplorationChrome()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -62,7 +72,19 @@ class HMExploreViewController: HMBaseViewController {
 
 // MARK: - Private
 extension HMExploreViewController {
-    
+    /// 返回時立即同步導覽列與 section header 排版，包含互動式返回完成或取消。
+    private func restoreExplorationChrome() {
+        guard let navigation = self.navigationController,
+              navigation.topViewController === self else { return }
+        navigation.setNavigationBarHidden(true, animated: false)
+        navigation.view.setNeedsLayout()
+        navigation.view.layoutIfNeeded()
+        self.view.setNeedsLayout()
+        self.view.layoutIfNeeded()
+        self.tableView.setNeedsLayout()
+        self.tableView.layoutIfNeeded()
+    }
+
     /// 首次進入嵌入正式搜尋頁；結果頁沿用現有列表。
     private func setupSearchView() {
         guard !self.viewModel.hasSearched else {
@@ -138,7 +160,7 @@ extension HMExploreViewController: SkeletonTableViewDataSource, UITableViewDeleg
         let cell = tableView.cellAutoIdentifier(HMExploreTableViewCell.self, indexPath: indexPath) as! HMExploreTableViewCell
         
         let hotel = viewModel.hotel(at: indexPath.row)
-        cell.configure(with: hotel)
+        cell.configure(with: hotel, isFavorite: self.viewModel.isHotelSaved(hotel))
         cell.delegate = self
         
         return cell
@@ -206,6 +228,16 @@ extension HMExploreViewController: HMExploreViewModelDelegate {
 
 //MARK: - HMExploreTableViewCellDelegate
 extension HMExploreViewController: HMExploreTableViewCellDelegate {
+    /// 卡片位置按鈕沿用共用旅宿地圖流程。
+    func onLocationAction(_ hotel: Hotel) {
+        self.hotelFlowController.start(entrance: .location(hotel), from: self)
+    }
+
+    /// 卡片詳細資料按鈕沿用共用旅宿明細流程。
+    func onDetailsAction(_ hotel: Hotel) {
+        self.hotelFlowController.start(entrance: .details(hotel), from: self)
+    }
+
 
     /// 撥打電話。
     func cellDidTapPhone(_ hotel: Hotel) {
