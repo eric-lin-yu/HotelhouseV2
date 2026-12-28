@@ -15,7 +15,7 @@ final class HMHotelNoteRatingTableViewCell: UITableViewCell {
         let rating = model.rating
         for button in self.starButtons {
             let selected = button.tag <= rating
-            button.setImage(UIImage(systemName: "star.fill"), for: .normal)
+            button.setImage(UIImage(named: "ic_star-filled"), for: .normal)
             button.setPreferredSymbolConfiguration(UIImage.SymbolConfiguration(pointSize: 30), forImageIn: .normal)
             button.tintColor = selected ? .systemOrange : .tertiaryLabel
             button.accessibilityLabel = "評分 \(button.tag) 星"

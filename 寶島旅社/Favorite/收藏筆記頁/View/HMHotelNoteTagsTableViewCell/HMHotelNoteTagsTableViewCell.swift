@@ -49,7 +49,7 @@ final class HMHotelNoteTagsTableViewCell: UITableViewCell {
             label.textColor = .sageGreen
             
             let close = UIButton(type: .system)
-            close.setImage(UIImage(systemName: "xmark"), for: .normal)
+            close.setImage(UIImage(named: "ic_close"), for: .normal)
             close.tintColor = .sageGreen
             close.accessibilityLabel = "刪除標籤，" + tag
             close.addAction(UIAction { [weak self] _ in self?.delegate?.onTagRemoveAction(tag) }, for: .touchUpInside)

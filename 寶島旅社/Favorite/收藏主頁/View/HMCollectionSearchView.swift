@@ -15,7 +15,7 @@ final class HMCollectionSearchView: UISearchBar {
         self.searchTextField.font = .preferredFont(forTextStyle: .body)
         self.searchTextField.adjustsFontForContentSizeCategory = true
         self.searchTextField.accessibilityLabel = "搜尋收藏"
-        self.setImage(UIImage(named: "iconSearch")?.withRenderingMode(.alwaysTemplate), for: .search, state: .normal)
+        self.setImage(UIImage(named: "ic_search")?.withRenderingMode(.alwaysTemplate), for: .search, state: .normal)
     }
 }
 

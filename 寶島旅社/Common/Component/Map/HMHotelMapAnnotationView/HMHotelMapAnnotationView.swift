@@ -68,7 +68,7 @@ final class HMHotelMapAnnotationView: MKAnnotationView {
         self.symbolView.layer.borderColor = UIColor.systemBackground.cgColor
         self.symbolView.backgroundColor = selected ? color : .systemBackground
         self.symbolView.tintColor = selected ? .white : color
-        self.symbolView.image = UIImage(systemName: model.status == .noted ? "pencil" : (model.status == .favorite ? "heart" : "bed.double"))
+        self.symbolView.image = UIImage(named: model.status == .noted ? "ic_edit" : (model.status == .favorite ? "ic_heart" : "ic_bed"))
         
         self.summaryContainer.frame = CGRect(x: 0, y: diameter + 4, width: width, height: 24)
         self.summaryEffectView.frame = self.summaryContainer.bounds

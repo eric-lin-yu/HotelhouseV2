@@ -72,7 +72,7 @@ final class HMExploreFilterOptionCell: UITableViewCell {
                 attributes.font = font
                 return attributes
             }
-            button.configuration?.image = model.isSelected ? UIImage(systemName: "checkmark") : nil
+            button.configuration?.image = model.isSelected ? UIImage(named: "ic_check") : nil
             button.configuration?.imagePadding = 4
             button.configuration?.background.backgroundInsets = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
             button.configuration?.baseBackgroundColor = model.isSelected ? .sageGreen : .white

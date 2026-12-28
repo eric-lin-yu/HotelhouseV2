@@ -74,7 +74,7 @@ final class HMExploreHeaderView: CustomView {
         self.displayModel = model
         
         self.summaryButton.configuration?.title = model.summaryTitle
-        self.summaryButton.configuration?.image = UIImage(systemName: "magnifyingglass")
+        self.summaryButton.configuration?.image = UIImage(named: "ic_search")
         self.summaryButton.accessibilityLabel = model.summaryAccessibilityLabel
         
         self.apply(model.filter, to: self.filterButton)
@@ -89,7 +89,7 @@ final class HMExploreHeaderView: CustomView {
         self.countLabel.isAccessibilityElement = false
         
         self.clearButton.isHidden = !model.showsClearButton
-        self.clearButton.configuration?.image = UIImage(systemName: "xmark")
+        self.clearButton.configuration?.image = UIImage(named: "ic_close")
         self.clearButton.accessibilityLabel = "清除全部篩選"
         
         self.configureFont(self.summaryButton)

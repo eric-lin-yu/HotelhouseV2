@@ -17,7 +17,7 @@ final class HMHotelNotePhotoCollectionViewCell: UICollectionViewCell {
 
     /// 套用照片快照及封面標示。
     func configure(photo: HMHotelNotePhoto, isCover: Bool, position: Int) {
-        self.photoImageView.image = photo.image ?? UIImage(systemName: "photo")
+        self.photoImageView.image = photo.image ?? UIImage(named: "ic_photo")
         self.photoImageView.contentMode = photo.image == nil ? .scaleAspectFit : .scaleAspectFill
         self.coverLabel.isHidden = !isCover
         self.accessibilityLabel = "照片 \(position)" + (isCover ? "，封面" : "")

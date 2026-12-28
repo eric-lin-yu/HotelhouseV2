@@ -59,10 +59,10 @@ final class HMExploreTableViewCell: UITableViewCell {
         self.selectionStyle = .none
         self.backgroundColor = .clear
         self.contentView.backgroundColor = .clear
-        self.placeholderImageView.image = UIImage(systemName: "photo")
+        self.placeholderImageView.image = UIImage(named: "ic_photo")
         self.placeholderImageView.tintColor = .sageGreen
-        self.phoneBtn.configuration?.image = UIImage(systemName: "phone")
-        self.locationButton.configuration?.image = UIImage(systemName: "mappin.and.ellipse")
+        self.phoneBtn.configuration?.image = UIImage(named: "ic_phone")
+        self.locationButton.configuration?.image = UIImage(named: "ic_pin")
         for button in [self.phoneBtn, self.locationButton, self.collectionsBtn].compactMap({ $0 }) {
             button.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 20, weight: .regular)
         }
@@ -99,7 +99,7 @@ final class HMExploreTableViewCell: UITableViewCell {
         self.phoneBtn.isEnabled = !hotel.tel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         self.locationButton.isEnabled = CLLocationCoordinate2DIsValid(.init(latitude: hotel.py, longitude: hotel.px))
             && (hotel.py != 0 || hotel.px != 0)
-        self.collectionsBtn.configuration?.image = UIImage(systemName: isFavorite ? "heart.fill" : "heart")
+        self.collectionsBtn.configuration?.image = UIImage(named: isFavorite ? "ic_heart-filled" : "ic_heart")
         self.collectionsBtn.configuration?.baseForegroundColor = isFavorite ? .orangeRed : .label
         self.collectionsBtn.accessibilityLabel = isFavorite ? "取消收藏 \(hotel.name)" : "收藏 \(hotel.name)"
         self.collectionsBtn.accessibilityTraits = isFavorite ? [.button, .selected] : .button
