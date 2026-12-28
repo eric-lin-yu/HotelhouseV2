@@ -23,11 +23,18 @@ class HMExploreViewModel {
     private(set) var currentLocation: CLLocation?
     private(set) var canSortNearest = false
 
+    private var lastLoadedDate: Date?
+    private var cachedSearchScope: [Hotel]?
+    private var cachedHeader: HMExploreHeaderModel?
+    private var savedIDs: Set<String> = []
+
     private var dataChangesTask: Task<Void, Never>?
 
     init(hotels: [Hotel] = [], realmManager: RealmManager? = .shard) {
         self.realmManager = realmManager
         self.allHotels = hotels
+        self.lastLoadedDate = hotels.isEmpty ? nil : Date()
+        self.savedIDs = Set(realmManager?.objects(RLM_CollectionsHotels.self).map(\.id) ?? [])
         self.dataChangesTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: .hmHotelDataDidChange) {
                 guard !Task.isCancelled else { return }
@@ -41,7 +48,10 @@ class HMExploreViewModel {
     /// 使用新的實際資料重新套用目前搜尋條件，不發出網路請求。
     private func setHotelDataChanged() {
         self.allHotels = HotelDataManager.shared.allHotels
-        self.applySearchCriteria()
+        self.lastLoadedDate = Date()
+        self.cachedSearchScope = nil
+        // 自己載入資料期間由完成處統一更新，避免通知與載入各重算一次。
+        if !self.isLoading { self.applySearchCriteria() }
     }
 
     weak var delegate: HMExploreViewModelDelegate?
@@ -66,26 +76,30 @@ class HMExploreViewModel {
 
     /// 以目前資料重新計算結果；未查詢時保持空列表。
     private func applySearchCriteria() {
-        self.filteredHotels = self.searchCriteria?.results(in: self.allHotels, savedIDs: self.savedIDs, location: self.currentLocation) ?? []
+        self.cachedHeader = nil
+        self.filteredHotels = self.searchCriteria?.results(inSearchScope: self.searchScope, savedIDs: self.savedIDs, location: self.currentLocation) ?? []
         self.delegate?.reloadData()
     }
 
     /// 載入旅宿資料並回報等待與失敗狀態，避免查詢期間誤顯示零結果。
     func fetchDataIfNeeded() {
-        guard !isLoading else { return }
+        guard !self.isLoading else { return }
+        // 同日返回沿用快照，跨日仍交由既有服務檢查線上或離線資料。
+        if let date = self.lastLoadedDate, Calendar.current.isDateInToday(date) { return }
         self.isLoading = true
         self.loadErrorMessage = nil
         self.delegate?.reloadData()
         Task {
             defer {
                 self.isLoading = false
-                self.delegate?.reloadData()
+                self.applySearchCriteria()
             }
             let manager = HotelDataManager.shared
             do {
                 try await manager.loadData()
-                allHotels = manager.allHotels
-                self.applySearchCriteria()
+                self.allHotels = manager.allHotels
+                self.lastLoadedDate = Date()
+                self.cachedSearchScope = nil
                 if manager.usesOfflineData && !manager.isUpdatedToday {
                     manager.checkVersion { result in
                         if case .needUpdate(let serverTime) = result {
@@ -101,8 +115,10 @@ class HMExploreViewModel {
     }
 
     /// 提交完整查詢條件，零結果也更新資料並通知畫面。
+    /// - Returns: 更換搜尋範圍時是否清除了已套用的篩選。
     @discardableResult
     func setSearchCriteria(_ criteria: HMExploreSearchCriteria) -> Bool {
+        self.cachedSearchScope = nil
         var didClearFilters = false
         var submitted = criteria
         if let previous = self.searchCriteria {
@@ -126,6 +142,7 @@ class HMExploreViewModel {
         let criteria = HMExploreSearchCriteria(keyword: keyword)
         guard !criteria.keywords.isEmpty else {
             self.searchCriteria = nil
+            self.cachedSearchScope = nil
             self.applySearchCriteria()
             return false
         }
@@ -137,13 +154,24 @@ class HMExploreViewModel {
 
 // MARK: - 表頭與篩選
 extension HMExploreViewModel {
-    private var savedIDs: Set<String> {
-        Set(self.realmManager?.objects(RLM_CollectionsHotels.self).map(\.id) ?? [])
+    private var searchScope: [Hotel] {
+        if let cachedSearchScope = self.cachedSearchScope { return cachedSearchScope }
+        let scope = self.searchCriteria?.searchScope(in: self.allHotels) ?? []
+        self.cachedSearchScope = scope
+        return scope
     }
 
     var filterOptions: HMExploreHeaderModel {
+        if let cachedHeader = self.cachedHeader { return cachedHeader }
+        let header = self.makeHeaderModel()
+        self.cachedHeader = header
+        return header
+    }
+
+    /// 只在資料、條件或定位狀態異動後重建表頭快照。
+    private func makeHeaderModel() -> HMExploreHeaderModel {
         let criteria = self.searchCriteria ?? HMExploreSearchCriteria()
-        let scope = criteria.searchScope(in: self.allHotels)
+        let scope = self.searchScope
         let facets = HMExploreFilterViewModel(hotels: scope, savedIDs: self.savedIDs,
                                               filters: criteria.filters, allowsRegions: false)
         let filters = criteria.filters
@@ -202,13 +230,14 @@ extension HMExploreViewModel {
     /// 由目前搜尋範圍及收藏快照建立獨立草稿，不重抓旅宿資料。
     func makeFilterViewModel() -> HMExploreFilterViewModel {
         let criteria = self.searchCriteria ?? HMExploreSearchCriteria()
-        let scope = criteria.searchScope(in: self.allHotels)
+        let scope = self.searchScope
         return HMExploreFilterViewModel(hotels: scope, savedIDs: self.savedIDs,
                                         filters: criteria.filters, allowsRegions: criteria.allowsRegionFilter(in: scope))
     }
 
     /// 明確提交草稿後才改變結果。
     func setFilters(_ filters: HMExploreFilterState) {
+        guard self.searchCriteria?.filters != filters else { return }
         self.searchCriteria?.filters = filters
         self.applySearchCriteria()
     }
@@ -234,19 +263,35 @@ extension HMExploreViewModel {
 
     /// 同步定位權限與有效位置；撤銷授權後移除座標並取消距離排序。
     func setLocation(_ location: CLLocation?, authorized: Bool) {
+        let newLocation = authorized ? location : nil
+        let locationChanged = self.currentLocation?.coordinate.latitude != newLocation?.coordinate.latitude
+            || self.currentLocation?.coordinate.longitude != newLocation?.coordinate.longitude
+        let authorizationChanged = self.canSortNearest != authorized
+        self.currentLocation = newLocation
         self.canSortNearest = authorized
-        self.currentLocation = authorized ? location : nil
+        guard locationChanged || authorizationChanged else { return }
         if !authorized && self.searchCriteria?.sort == .nearest { self.searchCriteria?.sort = .recommended }
-        self.applySearchCriteria()
+        // 價格及名稱排序不受座標影響；授權變化仍需更新選單。
+        if authorizationChanged || self.searchCriteria?.sort == .recommended || self.searchCriteria?.sort == .nearest {
+            self.applySearchCriteria()
+        }
     }
 
     /// 提供卡片收藏狀態，避免 Cell 直接存取服務。
     func isHotelSaved(_ hotel: Hotel) -> Bool {
-        self.realmManager?.isHotelFavorited(id: hotel.id) ?? false
+        self.savedIDs.contains(hotel.id)
     }
 
     /// 收藏頁或卡片異動後重新套用隱藏已收藏條件。
     func setSavedHotelsChanged() {
-        self.applySearchCriteria()
+        let ids = Set(self.realmManager?.objects(RLM_CollectionsHotels.self).map(\.id) ?? [])
+        guard ids != self.savedIDs else { return }
+        self.savedIDs = ids
+        if self.searchCriteria?.filters.hideSaved == true {
+            self.applySearchCriteria()
+        } else {
+            self.cachedHeader = nil
+            self.delegate?.reloadData()
+        }
     }
 }

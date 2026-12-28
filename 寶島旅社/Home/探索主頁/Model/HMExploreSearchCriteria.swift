@@ -86,14 +86,20 @@ struct HMExploreSearchCriteria {
 
     /// 套用篩選後排序；缺價格或座標排最後，同分依名稱及 ID 保持穩定。
     func results(in hotels: [Hotel], savedIDs: Set<String> = [], location: CLLocation? = nil) -> [Hotel] {
-        let results = self.filters.results(in: self.searchScope(in: hotels), savedIDs: savedIDs)
+        self.results(inSearchScope: self.searchScope(in: hotels), savedIDs: savedIDs, location: location)
+    }
+
+    /// 使用已建立的搜尋範圍，避免調整篩選或排序時再次掃描全資料。
+    func results(inSearchScope scope: [Hotel], savedIDs: Set<String>, location: CLLocation?) -> [Hotel] {
+        let results = self.filters.results(in: scope, savedIDs: savedIDs)
+        let keywords = self.keywords
         let query = Self.normalized(self.keyword).lowercased()
         func rank(_ hotel: Hotel) -> Int {
             guard !query.isEmpty else { return 0 }
             let name = Self.normalized(hotel.name).lowercased()
             if name == query || name.hasPrefix(query) { return 0 }
-            if self.keywords.allSatisfy({ name.localizedStandardContains($0) }) { return 1 }
-            if self.keywords.allSatisfy({ Self.normalized(hotel.fullAddress).localizedStandardContains($0) }) { return 2 }
+            if keywords.allSatisfy({ name.localizedStandardContains($0) }) { return 1 }
+            if keywords.allSatisfy({ Self.normalized(hotel.fullAddress).localizedStandardContains($0) }) { return 2 }
             return 3
         }
         func distance(_ hotel: Hotel) -> Double {
@@ -101,16 +107,23 @@ struct HMExploreSearchCriteria {
                   hotel.py != 0 || hotel.px != 0 else { return .infinity }
             return CLLocation(latitude: hotel.py, longitude: hotel.px).distance(from: location)
         }
-        return results.sorted { left, right in
+        // 昂貴的比對與距離只計算一次，不放進 O(n log n) 的排序比較器。
+        let ranked = results.map { hotel in
+            (hotel: hotel,
+             rank: self.sort == .recommended ? rank(hotel) : 0,
+             distance: self.sort == .recommended || self.sort == .nearest ? distance(hotel) : .infinity,
+             price: hotel.referencePriceRange?.lowerBound)
+        }
+        return ranked.sorted { left, right in
             switch self.sort {
             case .recommended:
-                if rank(left) != rank(right) { return rank(left) < rank(right) }
-                if distance(left) != distance(right) { return distance(left) < distance(right) }
+                if left.rank != right.rank { return left.rank < right.rank }
+                if left.distance != right.distance { return left.distance < right.distance }
             case .nearest:
-                if distance(left) != distance(right) { return distance(left) < distance(right) }
+                if left.distance != right.distance { return left.distance < right.distance }
             case .priceAscending, .priceDescending:
-                let lhs = left.referencePriceRange?.lowerBound
-                let rhs = right.referencePriceRange?.lowerBound
+                let lhs = left.price
+                let rhs = right.price
                 switch (lhs, rhs) {
                 case let (lhs?, rhs?) where lhs != rhs:
                     return self.sort == .priceAscending ? lhs < rhs : lhs > rhs
@@ -120,13 +133,14 @@ struct HMExploreSearchCriteria {
                 }
             case .name: break
             }
-            let comparison = left.name.localizedStandardCompare(right.name)
-            return comparison == .orderedSame ? left.id < right.id : comparison == .orderedAscending
-        }
+            let comparison = left.hotel.name.localizedStandardCompare(right.hotel.name)
+            return comparison == .orderedSame ? left.hotel.id < right.hotel.id : comparison == .orderedAscending
+        }.map(\.hotel)
     }
 
     /// 地區僅供無地名限制、名稱命中且跨地區的查詢使用。
     func allowsRegionFilter(in scope: [Hotel]) -> Bool {
+        let keywords = self.keywords
         guard self.nearby == nil, !self.keywords.isEmpty,
               Set(scope.map { Self.normalized($0.addressInfo.city) }.filter { !$0.isEmpty }).count > 1 else { return false }
         let places = Set(scope.flatMap { [Self.normalized($0.addressInfo.city), Self.normalized($0.addressInfo.town)] }
@@ -137,7 +151,7 @@ struct HMExploreSearchCriteria {
             }
         }
         return !hasPlaceKeyword && scope.contains { hotel in
-            self.keywords.allSatisfy { Self.normalized(hotel.name).localizedStandardContains($0) }
+            keywords.allSatisfy { Self.normalized(hotel.name).localizedStandardContains($0) }
         }
     }
 }

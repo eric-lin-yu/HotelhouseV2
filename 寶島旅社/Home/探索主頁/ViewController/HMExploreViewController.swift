@@ -50,6 +50,7 @@ class HMExploreViewController: HMBaseViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
+        self.viewModel.setSavedHotelsChanged()
         self.refreshLocation()
         self.viewModel.fetchDataIfNeeded()
     }
@@ -76,13 +77,11 @@ extension HMExploreViewController {
     private func restoreExplorationChrome() {
         guard let navigation = self.navigationController,
               navigation.topViewController === self else { return }
-        navigation.setNavigationBarHidden(true, animated: false)
-        navigation.view.setNeedsLayout()
-        navigation.view.layoutIfNeeded()
+        if !navigation.isNavigationBarHidden {
+            navigation.setNavigationBarHidden(true, animated: false)
+        }
+        // 交由本輪 UIKit layout 更新 safe area，不在返回轉場中同步排版整張列表。
         self.view.setNeedsLayout()
-        self.view.layoutIfNeeded()
-        self.tableView.setNeedsLayout()
-        self.tableView.layoutIfNeeded()
     }
 
     /// 首次進入嵌入正式搜尋頁；結果頁沿用現有列表。
@@ -329,7 +328,7 @@ extension HMExploreViewController: CLLocationManagerDelegate {
             return location
         }
         self.viewModel.setLocation(location, authorized: authorized)
-        if authorized { self.locationManager.requestLocation() }
+        if authorized && location == nil { self.locationManager.requestLocation() }
     }
 
     /// 包含從設定返回後的授權變更；撤銷時立即退回推薦排序。

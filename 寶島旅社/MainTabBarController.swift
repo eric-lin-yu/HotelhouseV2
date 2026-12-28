@@ -9,7 +9,7 @@
 import UIKit
 
 /// TabBar Tag
-///  - frontPage: 首頁
+///  - frontPage: 探索
 ///  - mapSearch: 地圖搜尋
 ///  - collections: 收藏
 ///  - About: 設定
@@ -55,12 +55,12 @@ class MainTabBarController: UITabBarController {
     
     // 初始化 TabBar
     private func setUpChildViewControllers() {
-        // 首頁
+        // 探索
         let frontPageViewModel = HMExploreViewModel()
         let firstViewController = HMExploreViewController(viewModel: frontPageViewModel)
         self.addChildViewController(childController: firstViewController,
-                                    title: "首頁",
-                                    image: "briefcase.fill",
+                                    title: "探索",
+                                    image: "safari",
                                     tag: .frontPage)
         
         // 地圖搜尋
