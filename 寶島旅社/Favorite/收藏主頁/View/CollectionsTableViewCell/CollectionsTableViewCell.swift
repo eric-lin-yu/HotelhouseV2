@@ -72,7 +72,8 @@ final class CollectionsTableViewCell: UITableViewCell {
         self.dashedBorder.frame = self.noteButton.bounds
         self.dashedBorder.path = UIBezierPath(roundedRect: self.noteButton.bounds.insetBy(dx: 1, dy: 1),
                                              cornerRadius: 12).cgPath
-        self.dashedBorder.strokeColor = UIColor.systemOrange.resolvedColor(with: self.traitCollection).cgColor
+        let noteColor = self.noteButton.configuration?.baseForegroundColor ?? .systemOrange
+        self.dashedBorder.strokeColor = noteColor.resolvedColor(with: self.traitCollection).cgColor
         CATransaction.commit()
     }
 
@@ -89,6 +90,7 @@ final class CollectionsTableViewCell: UITableViewCell {
 
     deinit { self.imageTask?.cancel() }
 
+    /// 呈現收藏快照，依筆記狀態同步新增或編輯按鈕的顏色與邊框。
     func configure(with model: CollectionsTableViewCellModel) {
         self.hotel = model.hotel
         self.hotelTitleLabel.text = model.titleText
@@ -103,14 +105,21 @@ final class CollectionsTableViewCell: UITableViewCell {
         var note = UIButton.Configuration.plain()
         note.title = model.noteTitle
         note.subtitle = model.noteSubtitle
-        note.baseForegroundColor = .systemOrange
-        note.background.backgroundColor = UIColor.systemOrange.withAlphaComponent(0.06)
+        let noteColor: UIColor = model.hasNote ? .sageGreen : .systemOrange
+        note.baseForegroundColor = noteColor
+        note.background.backgroundColor = noteColor.withAlphaComponent(0.06)
         note.background.cornerRadius = 12
         note.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
         note.titleAlignment = .center
         
         self.noteButton.setTitle(nil, for: .normal)
         self.noteButton.configuration = note
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        self.dashedBorder.lineDashPattern = model.hasNote ? nil : [5, 4]
+        self.dashedBorder.strokeColor = noteColor.resolvedColor(with: self.traitCollection).cgColor
+        CATransaction.commit()
+        self.setNeedsLayout()
         self.noteButton.accessibilityLabel = model.noteAccessibilityLabel
         
         self.moreButton.accessibilityLabel = model.menuAccessibilityLabel
