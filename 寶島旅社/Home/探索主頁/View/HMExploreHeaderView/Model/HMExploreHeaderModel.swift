@@ -16,7 +16,7 @@ struct HMExploreHeaderModel {
         }
         let title: String
         let accessibilityLabel: String
-        let symbolName: String
+        let imageName: String
         let emphasis: Emphasis
         var menuTitle: String = ""
         var menuItems: [MenuItem] = []

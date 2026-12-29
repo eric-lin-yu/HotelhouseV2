@@ -31,7 +31,9 @@ final class HMHotelNoteStaySummaryTableViewCell: UITableViewCell {
             [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
         self.summaryLabel.text = summary
         self.summaryLabel.textColor = .secondaryLabel
-        self.chevronImageView.image = UIImage(systemName: isExpanded ? "chevron.up" : "chevron.down")
+        self.chevronImageView.image = isExpanded
+            ? UIImage(named: "ic_chevron-up")?.withRenderingMode(.alwaysTemplate)
+            : UIImage(named: "ic_chevron-down")?.withRenderingMode(.alwaysTemplate)
         self.chevronImageView.tintColor = .secondaryLabel
         self.toggleButton.accessibilityLabel = "住宿資訊，" + summary
         self.toggleButton.accessibilityValue = isExpanded ? "已展開" : "已收合"

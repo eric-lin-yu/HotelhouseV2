@@ -49,7 +49,7 @@
                                                                     <constraint firstAttribute="width" constant="44" id="constraint-4"/>
                                                                 </constraints>
                                                                 <color key="tintColor" systemColor="systemOrangeColor"/>
-                                                                <state key="normal" image="ellipsis" catalog="system">
+                                                                <state key="normal" image="ic_ellipsis">
                                                                     <color key="titleColor" systemColor="systemOrangeColor"/>
                                                                 </state>
                                                             </button>
@@ -133,7 +133,7 @@
         </tableViewCell>
     </objects>
     <resources>
-        <image name="ellipsis" catalog="system" width="128" height="41"/>
+        <image name="ic_ellipsis" width="24" height="24"/>
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>

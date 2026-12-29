@@ -26,13 +26,13 @@ enum HMPlaceCardAction: Equatable {
         }
     }
 
-    var symbol: String {
+    var image: UIImage? {
         switch self {
-        case .favorite: return "heart"
-        case .note: return "pencil"
-        case .route: return "point.topleft.down.to.point.bottomright.curvepath"
-        case .details: return "info.circle"
-        case .navigation: return "arrow.triangle.turn.up.right.diamond"
+        case .favorite: return UIImage(named: "ic_heart")?.withRenderingMode(.alwaysTemplate)
+        case .note: return UIImage(named: "ic_edit")?.withRenderingMode(.alwaysTemplate)
+        case .route: return UIImage(named: "ic_route")?.withRenderingMode(.alwaysTemplate)
+        case .details: return UIImage(named: "ic_info-circle")?.withRenderingMode(.alwaysTemplate)
+        case .navigation: return UIImage(named: "ic_navigate")?.withRenderingMode(.alwaysTemplate)
         }
     }
 }
@@ -73,7 +73,9 @@ final class HMPlaceCardActionView: UIStackView {
             let action = self.actions[index]
             button.tag = index
             button.configuration?.title = action.title
-            button.configuration?.image = UIImage(systemName: action.action == .favorite && action.isSelected ? "heart.fill" : action.action.symbol)
+            button.configuration?.image = action.action == .favorite && action.isSelected
+                ? UIImage(named: "ic_heart-filled")?.withRenderingMode(.alwaysTemplate)
+                : action.action.image
             // 位置決定視覺層級；兩顆按鈕時仍維持白、綠。
             let isEmphasized = index == 1
             button.configuration?.baseBackgroundColor = isEmphasized ? .sageGreen : .white

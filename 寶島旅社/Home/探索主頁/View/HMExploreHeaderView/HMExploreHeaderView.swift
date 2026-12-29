@@ -102,12 +102,16 @@ final class HMExploreHeaderView: CustomView {
         self.invalidateIntrinsicContentSize()
     }
 
-    /// 依顯示模型呈現文字、SF Symbol、強調樣式及選單，不判斷篩選規則。
+    /// 依顯示模型呈現文字、HMIcon、強調樣式及選單，不判斷篩選規則。
     private func apply(_ model: HMExploreHeaderModel.Button, to button: UIButton) {
         guard var configuration = button.configuration else { return }
         configuration.title = model.title
-        configuration.image = UIImage(systemName: model.symbolName)
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+        let iconSize = CGSize(width: 14, height: 14)
+        configuration.image = UIImage(named: model.imageName).map { image in
+            UIGraphicsImageRenderer(size: iconSize).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: iconSize))
+            }.withRenderingMode(.alwaysTemplate)
+        }
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
         switch model.emphasis {

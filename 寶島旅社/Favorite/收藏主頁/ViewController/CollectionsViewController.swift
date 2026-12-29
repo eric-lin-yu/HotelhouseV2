@@ -74,9 +74,9 @@ final class CollectionsViewController: HMBaseViewController {
         }
         
         self.actionContainer.configure(with: self.viewModel.items.isEmpty ? [] : [
-            HMActionBarItem(action: .sort, symbol: "arrow.up.arrow.down", title: "收藏排序",
+            HMActionBarItem(action: .sort, image: UIImage(named: "ic_sort")?.withRenderingMode(.alwaysTemplate), title: "收藏排序",
                             accessibilityValue: self.viewModel.sort.title, menuItems: menuItems),
-            HMActionBarItem(action: .scrollToTop, symbol: "arrow.up.to.line", title: "回到最上方")
+            HMActionBarItem(action: .scrollToTop, image: UIImage(named: "ic_arrow-up-to-line")?.withRenderingMode(.alwaysTemplate), title: "回到最上方")
         ])
     }
 

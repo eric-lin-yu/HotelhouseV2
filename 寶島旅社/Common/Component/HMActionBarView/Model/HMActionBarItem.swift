@@ -13,8 +13,8 @@ struct HMActionBarItem {
     /// 按鈕對應的操作類型
     var action: HMActionBarAction
     
-    /// 圖示名稱
-    var symbol: String
+    /// 顯示圖示；優先使用 HMIcon 資源。
+    var image: UIImage?
     
     /// 按鈕顯示的標題文字
     var title: String

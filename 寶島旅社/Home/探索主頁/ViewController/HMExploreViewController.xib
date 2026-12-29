@@ -75,6 +75,6 @@
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
         </systemColor>
-        <image name="magnifyingglass" catalog="system" width="128" height="128" />
+        <image name="ic_search" width="24" height="24" />
     </resources>
 </document>

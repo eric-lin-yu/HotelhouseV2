@@ -107,7 +107,7 @@
                                             </constraints>
                                             <state key="normal" title="使用目前位置搜尋"/>
                                             <buttonConfiguration key="configuration" style="plain" imagePlacement="leading" title="使用目前位置搜尋" imagePadding="5" cornerStyle="capsule">
-                                                <imageReference key="image" image="location.fill.viewfinder" catalog="system" symbolScale="medium"/>
+                                                <imageReference key="image" image="ic_my-location"/>
                                                 <fontDescription key="titleFontDescription" type="system" pointSize="15"/>
                                                 <color key="baseForegroundColor" red="0.23921568627450981" green="0.36470588235294116" blue="0.29019607843137257" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                             </buttonConfiguration>
@@ -202,6 +202,6 @@
         </view>
     </objects>
     <resources>
-        <image name="location.fill.viewfinder" catalog="system" width="128" height="119"/>
+        <image name="ic_my-location" width="24" height="24"/>
     </resources>
 </document>

@@ -49,7 +49,7 @@ final class CollectionsTableViewCell: UITableViewCell {
         self.ratingLabel.textColor = .label
         self.previewLabel.textColor = .secondaryLabel
         self.moreButton.setTitle(nil, for: .normal)
-        self.moreButton.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+        self.moreButton.setImage(UIImage(named: "ic_ellipsis")?.withRenderingMode(.alwaysTemplate), for: .normal)
         self.moreButton.accessibilityLabel = "收藏選單"
         self.moreButton.showsMenuAsPrimaryAction = true
         var details = UIButton.Configuration.plain()
@@ -115,7 +115,7 @@ final class CollectionsTableViewCell: UITableViewCell {
         
         self.moreButton.accessibilityLabel = model.menuAccessibilityLabel
         self.moreButton.menu = UIMenu(children: [
-            UIAction(title: "取消收藏", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+            UIAction(title: "取消收藏", image: UIImage(named: "ic_trash")?.withRenderingMode(.alwaysTemplate), attributes: .destructive) { [weak self] _ in
                 guard let self, let hotel = self.hotel else { return }
                 self.delegate?.onDeleteAction(hotel: hotel)
             }
@@ -128,7 +128,7 @@ final class CollectionsTableViewCell: UITableViewCell {
         self.imageTask?.cancel()
         let requestID = UUID()
         self.imageRequestID = requestID
-        self.hotelImageView.image = UIImage(named: "iconError")
+        self.hotelImageView.image = UIImage(named: "ic_error")
         self.imageTask = Task { [weak self] in
             var image: UIImage?
             if let localURL {
@@ -141,7 +141,7 @@ final class CollectionsTableViewCell: UITableViewCell {
                 image = await loader.loadImage(from: remoteURL)
             }
             guard !Task.isCancelled, let self, self.imageRequestID == requestID else { return }
-            self.hotelImageView.image = image ?? UIImage(named: "iconError")
+            self.hotelImageView.image = image ?? UIImage(named: "ic_error")
         }
     }
 
