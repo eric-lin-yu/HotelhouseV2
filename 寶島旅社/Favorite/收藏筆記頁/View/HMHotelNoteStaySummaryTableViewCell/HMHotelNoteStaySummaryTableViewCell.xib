@@ -38,7 +38,7 @@
                                     </label>
                                 </subviews>
                             </stackView>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.down" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="chevron">
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="ic_chevron-down" translatesAutoresizingMaskIntoConstraints="NO" id="chevron">
                                 <rect key="frame" x="313" y="113" width="24" height="14.666666666666671"/>
                             </imageView>
                             <button contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="toggle">
@@ -84,7 +84,7 @@
         </tableViewCell>
     </objects>
     <resources>
-        <image name="chevron.down" catalog="system" width="128" height="75"/>
+        <image name="ic_chevron-down" width="24" height="24"/>
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>

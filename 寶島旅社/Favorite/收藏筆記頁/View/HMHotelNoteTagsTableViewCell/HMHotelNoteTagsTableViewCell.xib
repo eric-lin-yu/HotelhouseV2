@@ -25,7 +25,7 @@
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="addContainer">
                                         <rect key="frame" x="0.0" y="0.0" width="1000" height="225"/>
                                         <subviews>
-                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="plus" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="addIcon">
+                                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="ic_plus" translatesAutoresizingMaskIntoConstraints="NO" id="addIcon">
                                                 <rect key="frame" x="14" y="106.66666666666667" width="16" height="12.333333333333329"/>
                                                 <color key="tintColor" systemColor="systemOrangeColor"/>
                                             </imageView>
@@ -91,7 +91,7 @@
         </tableViewCell>
     </objects>
     <resources>
-        <image name="plus" catalog="system" width="128" height="118"/>
+        <image name="ic_plus" width="24" height="24"/>
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>

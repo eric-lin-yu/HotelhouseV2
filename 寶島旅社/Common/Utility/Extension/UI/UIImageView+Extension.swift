@@ -12,7 +12,7 @@ extension UIImageView {
 
     /// async/await 載入圖片
     @discardableResult
-    func loadImage(from urlString: String, placeholder: UIImage? = UIImage(named: "iconError")) async -> UIImage? {
+    func loadImage(from urlString: String, placeholder: UIImage? = UIImage(named: "ic_error")) async -> UIImage? {
         // 檢查快取
         if let cachedImage = UIImageView.imageCache.object(forKey: urlString as NSString) {
             await MainActor.run { self.image = cachedImage }

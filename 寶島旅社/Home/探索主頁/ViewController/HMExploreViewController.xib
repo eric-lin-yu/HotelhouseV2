@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="HMExploreViewController" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="searchContainer" destination="entry-container" id="out-entry" />
+                <outlet property="emptyLabel" destination="empty-label" id="out-empty" />
+                <outlet property="tableView" destination="nld-U9-QVS" id="Xyh-ci-J0R" />
+                <outlet property="view" destination="LNl-Se-VuL" id="mWU-2e-nxb" />
+                <outlet property="clearFiltersButton" destination="empty-clear" id="out-empty-clear" />
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <view contentMode="scaleToFill" id="LNl-Se-VuL">
+            <rect key="frame" x="0.0" y="0.0" width="393" height="852" />
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+            <subviews>
+                <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="nld-U9-QVS">
+                    <rect key="frame" x="0.0" y="0.0" width="393" height="852" />
+                    <color key="backgroundColor" systemColor="systemBackgroundColor" />
+                    <connections>
+                        <outlet property="dataSource" destination="-1" id="96g-Zm-2wE" />
+                        <outlet property="delegate" destination="-1" id="ELm-gX-Jue" />
+                    </connections>
+                </tableView>
+                <label hidden="YES" opaque="NO" userInteractionEnabled="NO" text="沒有符合條件的旅宿，請重新搜尋" textAlignment="center" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="empty-label">
+                    <color key="backgroundColor" white="0" alpha="0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                    <fontDescription key="fontDescription" type="system" pointSize="17" />
+                    <color key="textColor" systemColor="secondaryLabelColor" />
+                </label>
+                <button hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="empty-clear">
+                    <buttonConfiguration key="configuration" style="plain" title="清除篩選" />
+                    <connections>
+                        <action selector="clearFiltersTapped" destination="-1" eventType="touchUpInside" id="empty-clear-action" />
+                    </connections>
+                    <constraints>
+                        <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="empty-clear-height" />
+                    </constraints>
+                </button>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="entry-container">
+                    <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                </view>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="xik-ph-77F" />
+            <color key="backgroundColor" systemColor="systemBackgroundColor" />
+            <constraints>
+                <constraint firstItem="entry-container" firstAttribute="top" secondItem="LNl-Se-VuL" secondAttribute="top" id="entry-top" />
+                <constraint firstItem="entry-container" firstAttribute="bottom" secondItem="LNl-Se-VuL" secondAttribute="bottom" id="entry-bottom" />
+                <constraint firstItem="entry-container" firstAttribute="leading" secondItem="LNl-Se-VuL" secondAttribute="leading" id="entry-leading" />
+                <constraint firstItem="entry-container" firstAttribute="trailing" secondItem="LNl-Se-VuL" secondAttribute="trailing" id="entry-trailing" />
+                <constraint firstItem="empty-label" firstAttribute="centerY" secondItem="xik-ph-77F" secondAttribute="centerY" id="empty-y" />
+                <constraint firstItem="empty-label" firstAttribute="leading" secondItem="xik-ph-77F" secondAttribute="leading" constant="24" id="empty-l" />
+                <constraint firstItem="xik-ph-77F" firstAttribute="trailing" secondItem="empty-label" secondAttribute="trailing" constant="24" id="empty-r" />
+                <constraint firstAttribute="bottom" secondItem="nld-U9-QVS" secondAttribute="bottom" id="Aa0-lU-PhR" />
+                <constraint firstItem="nld-U9-QVS" firstAttribute="leading" secondItem="xik-ph-77F" secondAttribute="leading" id="Y5q-wl-CQ7" />
+                <constraint firstItem="nld-U9-QVS" firstAttribute="trailing" secondItem="xik-ph-77F" secondAttribute="trailing" id="vEf-Ge-u5p" />
+                <constraint firstItem="nld-U9-QVS" firstAttribute="top" secondItem="LNl-Se-VuL" secondAttribute="top" id="xsZ-6c-RVI" />
+                <constraint firstItem="empty-clear" firstAttribute="top" secondItem="empty-label" secondAttribute="bottom" constant="8" id="empty-clear-top" />
+                <constraint firstItem="empty-clear" firstAttribute="centerX" secondItem="empty-label" secondAttribute="centerX" id="empty-clear-x" />
+            </constraints>
+            <point key="canvasLocation" x="-121.37404580152672" y="274.64788732394368" />
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="secondaryLabelColor">
+            <color white="0.4" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+        </systemColor>
+        <image name="ic_search" width="24" height="24" />
+    </resources>
+</document>

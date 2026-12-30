@@ -11,6 +11,8 @@ final class CollectionsTableViewCellModel: HMCommonCellModel {
     var previewText: String = ""
     /// 標籤顯示字串（例如整理後的關鍵字或分類標籤）
     var tagsText: String = ""
+    /// 是否已有筆記，用於區分新增與編輯入口的樣式。
+    var hasNote: Bool = false
     /// 筆記區塊或項目主標題
     var noteTitle: String = ""
     /// 筆記區塊或項目副標題（例如更新時間或補充資訊）

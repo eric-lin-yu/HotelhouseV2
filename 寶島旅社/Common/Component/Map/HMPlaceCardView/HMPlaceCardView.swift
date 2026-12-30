@@ -35,7 +35,7 @@ final class HMPlaceCardView: CustomView {
         self.imageTask?.cancel()
         let id = UUID()
         self.requestID = id
-        self.hotelImageView.image = UIImage(named: "iconError")
+        self.hotelImageView.image = UIImage(named: "ic_error")
         self.imageTask = Task { [weak self] in
             let image = await HMCollectionCoverLoader.load(localURL: model.localCoverURL, remoteURL: model.remoteCoverURL)
             guard !Task.isCancelled, let self, self.requestID == id else { return }

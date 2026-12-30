@@ -107,7 +107,7 @@ final class HMActionBarView: CustomView {
         for (index, item) in items.enumerated() {
             guard let button = self.stackView.arrangedSubviews[index] as? UIButton else { continue }
             var configuration = UIButton.Configuration.plain()
-            configuration.image = UIImage(systemName: item.symbol)
+            configuration.image = item.image
             configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 21, weight: .medium)
             configuration.showsActivityIndicator = item.isLoading
             button.configuration = configuration
@@ -134,10 +134,10 @@ final class HMActionBarView: CustomView {
     func configureMap(mapType: MKMapType, showsAllFavorites: Bool = false, hasFavorites: Bool = true) {
         var items = [
             HMActionBarItem(action: .userLocation,
-                            symbol: "location.viewfinder",
+                            image: UIImage(named: "ic_my-location")?.withRenderingMode(.alwaysTemplate),
                             title: "我的位置"),
             HMActionBarItem(action: .custom("layers"),
-                            symbol: "square.3.layers.3d",
+                            image: UIImage(named: "ic_layers")?.withRenderingMode(.alwaysTemplate),
                             title: "圖層",
                             menuItems: [HMActionBarMenuItem(id: "standard",
                                                             title: "標準",
@@ -151,7 +151,7 @@ final class HMActionBarView: CustomView {
         if showsAllFavorites {
             // 收藏地圖顯示
             items.append(HMActionBarItem(action: .custom("fit"),
-                                         symbol: "arrow.up.left.and.arrow.down.right",
+                                         image: UIImage(named: "ic_fit-all")?.withRenderingMode(.alwaysTemplate),
                                          title: "顯示全部收藏",
                                          isEnabled: hasFavorites))
         }

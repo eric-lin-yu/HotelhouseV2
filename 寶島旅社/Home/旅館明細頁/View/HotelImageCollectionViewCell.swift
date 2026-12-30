@@ -49,7 +49,7 @@ class HotelImageCollectionViewCell: UICollectionViewCell {
     
     private let closeButton: UIButton = {
         let button = UIButton()
-        let image = UIImage(named: "iconClosed(R)")
+        let image = UIImage(named: "ic_close(R)")
         button.setImage(image, for: .normal)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button

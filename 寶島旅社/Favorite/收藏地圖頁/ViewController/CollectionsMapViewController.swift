@@ -50,7 +50,7 @@ final class CollectionsMapViewController: HMBaseViewController {
         self.collectionView.contentInsetAdjustmentBehavior = .never
         var close: UIButton.Configuration
         if #available(iOS 26.0, *) { close = .glass() } else { close = .gray() }
-        close.image = UIImage(systemName: "xmark")
+        close.image = UIImage(named: "ic_close")
         close.imagePadding = 6
         close.cornerStyle = .capsule
         close.baseForegroundColor = .label

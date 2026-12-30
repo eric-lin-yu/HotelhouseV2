@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light" />
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
+        <capability name="Safe area layout guides" minToolsVersion="9.0" />
+        <capability name="System colors in document resources" minToolsVersion="11.0" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" customClass="HMExploreFilterViewController" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="applyButton" destination="apply" id="o-apply" />
+                <outlet property="tableView" destination="table" id="o-table" />
+                <outlet property="view" destination="root" id="o-view" />
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <view contentMode="scaleToFill" id="root">
+            <rect key="frame" x="0.0" y="0.0" width="393" height="852" />
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+            <subviews>
+                <label opaque="NO" contentMode="scaleToFill" text="篩選" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="title" adjustsFontForContentSizeCategory="YES">
+                    <rect key="frame" x="20" y="83" width="42" height="26.333333333333329" />
+                    <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                    <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2" />
+                    <color key="textColor" white="0.14999999999999999" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                </label>
+                <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="clear">
+                    <rect key="frame" x="319" y="74.333333333333329" width="58" height="44" />
+                    <constraints>
+                        <constraint firstAttribute="height" constant="44" id="clear-height" relation="greaterThanOrEqual" />
+                    </constraints>
+                    <color key="tintColor" systemColor="systemOrangeColor" />
+                    <buttonConfiguration key="configuration" style="plain" title="清除" />
+                    <connections>
+                        <action selector="clearTapped" destination="-1" eventType="touchUpInside" id="a-clear" />
+                    </connections>
+                    <accessibility key="accessibilityConfiguration" label="清除篩選草稿" hint="只清除面板內的條件，按顯示旅宿後才套用" />
+                </button>
+                <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="52" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="40" sectionFooterHeight="22" translatesAutoresizingMaskIntoConstraints="NO" id="table">
+                    <rect key="frame" x="0.0" y="126.33333333333331" width="393" height="596" />
+                    <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                    <connections>
+                        <outlet property="dataSource" destination="-1" id="o-data" />
+                        <outlet property="delegate" destination="-1" id="o-delegate" />
+                    </connections>
+                </tableView>
+                <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="apply">
+                    <rect key="frame" x="16" y="758" width="361" height="48" />
+                    <constraints>
+                        <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="apply-height" />
+                    </constraints>
+                    <buttonConfiguration key="configuration" style="filled" title="顯示 0 間" cornerStyle="capsule">
+                        <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17" />
+                        <directionalEdgeInsets key="contentInsets" top="12" leading="16" bottom="12" trailing="16" />
+                        <color key="baseForegroundColor" white="0.14999999999999999" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+                        <color key="baseBackgroundColor" red="0.71372549019607845" green="0.78823529411764703" blue="0.73333333333333328" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+                    </buttonConfiguration>
+                    <connections>
+                        <action selector="applyTapped" destination="-1" eventType="touchUpInside" id="a-apply" />
+                    </connections>
+                </button>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="safe" />
+            <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace" />
+            <constraints>
+                <constraint firstItem="safe" firstAttribute="bottom" secondItem="apply" secondAttribute="bottom" constant="12" id="apply-bottom" />
+                <constraint firstItem="apply" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="16" id="apply-left" />
+                <constraint firstItem="safe" firstAttribute="trailing" secondItem="apply" secondAttribute="trailing" constant="16" id="apply-right" />
+                <constraint firstItem="apply" firstAttribute="top" secondItem="table" secondAttribute="bottom" constant="12" id="apply-top" />
+                <constraint firstItem="clear" firstAttribute="centerY" secondItem="title" secondAttribute="centerY" id="c-center" />
+                <constraint firstItem="safe" firstAttribute="trailing" secondItem="clear" secondAttribute="trailing" constant="16" id="c-right" />
+                <constraint firstItem="title" firstAttribute="leading" secondItem="safe" secondAttribute="leading" constant="20" id="t-left" />
+                <constraint firstItem="title" firstAttribute="top" secondItem="safe" secondAttribute="top" constant="24" id="t-top" />
+                <constraint firstItem="table" firstAttribute="leading" secondItem="safe" secondAttribute="leading" id="table-left" />
+                <constraint firstItem="table" firstAttribute="trailing" secondItem="safe" secondAttribute="trailing" id="table-right" />
+                <constraint firstItem="table" firstAttribute="top" secondItem="clear" secondAttribute="bottom" constant="8" id="table-top" />
+            </constraints>
+            <point key="canvasLocation" x="-202" y="113" />
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="systemOrangeColor">
+            <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        </systemColor>
+    </resources>
+</document>

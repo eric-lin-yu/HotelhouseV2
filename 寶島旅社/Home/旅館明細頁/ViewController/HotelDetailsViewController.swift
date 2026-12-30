@@ -31,7 +31,7 @@ class HotelDetailsViewController: HMBaseViewController {
         super.viewDidLoad()
         
         navigationItem.title = viewModel.hotelName
-        navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "phone.circle"), style: .plain, target: self, action: #selector(callPhoneBtn))
+        navigationItem.rightBarButtonItem = UIBarButtonItem(image: UIImage(named: "ic_phone"), style: .plain, target: self, action: #selector(callPhoneBtn))
         
         self.setBackgroundTheme(.saWhite)
     }

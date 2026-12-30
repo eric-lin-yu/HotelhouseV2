@@ -105,7 +105,7 @@ extension HMSettingTableViewCell {
     
     /// 重用前還原右側配件，避免箭頭、文字與開關狀態殘留。
     private func resetAccessoryViews() {
-        self.arrowImageView.image = UIImage(systemName: "chevron.right")
+        self.arrowImageView.image = UIImage(named: "ic_chevron-right")
         self.arrowImageView.isHidden = true
         self.toggleSwitch.isHidden = true
         self.rightLabel.isHidden = true

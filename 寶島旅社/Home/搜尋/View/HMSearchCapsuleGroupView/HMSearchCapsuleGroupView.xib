@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" customClass="HMSearchCapsuleGroupView" customModule="寶島旅社" customModuleProvider="target">
+            <connections>
+                <outlet property="stackView" destination="stack" id="out-stack" />
+                <outlet property="stackWidthConstraint" destination="stack-width" id="out-width" />
+            </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder" />
+        <view contentMode="scaleToFill" id="root">
+            <rect key="frame" x="0" y="0" width="353" height="44" />
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
+            <subviews>
+                <scrollView clipsSubviews="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="scroll">
+                    <subviews>
+                        <stackView opaque="NO" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="stack" />
+                    </subviews>
+                    <constraints>
+                        <constraint firstItem="stack" firstAttribute="top" secondItem="scroll" secondAttribute="top" id="stack-top" />
+                        <constraint firstItem="stack" firstAttribute="bottom" secondItem="scroll" secondAttribute="bottom" id="stack-bottom" />
+                        <constraint firstItem="stack" firstAttribute="leading" secondItem="scroll" secondAttribute="leading" id="stack-leading" />
+                        <constraint firstItem="stack" firstAttribute="trailing" secondItem="scroll" secondAttribute="trailing" id="stack-trailing" />
+                        <constraint firstItem="stack" firstAttribute="width" secondItem="scroll" secondAttribute="width" id="stack-width" />
+                    </constraints>
+                </scrollView>
+            </subviews>
+            <constraints>
+                <constraint firstItem="scroll" firstAttribute="top" secondItem="root" secondAttribute="top" id="scroll-top" />
+                <constraint firstItem="scroll" firstAttribute="bottom" secondItem="root" secondAttribute="bottom" id="scroll-bottom" />
+                <constraint firstItem="scroll" firstAttribute="leading" secondItem="root" secondAttribute="leading" id="scroll-leading" />
+                <constraint firstItem="scroll" firstAttribute="trailing" secondItem="root" secondAttribute="trailing" id="scroll-trailing" />
+            </constraints>
+        </view>
+    </objects>
+</document>

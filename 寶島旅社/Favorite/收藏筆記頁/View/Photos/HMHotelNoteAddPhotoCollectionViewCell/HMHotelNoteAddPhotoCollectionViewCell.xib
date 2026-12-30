@@ -16,7 +16,7 @@
                 <rect key="frame" x="0.0" y="0.0" width="88" height="88"/>
                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                 <subviews>
-                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="camera" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="icon">
+                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="ic_camera" translatesAutoresizingMaskIntoConstraints="NO" id="icon">
                         <rect key="frame" x="32" y="20.666666666666664" width="24" height="22.333333333333336"/>
                         <color key="tintColor" systemColor="systemOrangeColor"/>
                     </imageView>
@@ -41,7 +41,7 @@
         </collectionViewCell>
     </objects>
     <resources>
-        <image name="camera" catalog="system" width="128" height="96"/>
+        <image name="ic_camera" width="24" height="24"/>
         <systemColor name="systemOrangeColor">
             <color red="1" green="0.55294117649999996" blue="0.15686274510000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>

@@ -25,11 +25,12 @@ enum HMMapPinStyle: String, CaseIterable {
         }
     }
 
-    var symbol: String {
+    /// HMIcon 資源名稱；不影響已儲存的樣式識別。
+    var imageName: String {
         switch self {
-        case .bed: return "bed.double.fill"
-        case .building: return "building.2.fill"
-        case .location: return "mappin"
+        case .bed: return "ic_bed"
+        case .building: return "ic_building-filled"
+        case .location: return "ic_pin"
         }
     }
 }

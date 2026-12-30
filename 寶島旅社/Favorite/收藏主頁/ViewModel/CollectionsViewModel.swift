@@ -159,6 +159,7 @@ extension CollectionsViewModel {
             
             cellModel.previewText = item.note?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             cellModel.tagsText = item.tags.map { "#\($0)" }.joined(separator: "  ")
+            cellModel.hasNote = item.hasNote
             cellModel.noteTitle = item.hasNote ? "編輯筆記" : "＋ 新增筆記"
             
             let photoCount = item.note?.photoFileNames.count ?? 0

@@ -9,7 +9,7 @@
 import UIKit
 
 /// TabBar Tag
-///  - frontPage: 首頁
+///  - frontPage: 探索
 ///  - mapSearch: 地圖搜尋
 ///  - collections: 收藏
 ///  - About: 設定
@@ -55,12 +55,12 @@ class MainTabBarController: UITabBarController {
     
     // 初始化 TabBar
     private func setUpChildViewControllers() {
-        // 首頁
-        let frontPageViewModel = FrontPageViewModel()
-        let firstViewController = FrontPageViewController(viewModel: frontPageViewModel)
+        // 探索
+        let frontPageViewModel = HMExploreViewModel()
+        let firstViewController = HMExploreViewController(viewModel: frontPageViewModel)
         self.addChildViewController(childController: firstViewController,
-                                    title: "首頁",
-                                    image: "briefcase.fill",
+                                    title: "探索",
+                                    image: "ic_tab-explore",
                                     tag: .frontPage)
         
         // 地圖搜尋
@@ -68,23 +68,23 @@ class MainTabBarController: UITabBarController {
         let mapViewController = MapSearchViewController(viewModel: mapViewModel)
         self.addChildViewController(childController: mapViewController,
                                     title: "地圖搜尋",
-                                    image: "map.fill",
+                                    image: "ic_tab-map",
                                     tag: .mapSearch)
         
-        // 3. 收藏頁
+        // 收藏頁
         let vm = CollectionsViewModel(realmManager: RealmManager.shard)
         let secondViewController = CollectionsViewController(viewModel: vm)
         self.addChildViewController(childController: secondViewController,
                                     title: "收藏",
-                                    image: "list.clipboard",
+                                    image: "ic_tab-favorites",
                                     tag: .collections)
         
-        // 4. 設定頁
+        // 設定頁
         let viewModel = HMSettingsViewModel()
         let thirdViewController = HMSettingsViewController(viewModel: viewModel)
         self.addChildViewController(childController: thirdViewController,
                                     title: "設定",
-                                    image: "gearshape.2.fill",
+                                    image: "ic_tab-settings",
                                     tag: .settings)
     }
     
@@ -95,7 +95,7 @@ class MainTabBarController: UITabBarController {
                                         tag: AppTag) {
         
         childController.tabBarItem.title = title
-        childController.tabBarItem.image = UIImage.init(systemName: image)
+        childController.tabBarItem.image = UIImage.init(named: image)
         childController.tabBarItem.tag = tag.rawValue
     
         let navigationController = UINavigationController(rootViewController: childController)
